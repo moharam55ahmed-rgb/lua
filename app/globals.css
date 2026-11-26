@@ -1,0 +1,1599 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/300.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+/* =========================================================
+   LUA Car Rental — Design System & Replicated Styles (RTL)
+   Exact tokens and layout geometry from ftball.site/lua/
+   ========================================================= */
+
+:root {
+  --lua-plum: #321537;
+  --lua-plum-deep: #1d0c21;
+  --lua-purple: #823690;
+  --lua-purple-soft: #b98ac3;
+  --lua-yellow: #f9cc10;
+  --lua-yellow-hover: #ffd83d;
+  --lua-white: #ffffff;
+  --lua-ink: #231327;
+  --lua-muted: #6c5c71;
+  --lua-line: rgba(50, 21, 55, 0.1);
+  --lua-soft: #f6f3f7;
+  --lua-card: #f7f6f8;
+  --lua-error: #b42318;
+  --lua-map-bg: #100a15;
+
+  --lua-font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+  --lua-font-display: var(--lua-font);
+  --lua-font-latin: "IBM Plex Sans Arabic", "Segoe UI", Arial, sans-serif;
+
+  --lua-radius: 14px;
+  --lua-radius-sm: 10px;
+  --lua-shadow: 0 18px 50px -24px rgba(50, 21, 55, 0.35);
+  --lua-shadow-panel: 0 24px 60px -28px rgba(30, 10, 34, 0.45);
+  --lua-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --lua-header-h: 84px;
+  --lua-container: 1240px;
+  --lua-gutter: clamp(20px, 4vw, 40px);
+  --lua-section-y: clamp(56px, 7vw, 96px);
+}
+
+@theme inline {
+  --color-lua-plum: #321537;
+  --color-lua-plum-deep: #1d0c21;
+  --color-lua-purple: #823690;
+  --color-lua-purple-soft: #b98ac3;
+  --color-lua-yellow: #f9cc10;
+  --color-lua-yellow-hover: #ffd83d;
+  --color-lua-ink: #231327;
+  --color-lua-muted: #6c5c71;
+  --color-lua-soft: #f6f3f7;
+  --color-lua-card: #f7f6f8;
+  --color-lua-error: #b42318;
+  --color-lua-map-bg: #100a15;
+  --font-sans: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--lua-header-h) + 12px);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--lua-font);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--lua-ink);
+    background: var(--lua-white);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lua-yellow);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+.lua-container {
+  width: 100%;
+  max-width: calc(var(--lua-container) + var(--lua-gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--lua-gutter);
+}
+
+.lua-skip {
+  position: fixed;
+  top: 12px;
+  inset-inline-start: 12px;
+  z-index: 300;
+  padding: 10px 18px;
+  border-radius: var(--lua-radius-sm);
+  background: var(--lua-yellow);
+  color: var(--lua-plum);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform 0.2s;
+}
+.lua-skip:focus {
+  transform: none;
+}
+
+.lua-line {
+  display: block;
+}
+
+/* ---------- Buttons ---------- */
+.lua-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--lua-radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s,
+    transform 0.25s var(--lua-ease), box-shadow 0.25s;
+}
+.lua-btn__arrow {
+  transition: transform 0.25s var(--lua-ease);
+}
+.lua-btn:hover .lua-btn__arrow {
+  transform: translateX(-3px);
+}
+
+.lua-btn--primary {
+  background: var(--lua-yellow);
+  color: var(--lua-plum);
+}
+.lua-btn--primary:hover {
+  background: var(--lua-yellow-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -12px rgba(249, 204, 16, 0.8);
+}
+
+.lua-btn--ghost-light {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: var(--lua-white);
+  background: transparent;
+}
+.lua-btn--ghost-light:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--lua-white);
+}
+
+.lua-btn--outline-light {
+  min-height: 44px;
+  padding: 0 18px;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--lua-white);
+  background: transparent;
+}
+.lua-btn--outline-light:hover {
+  background: var(--lua-white);
+  color: var(--lua-plum);
+}
+
+.lua-btn--purple {
+  background: var(--lua-purple);
+  color: var(--lua-white);
+}
+.lua-btn--purple:hover {
+  background: #6d2c79;
+}
+
+.lua-btn--plum {
+  background: var(--lua-plum);
+  color: var(--lua-white);
+}
+.lua-btn--plum:hover {
+  background: #441c4b;
+}
+
+.lua-btn--ghost {
+  border-color: var(--lua-line);
+  color: var(--lua-plum);
+  background: var(--lua-white);
+}
+.lua-btn--ghost:hover {
+  border-color: var(--lua-purple);
+}
+
+.lua-btn--whatsapp {
+  background: #128c4a;
+  color: var(--lua-white);
+}
+.lua-btn--whatsapp:hover {
+  background: #0f7a40;
+}
+
+.lua-btn--sm {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.lua-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--lua-purple);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Headings ---------- */
+.lua-eyebrow {
+  margin-bottom: 6px;
+  color: var(--lua-purple);
+  font-size: 15px;
+  font-weight: 500;
+}
+.lua-eyebrow--light {
+  color: var(--lua-purple-soft);
+}
+
+.lua-section {
+  padding-block: var(--lua-section-y);
+}
+.lua-section__head {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+.lua-section__title {
+  font-family: var(--lua-font-display);
+  font-size: clamp(28px, 2.9vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lua-plum);
+}
+.lua-section__title--light {
+  color: var(--lua-white);
+}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.lua-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: var(--lua-header-h);
+  color: var(--lua-white);
+}
+.lua-header::before,
+.lua-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.lua-header::before {
+  background: linear-gradient(to bottom, rgba(20, 8, 24, 0.55), rgba(20, 8, 24, 0));
+}
+.lua-header::after {
+  background: rgba(50, 21, 55, 0.95);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.lua-header.is-scrolled::after,
+.lua-header.is-menu-open::after,
+.lua-header.is-solid::after {
+  opacity: 1;
+}
+.lua-header.is-scrolled::before,
+.lua-header.is-solid::before {
+  opacity: 0;
+}
+
+.lua-header__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  height: 100%;
+}
+
+.lua-header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+.lua-header__logo img {
+  height: 46px;
+  width: auto;
+}
+
+.lua-nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+.lua-nav__list {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 36px);
+}
+.lua-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.86);
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+.lua-nav__link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--lua-yellow);
+  transform: scaleX(0);
+  transition: transform 0.3s var(--lua-ease);
+}
+.lua-nav__link:hover,
+.lua-nav__link.is-active {
+  color: var(--lua-white);
+}
+.lua-nav__link.is-active::after {
+  transform: scaleX(1);
+}
+.lua-nav__mobile-cta {
+  display: none;
+}
+
+.lua-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.lua-header__toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--lua-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--lua-white);
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.lua-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(600px, 41.6vw, 780px);
+  background: var(--lua-plum);
+  color: var(--lua-white);
+  overflow: hidden;
+}
+.lua-hero__media {
+  position: absolute;
+  inset: 0;
+}
+.lua-hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 50%;
+}
+.lua-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      to left,
+      rgba(50, 21, 55, 0.78) 0%,
+      rgba(50, 21, 55, 0.45) 30%,
+      rgba(50, 21, 55, 0) 55%
+    ),
+    linear-gradient(to top, rgba(50, 21, 55, 0.55) 0%, rgba(50, 21, 55, 0) 22%);
+}
+.lua-hero__content {
+  position: relative;
+  z-index: 1;
+  padding-top: calc(var(--lua-header-h) + 24px);
+  padding-bottom: 120px;
+}
+.lua-hero__copy {
+  max-width: 540px;
+}
+.lua-hero__eyebrow {
+  font-size: 17px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 10px;
+}
+.lua-hero__title {
+  font-family: var(--lua-font-display);
+  font-size: clamp(40px, 4.5vw, 66px);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+.lua-hero__text {
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.86);
+  margin-bottom: 30px;
+}
+.lua-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* =========================================================
+   BOOKING SEARCH
+   ========================================================= */
+.lua-booking {
+  position: relative;
+  z-index: 5;
+  margin-top: -72px;
+}
+.lua-booking__panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 18px;
+  background: var(--lua-white);
+  box-shadow: var(--lua-shadow-panel);
+  transition: box-shadow 0.35s;
+}
+.lua-booking__panel.is-highlighted {
+  box-shadow: var(--lua-shadow-panel), 0 0 0 3px var(--lua-yellow);
+}
+
+.lua-field {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--lua-line);
+  border-radius: 12px;
+  background: var(--lua-white);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lua-field:focus-within {
+  border-color: var(--lua-purple);
+  box-shadow: 0 0 0 3px rgba(130, 54, 144, 0.12);
+}
+.lua-field.is-invalid {
+  border-color: var(--lua-error);
+}
+
+.lua-field__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lua-plum);
+  cursor: pointer;
+}
+.lua-field__control {
+  position: relative;
+}
+.lua-field > .lua-field__label + .lua-field__control {
+  margin-top: -2px;
+}
+
+.lua-field select,
+.lua-field input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 2px 16px 10px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--lua-ink);
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+}
+.lua-field select {
+  padding-inline-end: 40px;
+  cursor: pointer;
+}
+.lua-field input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.55;
+  cursor: pointer;
+}
+.lua-field__chevron {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  margin-top: -11px;
+  color: var(--lua-muted);
+  pointer-events: none;
+}
+.lua-field__error {
+  position: absolute;
+  inset-inline-start: 4px;
+  top: calc(100% + 4px);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--lua-error);
+}
+.lua-booking__panel:has(.is-invalid) {
+  padding-bottom: 40px;
+}
+
+.lua-booking__submit {
+  align-self: stretch;
+  min-height: 64px;
+  padding: 0 30px;
+  font-size: 16px;
+}
+
+/* =========================================================
+   MANUFACTURER LOGOS
+   ========================================================= */
+.lua-brands {
+  padding-block: 36px 8px;
+}
+.lua-brands__list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.lua-brands__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+.lua-brands__item img {
+  height: calc(var(--lua-logo-h, 36px) * 1.85);
+  width: auto;
+  filter: grayscale(1);
+  opacity: 0.62;
+  transition: filter 0.3s, opacity 0.3s;
+}
+.lua-brands__item:hover img {
+  filter: none;
+  opacity: 1;
+}
+
+/* =========================================================
+   FLEET
+   ========================================================= */
+.lua-fleet {
+  padding-top: clamp(48px, 5vw, 72px);
+}
+.lua-fleet__summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #f6eef8;
+  border-inline-start: 3px solid var(--lua-purple);
+}
+
+.lua-tabs {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 28px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--lua-soft);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lua-tabs::-webkit-scrollbar {
+  display: none;
+}
+.lua-tab {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lua-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.lua-tab:hover {
+  color: var(--lua-purple);
+}
+.lua-tab[aria-selected="true"] {
+  background: var(--lua-yellow);
+  color: var(--lua-plum);
+  font-weight: 600;
+}
+
+.lua-fleet__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.lua-car {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--lua-line);
+  border-radius: var(--lua-radius);
+  background: var(--lua-card);
+  overflow: hidden;
+  transition: transform 0.35s var(--lua-ease), box-shadow 0.35s var(--lua-ease),
+    border-color 0.35s;
+}
+.lua-car:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--lua-shadow);
+  border-color: rgba(130, 54, 144, 0.22);
+}
+
+.lua-car__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+.lua-car__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transition: transform 0.6s var(--lua-ease);
+}
+.lua-car:hover .lua-car__media img {
+  transform: scale(1.025);
+}
+
+.lua-car__body {
+  flex: 1;
+  padding: 4px 22px 18px;
+}
+.lua-car__name {
+  font-family: var(--lua-font-latin);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--lua-ink);
+  text-align: start;
+}
+.lua-car__category {
+  font-size: 14px;
+  color: var(--lua-muted);
+  margin-bottom: 12px;
+}
+.lua-car__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13.5px;
+  color: var(--lua-muted);
+}
+.lua-car__spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lua-car__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  border-top: 1px solid var(--lua-line);
+  color: var(--lua-purple);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.lua-car__action:hover {
+  background: rgba(130, 54, 144, 0.05);
+}
+
+/* =========================================================
+   ABOUT
+   ========================================================= */
+.lua-about {
+  position: relative;
+  min-height: clamp(460px, 38vw, 560px);
+  display: flex;
+  align-items: center;
+  background: var(--lua-white);
+}
+.lua-about__media {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.lua-about__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16%);
+  mask-image: linear-gradient(to left, transparent 0, #000 16%);
+}
+.lua-about__emblem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 108px;
+  height: 108px;
+  margin: -54px 0 0 -54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--lua-plum);
+  border: 4px solid var(--lua-white);
+  box-shadow: 0 16px 40px -16px rgba(50, 21, 55, 0.6);
+}
+.lua-about__emblem img {
+  width: 58%;
+  height: auto;
+  object-fit: contain;
+}
+
+.lua-about__inner {
+  position: relative;
+  z-index: 1;
+}
+.lua-about__content {
+  width: calc(50% - 90px);
+  padding-block: var(--lua-section-y);
+}
+.lua-about__text {
+  margin: 18px 0 32px;
+  font-size: 16.5px;
+  line-height: 1.9;
+  color: var(--lua-muted);
+}
+
+.lua-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lua-value {
+  padding-inline: 18px;
+  text-align: center;
+}
+.lua-value + .lua-value {
+  border-inline-start: 1px solid var(--lua-line);
+}
+.lua-value__title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--lua-plum);
+  margin-bottom: 4px;
+}
+.lua-value__text {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--lua-muted);
+}
+
+/* =========================================================
+   SERVICES MOSAIC
+   ========================================================= */
+.lua-services__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "chauffeur chauffeur airport"
+    "delivery flexible airport";
+  gap: 16px;
+  height: clamp(420px, 36vw, 470px);
+}
+.lua-service--airport {
+  grid-area: airport;
+}
+.lua-service--chauffeur {
+  grid-area: chauffeur;
+}
+.lua-service--flexible {
+  grid-area: flexible;
+}
+.lua-service--delivery {
+  grid-area: delivery;
+}
+
+.lua-service {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  border-radius: var(--lua-radius);
+  overflow: hidden;
+  background: var(--lua-plum);
+  color: var(--lua-white);
+  isolation: isolate;
+}
+.lua-service::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgba(29, 12, 33, 0.88) 0%,
+    rgba(29, 12, 33, 0.35) 45%,
+    rgba(29, 12, 33, 0) 70%
+  );
+}
+.lua-service__img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--lua-ease);
+}
+.lua-service:hover .lua-service__img {
+  transform: scale(1.04);
+}
+.lua-service__content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+}
+.lua-service__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+.lua-service__text {
+  flex: 1;
+  min-width: 0;
+}
+.lua-service__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.lua-service--airport .lua-service__title {
+  font-size: 21px;
+}
+.lua-service__desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+.lua-service__action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--lua-white);
+  color: var(--lua-purple);
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+.lua-service__action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.lua-service:hover .lua-service__action {
+  background: var(--lua-yellow);
+  color: var(--lua-plum);
+}
+
+/* =========================================================
+   SERVICE CITIES
+   ========================================================= */
+.lua-cities {
+  position: relative;
+  background: var(--lua-map-bg);
+  color: var(--lua-white);
+  overflow: hidden;
+}
+.lua-cities__map {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 56%;
+}
+.lua-cities__map img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 22%);
+  mask-image: linear-gradient(to left, transparent 0, #000 22%);
+}
+.lua-cities__inner {
+  position: relative;
+  z-index: 1;
+}
+.lua-cities__content {
+  width: min(520px, 44%);
+  padding-block: clamp(64px, 7vw, 100px);
+}
+.lua-cities__text {
+  margin-top: 14px;
+  font-size: 16.5px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.74);
+}
+.lua-cities__hint {
+  margin: 18px 0 14px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.lua-cities__chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.lua-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, color 0.25s;
+}
+.lua-chip:hover {
+  border-color: var(--lua-yellow);
+  background: rgba(249, 204, 16, 0.08);
+}
+.lua-chip[aria-pressed="true"] {
+  background: var(--lua-yellow);
+  border-color: var(--lua-yellow);
+  color: var(--lua-plum);
+}
+
+/* =========================================================
+   CORPORATE / GOVERNMENT
+   ========================================================= */
+.lua-corporate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(340px, 26vw, 400px);
+  background: var(--lua-plum);
+  color: var(--lua-white);
+  overflow: hidden;
+}
+.lua-corporate__media {
+  position: absolute;
+  inset: 0;
+}
+.lua-corporate__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0% 50%;
+}
+.lua-corporate__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to left,
+    rgba(40, 15, 45, 0.97) 0%,
+    rgba(40, 15, 45, 0.88) 32%,
+    rgba(40, 15, 45, 0) 64%
+  );
+}
+.lua-corporate__inner {
+  position: relative;
+  z-index: 1;
+}
+.lua-corporate__content {
+  max-width: 540px;
+  padding-block: 64px;
+}
+.lua-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 16px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(249, 204, 16, 0.6);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--lua-white);
+}
+.lua-corporate__title {
+  font-family: var(--lua-font-display);
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+.lua-corporate__text {
+  font-size: 16px;
+  line-height: 1.85;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 26px;
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.lua-footer {
+  position: relative;
+  overflow: hidden;
+  background: var(--lua-plum-deep);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14.5px;
+}
+.lua-footer__mark {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.2em;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: clamp(160px, 23vw, 340px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+  user-select: none;
+  direction: ltr;
+}
+.lua-footer .lua-container {
+  position: relative;
+  z-index: 1;
+}
+.lua-footer__top {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr 1.5fr;
+  gap: 0;
+  padding-block: 64px 44px;
+}
+.lua-footer__brand {
+  padding-inline-end: 32px;
+}
+.lua-footer__brand img {
+  height: 50px;
+  width: auto;
+  margin-bottom: 18px;
+}
+.lua-footer__tagline {
+  color: rgba(255, 255, 255, 0.7);
+}
+.lua-footer__col {
+  padding-inline: 32px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.1);
+}
+.lua-footer__heading {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lua-purple-soft);
+}
+.lua-footer__links a,
+.lua-footer__links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: start;
+  transition: color 0.2s;
+}
+.lua-footer__links a:hover,
+.lua-footer__links button:hover {
+  color: var(--lua-yellow);
+}
+.lua-footer__closing {
+  justify-self: end;
+  align-self: center;
+  font-family: var(--lua-font-display);
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--lua-white);
+}
+.lua-footer__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  padding-block: 18px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.lua-footer__copy {
+  order: 1;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.55);
+}
+.lua-footer__legal {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 22px;
+  font-size: 13px;
+}
+.lua-footer__legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color 0.2s;
+}
+.lua-footer__legal a:hover {
+  color: var(--lua-yellow);
+}
+.lua-footer__social {
+  order: 3;
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.lua-footer__social a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.2s, color 0.2s;
+}
+.lua-footer__social a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--lua-yellow);
+}
+
+/* =========================================================
+   INTERNAL PAGE HEADER
+   ========================================================= */
+.lua-page-hero {
+  position: relative;
+  padding-top: calc(var(--lua-header-h) + clamp(36px, 5vw, 64px));
+  padding-bottom: clamp(44px, 5vw, 72px);
+  background: var(--lua-plum);
+  color: var(--lua-white);
+  overflow: hidden;
+}
+.lua-page-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 18% 25%,
+    rgba(130, 54, 144, 0.38) 0%,
+    rgba(50, 21, 55, 0) 60%
+  );
+  pointer-events: none;
+}
+
+/* =========================================================
+   FORM INPUTS (Internal pages & dialogs)
+   ========================================================= */
+@layer components {
+  .lua-input-field {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid var(--lua-line);
+    border-radius: var(--lua-radius-sm);
+    background: var(--lua-white);
+    font-size: 15px;
+    color: var(--lua-ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .lua-input-field:focus {
+    outline: none;
+    border-color: var(--lua-purple);
+    box-shadow: 0 0 0 3px rgba(130, 54, 144, 0.12);
+  }
+  .lua-input-field.is-invalid {
+    border-color: var(--lua-error);
+  }
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS (Matching ftball.site/lua/)
+   ========================================================= */
+@media (max-width: 1279px) {
+  .lua-header__inner {
+    gap: 24px;
+  }
+  .lua-nav__list {
+    gap: 20px;
+  }
+  .lua-about__content {
+    width: calc(50% - 76px);
+  }
+  .lua-value {
+    padding-inline: 12px;
+  }
+  .lua-footer__col {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 1179px) {
+  .lua-hero {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .lua-hero__media {
+    position: relative;
+    order: 2;
+    aspect-ratio: 1942 / 809;
+  }
+  .lua-hero__media::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 1;
+    height: 26%;
+    background: linear-gradient(to bottom, var(--lua-plum), rgba(50, 21, 55, 0));
+  }
+  .lua-hero__overlay {
+    display: none;
+  }
+  .lua-hero__content {
+    order: 1;
+    padding-top: calc(var(--lua-header-h) + 32px);
+    padding-bottom: 8px;
+  }
+  .lua-hero__copy {
+    max-width: 620px;
+  }
+  .lua-booking {
+    margin-top: -44px;
+  }
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --lua-header-h: 72px;
+  }
+  .lua-header__logo img {
+    height: 40px;
+  }
+  .lua-header__toggle {
+    display: inline-flex;
+  }
+  .lua-header__inner {
+    justify-content: space-between;
+  }
+  .lua-nav {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px var(--lua-gutter) 24px;
+    background: rgba(50, 21, 55, 0.98);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6);
+  }
+  .lua-nav.is-open {
+    display: flex;
+  }
+  .lua-nav__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .lua-nav__link {
+    width: 100%;
+    min-height: 50px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .lua-nav__link::after {
+    inset-inline: 0 auto;
+    width: 28px;
+    bottom: 10px;
+  }
+
+  .lua-booking__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .lua-booking__panel .lua-field[data-field="city"] {
+    grid-column: 1 / -1;
+  }
+  .lua-booking__submit {
+    grid-column: 1 / -1;
+    min-height: 54px;
+  }
+  .lua-booking__panel:has(.is-invalid) {
+    padding-bottom: 20px;
+    row-gap: 34px;
+  }
+
+  .lua-brands__list {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 40px;
+  }
+
+  .lua-fleet__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .lua-about {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .lua-about__media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .lua-about__media img {
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%);
+    mask-image: linear-gradient(to top, transparent 0, #000 22%);
+  }
+  .lua-about__emblem {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: -54px auto 0;
+    width: 96px;
+    height: 96px;
+  }
+  .lua-about__content {
+    width: 100%;
+    max-width: 720px;
+    padding-block: 24px var(--lua-section-y);
+  }
+
+  .lua-services__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 320px 240px 240px;
+    grid-template-areas:
+      "airport airport"
+      "chauffeur chauffeur"
+      "delivery flexible";
+    height: auto;
+  }
+
+  .lua-cities__map {
+    position: relative;
+    width: 100%;
+    height: clamp(260px, 52vw, 400px);
+  }
+  .lua-cities__map img {
+    object-position: 82% 50%;
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 26%);
+    mask-image: linear-gradient(to top, transparent 0, #000 26%);
+  }
+  .lua-cities__content {
+    width: 100%;
+    max-width: 640px;
+    padding-block: 8px var(--lua-section-y);
+  }
+
+  .lua-footer__top {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 36px;
+  }
+  .lua-footer__brand {
+    grid-column: 1 / -1;
+    padding-inline-end: 0;
+  }
+  .lua-footer__col {
+    padding-inline: 0;
+    border: 0;
+  }
+  .lua-footer__closing {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 767px) {
+  .lua-corporate {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .lua-corporate__media {
+    position: relative;
+    height: 240px;
+  }
+  .lua-corporate__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--lua-plum) 0%, rgba(50, 21, 55, 0) 55%);
+  }
+  .lua-corporate__overlay {
+    display: none;
+  }
+  .lua-corporate__content {
+    padding-block: 8px 56px;
+  }
+  .lua-br-desktop {
+    display: none;
+  }
+  .lua-fleet__summary {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 639px) {
+  :root {
+    --lua-header-h: 64px;
+  }
+  body {
+    font-size: 15.5px;
+  }
+  .lua-header__logo img {
+    height: 34px;
+  }
+  .lua-header__book {
+    display: none;
+  }
+  .lua-nav__mobile-cta {
+    display: inline-flex;
+    align-self: stretch;
+  }
+  .lua-hero__content {
+    padding-top: calc(var(--lua-header-h) + 24px);
+  }
+  .lua-hero__actions .lua-btn {
+    flex: 1 1 auto;
+  }
+
+  .lua-booking {
+    margin-top: -24px;
+  }
+  .lua-booking__panel {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .lua-booking__panel .lua-field[data-field="city"] {
+    grid-column: auto;
+  }
+  .lua-booking__submit {
+    grid-column: auto;
+  }
+
+  .lua-brands {
+    padding-top: 28px;
+  }
+  .lua-brands__list {
+    gap: 8px 28px;
+  }
+  .lua-brands__item img {
+    height: calc(var(--lua-logo-h, 36px) * 0.9);
+  }
+
+  .lua-tabs {
+    width: auto;
+    margin-inline: calc(var(--lua-gutter) * -1);
+    padding-inline: var(--lua-gutter);
+    border-radius: 0;
+    background: transparent;
+    gap: 8px;
+  }
+  .lua-tab {
+    background: var(--lua-soft);
+  }
+
+  .lua-fleet__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lua-values {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .lua-value {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    padding: 14px 0;
+    text-align: start;
+  }
+  .lua-value + .lua-value {
+    border-inline-start: 0;
+    border-top: 1px solid var(--lua-line);
+  }
+  .lua-value__icon-wrap {
+    grid-row: span 2;
+    margin-top: 2px;
+  }
+
+  .lua-services__grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: 250px;
+    grid-template-areas: none;
+  }
+  .lua-service--airport,
+  .lua-service--chauffeur,
+  .lua-service--flexible,
+  .lua-service--delivery {
+    grid-area: auto;
+  }
+  .lua-service__content {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .lua-cities__chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lua-chip {
+    font-size: 14.5px;
+    padding: 0 10px;
+  }
+
+  .lua-corporate .lua-btn {
+    width: 100%;
+  }
+
+  .lua-footer__top {
+    padding-block: 48px 32px;
+  }
+  .lua-footer__bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .lua-footer__social {
+    order: 0;
+    margin-inline-start: -10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
