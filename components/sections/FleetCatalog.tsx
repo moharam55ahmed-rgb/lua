@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import { VEHICLES } from "@/data/vehicles";
 import { BRANDS, FLEET_CATEGORIES } from "@/data/site";
@@ -61,18 +62,28 @@ export function FleetCatalog() {
       <div className="lua-container">
         {/* Category Tabs */}
         <div className="lua-tabs mb-6" role="tablist" aria-label="تصفية حسب الفئة">
-          {FLEET_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={category === cat.id}
-              className="lua-tab"
-              onClick={() => setCategory(cat.id)}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {FLEET_CATEGORIES.map((cat) => {
+            const selected = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className="lua-tab relative z-0 !bg-transparent"
+                onClick={() => setCategory(cat.id)}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="catalog-fleet-tab-pill"
+                    className="absolute inset-0 rounded-[9px] bg-[#f9cc10] -z-10"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Filter & Sort Bar */}

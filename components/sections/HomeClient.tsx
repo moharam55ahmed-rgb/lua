@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
   Calendar,
@@ -66,8 +66,16 @@ export function HomeClient() {
     type: "general",
   });
 
+  const heroRef = useRef<HTMLElement>(null);
   const bookingRef = useRef<HTMLElement>(null);
   const fleetRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroBgY = useTransform(heroScroll, [0, 1], ["0%", "14%"]);
+  const heroBgScale = useTransform(heroScroll, [0, 1], [1.02, 1.1]);
 
   const minDate = todayISO();
 
@@ -122,8 +130,16 @@ export function HomeClient() {
   return (
     <>
       {/* ============ HERO ============ */}
-      <section className="lua-hero" id="home" aria-labelledby="lua-hero-title">
-        <div className="lua-hero__media">
+      <section
+        className="lua-hero"
+        id="home"
+        ref={heroRef}
+        aria-labelledby="lua-hero-title"
+      >
+        <motion.div
+          className="lua-hero__media will-change-transform"
+          style={{ y: heroBgY, scale: heroBgScale }}
+        >
           <Image
             src={SITE.assets.hero}
             alt="سيارتا مرسيدس فاخرتان سوداوان أمام أفق الرياض عند الغروب"
@@ -133,7 +149,7 @@ export function HomeClient() {
             sizes="100vw"
             className="lua-hero__img"
           />
-        </div>
+        </motion.div>
         <div className="lua-hero__overlay" aria-hidden="true" />
 
         <div className="lua-container lua-hero__content">
@@ -438,10 +454,21 @@ export function HomeClient() {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  className="lua-tab"
+                  className="lua-tab relative z-0 !bg-transparent"
                   onClick={() => setActiveCategory(cat.id)}
                 >
-                  {cat.label}
+                  {selected && (
+                    <motion.span
+                      layoutId="home-fleet-tab-pill"
+                      className="absolute inset-0 rounded-[9px] bg-[#f9cc10] -z-10"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
                 </button>
               );
             })}
@@ -534,12 +561,20 @@ export function HomeClient() {
           </div>
 
           <div className="lua-services__grid">
-            {SERVICES.map((service) => {
+            {SERVICES.map((service, idx) => {
               const Icon = SERVICE_ICONS[service.id];
               return (
-                <article
+                <motion.article
                   key={service.id}
                   className={cn("lua-service", `lua-service--${service.id}`)}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.12 }}
+                  transition={{
+                    duration: 0.55,
+                    delay: idx * 0.08,
+                    ease: [0.2, 0.7, 0.2, 1],
+                  }}
                 >
                   <Image
                     src={service.image}
@@ -566,7 +601,7 @@ export function HomeClient() {
                       <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" />
                     </button>
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>
@@ -609,11 +644,13 @@ export function HomeClient() {
                 const pressed = city === c.name;
                 return (
                   <li key={c.id}>
-                    <button
+                    <motion.button
                       type="button"
                       className="lua-chip"
                       aria-pressed={pressed}
                       aria-describedby="lua-cities-hint"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.96 }}
                       onClick={() => handleSelectCityChip(c.name)}
                     >
                       <MapPin
@@ -624,7 +661,7 @@ export function HomeClient() {
                         aria-hidden="true"
                       />
                       <span>{c.name}</span>
-                    </button>
+                    </motion.button>
                   </li>
                 );
               })}

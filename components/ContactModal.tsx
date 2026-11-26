@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Phone, Mail, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { SITE } from "@/data/site";
@@ -58,8 +59,6 @@ export function ContactModal({ open, context, onClose }: ContactModalProps) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const summaryRows: Array<{ label: string; value: string }> = [];
   if (context.vehicleName)
     summaryRows.push({ label: "السيارة", value: context.vehicleName });
@@ -81,16 +80,28 @@ export function ContactModal({ open, context, onClose }: ContactModalProps) {
   ]);
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#140818]/65 backdrop-blur-[4px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lua-contact-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-[540px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[18px] bg-white p-7 max-sm:p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#140818]/65 backdrop-blur-[5px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lua-contact-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            className="relative w-full max-w-[540px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[18px] bg-white p-7 max-sm:p-5 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]"
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
+          >
         <button
           type="button"
           onClick={onClose}
@@ -216,7 +227,9 @@ export function ContactModal({ open, context, onClose }: ContactModalProps) {
             يفتح الزر محادثة واتساب جاهزة مع فريق الحجوزات في لوا لترسلها بنفسك.
           </p>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

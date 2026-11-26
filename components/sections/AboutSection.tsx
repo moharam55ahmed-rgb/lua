@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ArrowLeft, Gem, Lightbulb, ShieldCheck } from "lucide-react";
 import { CORE_VALUES, SITE } from "@/data/site";
 import { Reveal } from "@/components/MotionProvider";
@@ -23,7 +26,15 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
         />
       </div>
 
-      <div className="lua-about__emblem" aria-hidden="true">
+      <motion.div
+        className="lua-about__emblem"
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.75 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.6, delay: 0.15, ease: [0.2, 0.7, 0.2, 1] }}
+        whileHover={{ scale: 1.07 }}
+      >
         <Image
           src={SITE.assets.logoSymbol}
           alt=""
@@ -31,7 +42,7 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
           height={125}
           className="w-[58%] h-auto object-contain"
         />
-      </div>
+      </motion.div>
 
       <div className="lua-container lua-about__inner">
         <Reveal className="lua-about__content">
@@ -48,10 +59,21 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
           </p>
 
           <ul className="lua-values">
-            {CORE_VALUES.map((val) => {
+            {CORE_VALUES.map((val, idx) => {
               const Icon = VALUE_ICONS[val.id];
               return (
-                <li key={val.id} className="lua-value">
+                <motion.li
+                  key={val.id}
+                  className="lua-value"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: idx * 0.1,
+                    ease: [0.2, 0.7, 0.2, 1],
+                  }}
+                >
                   <div className="lua-value__icon-wrap">
                     <Icon
                       className="w-[30px] h-[30px] mx-auto max-sm:mx-0 mb-2.5 text-[#823690]"
@@ -61,7 +83,7 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
                   </div>
                   <h3 className="lua-value__title">{val.title}</h3>
                   <p className="lua-value__text">{val.text}</p>
-                </li>
+                </motion.li>
               );
             })}
           </ul>

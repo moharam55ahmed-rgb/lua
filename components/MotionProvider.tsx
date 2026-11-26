@@ -14,15 +14,14 @@ interface RevealProps {
   y?: number;
 }
 
-export function Reveal({ children, className, delay = 0, y = 16 }: RevealProps) {
+export function Reveal({ children, className, delay = 0, y = 22 }: RevealProps) {
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.45, delay, ease: [0.2, 0.7, 0.2, 1] }}
-      data-y={y}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.6, delay, ease: [0.2, 0.7, 0.2, 1] }}
     >
       {children}
     </motion.div>

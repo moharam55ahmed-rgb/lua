@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Search } from "lucide-react";
 import { FAQ_GROUPS } from "@/data/faq";
 import { cn } from "@/lib/utils";
@@ -107,14 +108,25 @@ export function FaqAccordion() {
                           />
                         </button>
                       </h3>
-                      {isOpen && (
-                        <div
-                          id={`faq-panel-${key}`}
-                          className="px-5 pb-5 pt-1 text-[15px] leading-[1.85] text-[#6c5c71]"
-                        >
-                          {item.a}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            id={`faq-panel-${key}`}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{
+                              duration: 0.28,
+                              ease: [0.2, 0.7, 0.2, 1],
+                            }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-5 pb-5 pt-1 text-[15px] leading-[1.85] text-[#6c5c71]">
+                              {item.a}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   );
                 })}

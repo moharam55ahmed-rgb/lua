@@ -5,6 +5,8 @@ import { SITE } from "@/data/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
+import { ScrollProgress } from "@/components/ScrollProgress";
+import { Preloader } from "@/components/Preloader";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -60,6 +62,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ar" dir="rtl">
       <body>
         <MotionProvider>
+          <Preloader />
+          <ScrollProgress />
           <a className="lua-skip" href="#main">
             انتقل إلى المحتوى
           </a>

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, X } from "lucide-react";
 import type { Service } from "@/types";
 
@@ -30,19 +31,29 @@ export function ServiceModal({
     };
   }, [service, onClose]);
 
-  if (!service) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#140818]/65 backdrop-blur-[4px]"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="lua-service-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-[640px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[18px] bg-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]">
+    <AnimatePresence>
+      {service && (
+        <motion.div
+          className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-[#140818]/65 backdrop-blur-[5px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lua-service-modal-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22 }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            className="relative w-full max-w-[640px] max-h-[calc(100dvh-32px)] overflow-y-auto rounded-[18px] bg-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.6)]"
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.2, 0.7, 0.2, 1] }}
+          >
         <button
           type="button"
           onClick={onClose}
@@ -103,7 +114,9 @@ export function ServiceModal({
             </Link>
           </div>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

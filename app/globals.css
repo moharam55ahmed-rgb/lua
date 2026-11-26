@@ -139,13 +139,35 @@
 }
 
 .lua-btn--primary {
+  position: relative;
+  overflow: hidden;
   background: var(--lua-yellow);
   color: var(--lua-plum);
 }
+.lua-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 75%
+  );
+  transform: translateX(120%);
+  transition: transform 0.65s var(--lua-ease);
+  pointer-events: none;
+}
+.lua-btn--primary:hover::after {
+  transform: translateX(-120%);
+}
 .lua-btn--primary:hover {
   background: var(--lua-yellow-hover);
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px -12px rgba(249, 204, 16, 0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -12px rgba(249, 204, 16, 0.85);
+}
+.lua-btn--primary:active {
+  transform: translateY(0);
 }
 
 .lua-btn--ghost-light {
@@ -639,9 +661,9 @@
     border-color 0.35s;
 }
 .lua-car:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--lua-shadow);
-  border-color: rgba(130, 54, 144, 0.22);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 56px -24px rgba(50, 21, 55, 0.42);
+  border-color: rgba(130, 54, 144, 0.28);
 }
 
 .lua-car__media {
@@ -654,10 +676,13 @@
   height: 100%;
   object-fit: cover;
   mix-blend-mode: multiply;
-  transition: transform 0.6s var(--lua-ease);
+  transition: transform 0.65s var(--lua-ease);
 }
 .lua-car:hover .lua-car__media img {
-  transform: scale(1.025);
+  transform: scale(1.045);
+}
+.lua-car:hover .lua-car__action svg {
+  transform: translateX(-4px);
 }
 
 .lua-car__body {
@@ -853,7 +878,21 @@
   transition: transform 0.8s var(--lua-ease);
 }
 .lua-service:hover .lua-service__img {
-  transform: scale(1.04);
+  transform: scale(1.06);
+}
+.lua-service__icon {
+  transition: border-color 0.3s, background-color 0.3s, transform 0.35s var(--lua-ease);
+}
+.lua-service:hover .lua-service__icon {
+  border-color: rgba(249, 204, 16, 0.75);
+  background: rgba(249, 204, 16, 0.16);
+  transform: scale(1.06);
+}
+.lua-service__action {
+  transition: background-color 0.25s, color 0.25s, transform 0.3s var(--lua-ease);
+}
+.lua-service:hover .lua-service__action {
+  transform: scale(1.08);
 }
 .lua-service__content {
   display: flex;
