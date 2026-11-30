@@ -61,17 +61,22 @@ export function Footer() {
                 alt={isEn ? "LUA Car Rental Logo" : "شعار لوا لتأجير السيارات"}
                 width={150}
                 height={50}
-                className="h-[50px] w-auto mb-[18px]"
+                className="h-[50px] w-auto mb-3.5"
               />
             </Link>
-            <p className="lua-footer__tagline mb-4">
+            <p className="text-white font-semibold text-[15px] mb-1.5">
               {isEn ? SITE.taglineEn : SITE.tagline}
             </p>
+            <p className="text-[13.5px] leading-[1.75] text-white/65 mb-4 max-w-[300px]">
+              {isEn
+                ? "Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia."
+                : "نقدّم تجربة تأجير سيارات فاخرة وعائلية بمعايير استثنائية للأفراد والشركات والجهات الحكومية في أنحاء المملكة."}
+            </p>
             <div className="flex flex-wrap items-center gap-1.5">
-              <TabbyLogo className="h-6 w-auto rounded-[6px]" />
-              <TamaraLogo className="h-6 w-auto rounded-[6px]" />
-              <TapLogo className="h-6 w-auto rounded-[6px]" />
-              <MoyasarLogo className="h-6 w-auto rounded-[6px]" />
+              <TabbyLogo className="h-[23px] w-auto rounded-[5px]" />
+              <TamaraLogo className="h-[23px] w-auto rounded-[5px]" />
+              <TapLogo className="h-[23px] w-auto rounded-[5px]" />
+              <MoyasarLogo className="h-[23px] w-auto rounded-[5px]" />
             </div>
           </div>
 
@@ -112,7 +117,6 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Enhanced Executive CTA Box in Footer */}
           <div className="lua-footer__cta-card">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#f9cc10]/15 text-[#f9cc10] border border-[#f9cc10]/30 mb-3">
               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
@@ -143,11 +147,10 @@ export function Footer() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="lua-btn lua-btn--whatsapp lua-btn--sm"
+                className="lua-btn lua-btn--whatsapp lua-btn--sm px-3.5"
                 aria-label={isEn ? "WhatsApp" : "واتساب"}
               >
-                <WhatsAppIcon className="w-4 h-4" />
-                <span>{isEn ? "WhatsApp" : "واتساب"}</span>
+                <WhatsAppIcon className="w-[18px] h-[18px]" />
               </a>
             </div>
           </div>
@@ -165,7 +168,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="text-[#f9cc10] font-semibold hover:underline"
                 >
-                  Qeematech (qeematech.net)
+                  Qeematech
                 </a>
               </>
             ) : (
@@ -177,7 +180,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="text-[#f9cc10] font-semibold hover:underline"
                 >
-                  قيمة تك (qeematech.net)
+                  قيمة تك
                 </a>
               </>
             )}

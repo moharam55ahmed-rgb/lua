@@ -261,16 +261,48 @@ export function HomeClient() {
                 <span>{isEn ? "Contact Us" : "تواصل معنا"}</span>
               </a>
             </motion.div>
+
+            {/* Animated Glass Feature Chips */}
+            <motion.ul
+              className="mt-7 flex flex-wrap gap-2.5 text-xs font-medium text-white/90"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.55,
+                delay: 0.25,
+                ease: [0.2, 0.7, 0.2, 1],
+              }}
+            >
+              {[
+                isEn ? "Tabby & Tamara 0% Installments" : "تقسيط تابي وتمارا بدون فوائد",
+                isEn ? "24/7 Airport Reception" : "استقبال مطارات 24/7",
+                isEn ? "Doorstep Car Delivery" : "توصيل السيارة لموقعك",
+              ].map((pill) => (
+                <li
+                  key={pill}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-xs"
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-[#f9cc10]"
+                    aria-hidden="true"
+                  />
+                  <span>{pill}</span>
+                </li>
+              ))}
+            </motion.ul>
           </div>
         </div>
       </section>
 
       {/* ============ BOOKING SEARCH ============ */}
-      <section
+      <motion.section
         className="lua-booking"
         id="booking"
         ref={bookingRef}
         aria-labelledby="lua-booking-title"
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 0.2, ease: [0.2, 0.7, 0.2, 1] }}
       >
         <div className="lua-container">
           <form
@@ -411,7 +443,7 @@ export function HomeClient() {
             </button>
           </form>
         </div>
-      </section>
+      </motion.section>
 
       {/* ============ MANUFACTURER LOGOS ============ */}
       <BrandsSection />
