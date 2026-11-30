@@ -164,20 +164,21 @@ export function ContactContent() {
                   <p className="text-xs text-white/65 mb-3">
                     {isEn ? "Official Social Accounts" : "حساباتنا الرسمية"}
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {SITE.social.map((item) => {
                       const Icon = SOCIAL_ICONS[item.id];
+                      const label = isEn ? item.nameEn : item.name;
                       return (
                         <a
                           key={item.id}
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={isEn ? item.nameEn : item.name}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/10 text-xs font-medium text-white hover:bg-[#f9cc10] hover:text-[#321537] transition-colors"
+                          aria-label={label}
+                          title={label}
+                          className="grid place-items-center w-11 h-11 rounded-full bg-white/10 border border-white/15 text-white hover:bg-[#f9cc10] hover:border-[#f9cc10] hover:text-[#321537] hover:-translate-y-0.5 transition-all"
                         >
-                          <Icon className="w-4 h-4" />
-                          <span>{isEn ? item.nameEn : item.name}</span>
+                          <Icon className="w-[19px] h-[19px]" />
                         </a>
                       );
                     })}
