@@ -244,13 +244,25 @@
 
 /* ---------- Headings ---------- */
 .lua-eyebrow {
-  margin-bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
   color: var(--lua-purple);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: clamp(17px, 1.5vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.lua-eyebrow::before {
+  content: "";
+  width: 26px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--lua-yellow);
+  flex-shrink: 0;
 }
 .lua-eyebrow--light {
-  color: var(--lua-purple-soft);
+  color: var(--lua-yellow);
 }
 
 .lua-section {
@@ -561,33 +573,78 @@
 }
 
 /* =========================================================
-   MANUFACTURER LOGOS
+   MANUFACTURER LOGOS — INFINITE MARQUEE CAROUSEL
    ========================================================= */
 .lua-brands {
-  padding-block: 36px 8px;
+  padding-block: 38px 12px;
 }
-.lua-brands__list {
+.lua-marquee {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+.lua-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: lua-marquee-scroll 34s linear infinite;
+}
+.lua-marquee:hover .lua-marquee__track {
+  animation-play-state: paused;
+}
+.lua-marquee__group {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 56px;
+  padding-inline-end: 56px;
+  flex-shrink: 0;
 }
-.lua-brands__item {
+.lua-marquee__item {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 56px;
+  min-height: 60px;
+  flex-shrink: 0;
 }
-.lua-brands__item img {
-  height: calc(var(--lua-logo-h, 36px) * 1.85);
+.lua-marquee__item img {
+  height: calc(var(--lua-logo-h, 36px) * 1.75);
   width: auto;
   filter: grayscale(1);
   opacity: 0.62;
-  transition: filter 0.3s, opacity 0.3s;
+  transition: filter 0.35s, opacity 0.35s, transform 0.35s var(--lua-ease);
 }
-.lua-brands__item:hover img {
+.lua-marquee__item:hover img {
   filter: none;
   opacity: 1;
+  transform: scale(1.08);
+}
+.lua-marquee__wordmark {
+  opacity: 0.68;
+  transition: opacity 0.3s, transform 0.3s var(--lua-ease);
+}
+.lua-marquee__wordmark:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+@keyframes lua-marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 /* =========================================================
@@ -1160,6 +1217,47 @@
 .lua-footer__links button:hover {
   color: var(--lua-yellow);
 }
+.lua-footer__orb {
+  position: absolute;
+  top: -120px;
+  inset-inline-end: -80px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(130, 54, 144, 0.32) 0%,
+    rgba(249, 204, 16, 0.08) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: lua-float-orb 10s ease-in-out infinite alternate;
+}
+@keyframes lua-float-orb {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-30px, 24px) scale(1.1);
+  }
+}
+.lua-footer__cta-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(130, 54, 144, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.65);
+  align-self: center;
+  transition: border-color 0.3s, transform 0.35s var(--lua-ease);
+}
+.lua-footer__cta-card:hover {
+  border-color: rgba(249, 204, 16, 0.45);
+  transform: translateY(-3px);
+}
 .lua-footer__closing {
   justify-self: end;
   align-self: center;
@@ -1510,7 +1608,48 @@
     padding-inline: 0;
     border: 0;
   }
-  .lua-footer__closing {
+  .lua-footer__orb {
+  position: absolute;
+  top: -120px;
+  inset-inline-end: -80px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(130, 54, 144, 0.32) 0%,
+    rgba(249, 204, 16, 0.08) 45%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: lua-float-orb 10s ease-in-out infinite alternate;
+}
+@keyframes lua-float-orb {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-30px, 24px) scale(1.1);
+  }
+}
+.lua-footer__cta-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(130, 54, 144, 0.14) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.65);
+  align-self: center;
+  transition: border-color 0.3s, transform 0.35s var(--lua-ease);
+}
+.lua-footer__cta-card:hover {
+  border-color: rgba(249, 204, 16, 0.45);
+  transform: translateY(-3px);
+}
+.lua-footer__closing {
     grid-column: 1 / -1;
     justify-self: start;
   }

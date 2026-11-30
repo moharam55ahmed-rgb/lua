@@ -8,6 +8,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Preloader } from "@/components/Preloader";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Header />
             <main id="main">{children}</main>
             <Footer />
+            <FloatingWhatsApp />
           </MotionProvider>
         </LanguageProvider>
       </body>

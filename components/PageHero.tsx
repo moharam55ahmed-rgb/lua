@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { SITE } from "@/data/site";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -83,16 +84,31 @@ export function PageHero({
           </nav>
         )}
 
-        <p className="lua-eyebrow lua-eyebrow--light">
+        <motion.p
+          className="lua-eyebrow lua-eyebrow--light"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
+        >
           {isEn && eyebrowEn ? eyebrowEn : eyebrow}
-        </p>
-        <h1 className="font-bold text-white text-[clamp(30px,3.8vw,48px)] leading-[1.25] max-w-3xl drop-shadow-sm">
+        </motion.p>
+        <motion.h1
+          className="font-bold text-white text-[clamp(30px,3.8vw,48px)] leading-[1.25] max-w-3xl drop-shadow-sm"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.06, ease: [0.2, 0.7, 0.2, 1] }}
+        >
           {isEn && titleEn ? titleEn : title}
-        </h1>
+        </motion.h1>
         {(description || descriptionEn) && (
-          <p className="mt-4 text-white/85 text-[16.5px] leading-[1.8] max-w-2xl">
+          <motion.p
+            className="mt-4 text-white/85 text-[16.5px] leading-[1.8] max-w-2xl"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.2, 0.7, 0.2, 1] }}
+          >
             {isEn && descriptionEn ? descriptionEn : description}
-          </p>
+          </motion.p>
         )}
       </div>
     </section>

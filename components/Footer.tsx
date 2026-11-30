@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { ArrowLeft, ArrowRight, Calendar } from "lucide-react";
 import { NAV_ITEMS, SITE } from "@/data/site";
 import { SERVICES } from "@/data/services";
 import { SERVICES_EN } from "@/data/translations";
+import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
   InstagramIcon,
@@ -14,6 +16,12 @@ import {
   WhatsAppIcon,
   XIcon,
 } from "@/components/BrandIcons";
+import {
+  MoyasarLogo,
+  TabbyLogo,
+  TamaraLogo,
+  TapLogo,
+} from "@/components/PaymentLogos";
 
 const SOCIAL_ICONS = {
   instagram: InstagramIcon,
@@ -26,10 +34,16 @@ const SOCIAL_ICONS = {
 
 export function Footer() {
   const { isEn } = useLanguage();
-  const year = new Date().getFullYear();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
+  const waUrl = buildWhatsAppUrl([
+    isEn
+      ? "Hello LUA Car Rental Team, I would like to book a vehicle."
+      : "مرحبًا فريق لوا لتأجير السيارات، أرغب في حجز سيارة.",
+  ]);
 
   return (
     <footer className="lua-footer">
+      <div className="lua-footer__orb" aria-hidden="true" />
       <span className="lua-footer__mark" aria-hidden="true">
         LUA
       </span>
@@ -38,7 +52,9 @@ export function Footer() {
           <div className="lua-footer__brand">
             <Link
               href="/"
-              aria-label={isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"}
+              aria-label={
+                isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"
+              }
             >
               <Image
                 src={SITE.assets.logoHorizontal}
@@ -48,14 +64,15 @@ export function Footer() {
                 className="h-[50px] w-auto mb-[18px]"
               />
             </Link>
-            <p className="lua-footer__tagline">
+            <p className="lua-footer__tagline mb-4">
               {isEn ? SITE.taglineEn : SITE.tagline}
             </p>
-            <p className="mt-3 text-xs text-white/55">
-              {isEn
-                ? "Tabby • Tamara • Tap • Moyasar"
-                : "تابي • تمارا • تاب • ميسر"}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <TabbyLogo className="h-6 w-auto rounded-[6px]" />
+              <TamaraLogo className="h-6 w-auto rounded-[6px]" />
+              <TapLogo className="h-6 w-auto rounded-[6px]" />
+              <MoyasarLogo className="h-6 w-auto rounded-[6px]" />
+            </div>
           </div>
 
           <nav className="lua-footer__col" aria-labelledby="lua-footer-services">
@@ -66,7 +83,9 @@ export function Footer() {
               {SERVICES.map((service) => (
                 <li key={service.id}>
                   <Link href={`/services#${service.id}`}>
-                    {isEn ? SERVICES_EN[service.id]?.title ?? service.title : service.title}
+                    {isEn
+                      ? SERVICES_EN[service.id]?.title ?? service.title
+                      : service.title}
                   </Link>
                 </li>
               ))}
@@ -93,26 +112,75 @@ export function Footer() {
             </ul>
           </nav>
 
-          <p className="lua-footer__closing">
-            {isEn ? (
-              <>
-                <span className="lua-line">Your next journey</span>
-                <span className="lua-line">starts with LUA.</span>
-              </>
-            ) : (
-              <>
-                <span className="lua-line">رحلتك القادمة</span>
-                <span className="lua-line">تبدأ مع لوا.</span>
-              </>
-            )}
-          </p>
+          {/* Enhanced Executive CTA Box in Footer */}
+          <div className="lua-footer__cta-card">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#f9cc10]/15 text-[#f9cc10] border border-[#f9cc10]/30 mb-3">
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isEn ? "Instant Reservation" : "حجز فوري ومباشر"}</span>
+            </span>
+            <p className="text-[22px] sm:text-[25px] font-bold text-white leading-[1.35] mb-2">
+              {isEn
+                ? "Your next journey starts with LUA."
+                : "رحلتك القادمة تبدأ مع لوا."}
+            </p>
+            <p className="text-xs text-white/65 leading-relaxed mb-5">
+              {isEn
+                ? "Luxury vehicles delivered to your doorstep with Tabby & Tamara installments."
+                : "سيارات فاخرة تصلك أينما كنت مع خيارات تقسيط تابي وتمارا."}
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/booking"
+                className="lua-btn lua-btn--primary lua-btn--sm flex-1"
+              >
+                <span>{isEn ? "Book Your Trip" : "احجز رحلتك الآن"}</span>
+                <Arrow
+                  className="w-4 h-4 lua-btn__arrow"
+                  aria-hidden="true"
+                />
+              </Link>
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lua-btn lua-btn--whatsapp lua-btn--sm"
+                aria-label={isEn ? "WhatsApp" : "واتساب"}
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                <span>{isEn ? "WhatsApp" : "واتساب"}</span>
+              </a>
+            </div>
+          </div>
         </div>
 
         <div className="lua-footer__bottom">
           <p className="lua-footer__copy">
-            {isEn
-              ? `All rights reserved © ${year} ${SITE.englishName}`
-              : `جميع الحقوق محفوظة © ${year} ${SITE.name}`}
+            {isEn ? (
+              <>
+                All rights reserved © 2026 {SITE.englishName} — Designed &amp;
+                Developed by{" "}
+                <a
+                  href="https://qeematech.net"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#f9cc10] font-semibold hover:underline"
+                >
+                  Qeematech (qeematech.net)
+                </a>
+              </>
+            ) : (
+              <>
+                جميع الحقوق محفوظة © 2026 {SITE.name} — تصميم وتطوير{" "}
+                <a
+                  href="https://qeematech.net"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#f9cc10] font-semibold hover:underline"
+                >
+                  قيمة تك (qeematech.net)
+                </a>
+              </>
+            )}
           </p>
 
           <ul
@@ -136,7 +204,9 @@ export function Footer() {
 
           <ul
             className="lua-footer__social"
-            aria-label={isEn ? "Follow LUA on social media" : "تابع لوا على منصات التواصل"}
+            aria-label={
+              isEn ? "Follow LUA on social media" : "تابع لوا على منصات التواصل"
+            }
           >
             {SITE.social.map((item) => {
               const Icon = SOCIAL_ICONS[item.id];

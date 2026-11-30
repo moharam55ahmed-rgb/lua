@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -67,10 +68,14 @@ export function ServicesContent() {
             );
 
             return (
-              <article
+              <motion.article
                 key={service.id}
                 id={service.id}
-                className="scroll-mt-28 rounded-[18px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_18px_50px_-34px_rgba(50,21,55,0.3)]"
+                initial={{ opacity: 0, y: 26 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+                className="scroll-mt-28 rounded-[18px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_18px_50px_-34px_rgba(50,21,55,0.3)] hover:shadow-[0_26px_65px_-30px_rgba(50,21,55,0.38)] transition-shadow"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-2">
                   <div
@@ -166,7 +171,7 @@ export function ServicesContent() {
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

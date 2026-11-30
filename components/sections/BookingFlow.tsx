@@ -32,7 +32,20 @@ import {
 } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { PaymentBadges } from "@/components/PaymentBadges";
+import {
+  MoyasarLogo,
+  TabbyLogo,
+  TamaraLogo,
+  TapLogo,
+} from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
+
+const PAYMENT_LOGO_MAP = {
+  tabby: TabbyLogo,
+  tamara: TamaraLogo,
+  tap: TapLogo,
+  moyasar: MoyasarLogo,
+} as const;
 
 const TIME_SLOTS = [
   "08:00",
@@ -892,9 +905,10 @@ export function BookingFlow() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {PAYMENT_OPTIONS.map((opt) => {
                   const selected = paymentMethod === opt.id;
+                  const Logo = PAYMENT_LOGO_MAP[opt.id];
                   return (
                     <button
                       key={opt.id}
@@ -902,9 +916,9 @@ export function BookingFlow() {
                       onClick={() => setPaymentMethod(opt.id)}
                       aria-pressed={selected}
                       className={cn(
-                        "flex items-start justify-between gap-3 p-4 rounded-[12px] border text-start transition-all cursor-pointer",
+                        "flex items-center justify-between gap-3 p-4 rounded-[12px] border text-start transition-all cursor-pointer",
                         selected
-                          ? "border-[#823690] bg-[#f6eef8]/60 ring-2 ring-[#823690]/15"
+                          ? "border-[#823690] bg-[#f6eef8]/70 ring-2 ring-[#823690]/20 shadow-sm"
                           : "border-[rgba(50,21,55,0.1)] hover:border-[#823690]/40 bg-[#f7f6f8]/60"
                       )}
                     >
@@ -916,14 +930,7 @@ export function BookingFlow() {
                           {isEn ? opt.subEn : opt.sub}
                         </p>
                       </div>
-                      <span
-                        className={cn(
-                          "px-2.5 py-1 rounded-md text-[11px] font-bold border shrink-0",
-                          opt.badgeClass
-                        )}
-                      >
-                        {opt.badge}
-                      </span>
+                      <Logo className="h-8 w-auto shrink-0 rounded-[8px] shadow-xs" />
                     </button>
                   );
                 })}
