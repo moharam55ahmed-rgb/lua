@@ -1179,12 +1179,12 @@
 }
 .lua-footer__top {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr 1.5fr;
+  grid-template-columns: 1.38fr 0.82fr 0.82fr 1.38fr;
   gap: 0;
   padding-block: 64px 44px;
 }
 .lua-footer__brand {
-  padding-inline-end: 32px;
+  padding-inline-end: 24px;
 }
 .lua-footer__brand img {
   height: 50px;
@@ -1603,55 +1603,64 @@
   .lua-footer__brand {
     grid-column: 1 / -1;
     padding-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
   .lua-footer__col {
     padding-inline: 0;
     border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
-  .lua-footer__orb {
-  position: absolute;
-  top: -120px;
-  inset-inline-end: -80px;
-  width: 420px;
-  height: 420px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(130, 54, 144, 0.32) 0%,
-    rgba(249, 204, 16, 0.08) 45%,
-    transparent 70%
-  );
-  pointer-events: none;
-  animation: lua-float-orb 10s ease-in-out infinite alternate;
-}
-@keyframes lua-float-orb {
-  0% {
-    transform: translate(0, 0) scale(1);
+  .lua-footer__links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
-  100% {
-    transform: translate(-30px, 24px) scale(1.1);
+  .lua-footer__links a,
+  .lua-footer__links button {
+    justify-content: center;
+    text-align: center;
   }
-}
-.lua-footer__cta-card {
-  padding: 24px;
-  border-radius: 16px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(130, 54, 144, 0.14) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.65);
-  align-self: center;
-  transition: border-color 0.3s, transform 0.35s var(--lua-ease);
-}
-.lua-footer__cta-card:hover {
-  border-color: rgba(249, 204, 16, 0.45);
-  transform: translateY(-3px);
-}
-.lua-footer__closing {
+  .lua-footer__cta-card {
     grid-column: 1 / -1;
-    justify-self: start;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .lua-footer__closing {
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+  }
+  .lua-footer__bottom {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    padding-bottom: 84px;
+  }
+  .lua-footer__social {
+    order: 1;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .lua-footer__copy {
+    order: 2;
+    text-align: center;
+    width: 100%;
+  }
+  .lua-footer__legal {
+    order: 3;
+    justify-content: center;
+    width: 100%;
   }
 }
 
@@ -1802,15 +1811,9 @@
   }
 
   .lua-footer__top {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
     padding-block: 48px 32px;
-  }
-  .lua-footer__bottom {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .lua-footer__social {
-    order: 0;
-    margin-inline-start: -10px;
   }
 }
 

@@ -52,6 +52,7 @@ export function Footer() {
           <div className="lua-footer__brand">
             <Link
               href="/"
+              className="inline-block max-lg:mx-auto"
               aria-label={
                 isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"
               }
@@ -61,22 +62,22 @@ export function Footer() {
                 alt={isEn ? "LUA Car Rental Logo" : "شعار لوا لتأجير السيارات"}
                 width={150}
                 height={50}
-                className="h-[50px] w-auto mb-3.5"
+                className="h-[50px] w-auto mb-3.5 max-lg:mx-auto"
               />
             </Link>
             <p className="text-white font-semibold text-[15px] mb-1.5">
               {isEn ? SITE.taglineEn : SITE.tagline}
             </p>
-            <p className="text-[13.5px] leading-[1.75] text-white/65 mb-4 max-w-[300px]">
+            <p className="text-[13.5px] leading-[1.75] text-white/65 mb-4 max-w-[320px] max-lg:mx-auto">
               {isEn
                 ? "Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia."
                 : "نقدّم تجربة تأجير سيارات فاخرة وعائلية بمعايير استثنائية للأفراد والشركات والجهات الحكومية في أنحاء المملكة."}
             </p>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <TabbyLogo className="h-[23px] w-auto rounded-[5px]" />
-              <TamaraLogo className="h-[23px] w-auto rounded-[5px]" />
-              <TapLogo className="h-[23px] w-auto rounded-[5px]" />
-              <MoyasarLogo className="h-[23px] w-auto rounded-[5px]" />
+            <div className="flex items-center gap-1.5 flex-nowrap max-lg:justify-center max-w-full">
+              <TabbyLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
+              <TamaraLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
+              <TapLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
+              <MoyasarLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
             </div>
           </div>
 
@@ -127,12 +128,12 @@ export function Footer() {
                 ? "Your next journey starts with LUA."
                 : "رحلتك القادمة تبدأ مع لوا."}
             </p>
-            <p className="text-xs text-white/65 leading-relaxed mb-5">
+            <p className="text-xs text-white/65 leading-relaxed mb-5 max-w-sm max-lg:mx-auto">
               {isEn
                 ? "Luxury vehicles delivered to your doorstep with Tabby & Tamara installments."
                 : "سيارات فاخرة تصلك أينما كنت مع خيارات تقسيط تابي وتمارا."}
             </p>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex items-center justify-center gap-2.5 w-full">
               <Link
                 href="/booking"
                 className="lua-btn lua-btn--primary lua-btn--sm flex-1"
@@ -147,7 +148,7 @@ export function Footer() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="lua-btn lua-btn--whatsapp lua-btn--sm px-3.5"
+                className="lua-btn lua-btn--whatsapp lua-btn--sm px-3.5 shrink-0"
                 aria-label={isEn ? "WhatsApp" : "واتساب"}
               >
                 <WhatsAppIcon className="w-[18px] h-[18px]" />
