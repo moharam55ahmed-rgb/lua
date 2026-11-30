@@ -6,28 +6,33 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
+  CreditCard,
   MapPin,
   ShieldCheck,
   User,
 } from "lucide-react";
 import { CITIES } from "@/data/site";
 import { VEHICLES } from "@/data/vehicles";
+import { VEHICLE_EN } from "@/data/translations";
 import {
   addDaysISO,
   buildWhatsAppUrl,
-  CATEGORY_LABELS,
   cn,
   diffDays,
   formatArabicDate,
   formatCurrency,
+  getCategoryLabel,
   todayISO,
 } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { PaymentBadges } from "@/components/PaymentBadges";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const TIME_SLOTS = [
   "08:00",
@@ -51,34 +56,82 @@ const ADDONS = [
   {
     id: "chauffeur",
     label: "سائق محترف",
+    labelEn: "Professional Chauffeur",
     desc: "سائق بزي رسمي طوال مدة الحجز",
+    descEn: "Uniformed chauffeur throughout your booking",
     pricePerDay: 450,
     flat: false,
   },
   {
     id: "fullInsurance",
     label: "تغطية تأمينية شاملة",
+    labelEn: "Full Comprehensive Insurance",
     desc: "حماية إضافية وتقليل نسبة التحمل",
+    descEn: "Extra protection and reduced deductible",
     pricePerDay: 120,
     flat: false,
   },
   {
     id: "airportMeet",
     label: "استقبال وتوصيل المطار VIP",
+    labelEn: "VIP Airport Meet & Greet",
     desc: "استقبال من صالة الوصول مع المساعدة في الأمتعة",
+    descEn: "Arrival hall reception with luggage assistance",
     pricePerDay: 250,
     flat: true,
   },
   {
     id: "childSeat",
     label: "مقعد أطفال آمن",
+    labelEn: "Child Safety Seat",
     desc: "مقعد أطفال معتمد ومثبت مسبقًا",
+    descEn: "Certified child seat pre-installed",
     pricePerDay: 45,
     flat: false,
   },
 ] as const;
 
+const PAYMENT_OPTIONS = [
+  {
+    id: "tabby",
+    label: "تقسيط عبر تابي (Tabby)",
+    labelEn: "Installments via Tabby",
+    sub: "4 دفعات شهرية بدون فوائد",
+    subEn: "4 interest-free monthly payments",
+    badge: "tabby",
+    badgeClass: "bg-[#3bffc0]/30 text-[#064e3b] border-[#10b981]/35",
+  },
+  {
+    id: "tamara",
+    label: "تقسيط عبر تمارا (Tamara)",
+    labelEn: "Installments via Tamara",
+    sub: "قسّم المبلغ على 4 دفعات ميسّرة",
+    subEn: "Split into 4 easy payments",
+    badge: "tamara",
+    badgeClass: "bg-[#ffede2] text-[#7c2d12] border-[#fb923c]/40",
+  },
+  {
+    id: "tap",
+    label: "الدفع الإلكتروني عبر تاب (Tap)",
+    labelEn: "Online Payment via Tap",
+    sub: "مدى • فيزا • ماستركارد • Apple Pay",
+    subEn: "Mada • Visa • Mastercard • Apple Pay",
+    badge: "Tap",
+    badgeClass: "bg-[#e6f6ff] text-[#0c4a6e] border-[#0284c7]/30",
+  },
+  {
+    id: "moyasar",
+    label: "الدفع الإلكتروني عبر ميسر (Moyasar)",
+    labelEn: "Online Payment via Moyasar",
+    sub: "مدى • فيزا • ماستركارد • Apple Pay",
+    subEn: "Mada • Visa • Mastercard • Apple Pay",
+    badge: "Moyasar",
+    badgeClass: "bg-[#ede9fe] text-[#3b0764] border-[#7c3aed]/30",
+  },
+] as const;
+
 type AddonId = (typeof ADDONS)[number]["id"];
+type PaymentId = (typeof PAYMENT_OPTIONS)[number]["id"];
 
 interface BookingErrors {
   pickupCity?: string;
@@ -94,6 +147,8 @@ interface BookingErrors {
 }
 
 export function BookingFlow() {
+  const { locale, isEn } = useLanguage();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const today = todayISO();
 
@@ -103,22 +158,17 @@ export function BookingFlow() {
     CITIES.find((c) => c.name === initialCity) ?? CITIES[0];
 
   const initialPickup = params.get("pickup") || today;
-  const initialDropoff =
-    params.get("dropoff") || addDaysISO(initialPickup, 3);
+  const initialDropoff = params.get("dropoff") || addDaysISO(initialPickup, 3);
   const initialVehicle =
     VEHICLES.find((v) => v.slug === params.get("vehicle"))?.slug ??
     VEHICLES[0].slug;
   const initialChauffeur = params.get("chauffeur") === "1";
 
   const [pickupCity, setPickupCity] = useState(initialCity);
-  const [pickupLocation, setPickupLocation] = useState(
-    initialCityObj.locations[0]
-  );
+  const [pickupLocationIdx, setPickupLocationIdx] = useState(0);
   const [sameReturn, setSameReturn] = useState(true);
   const [returnCity, setReturnCity] = useState(initialCity);
-  const [returnLocation, setReturnLocation] = useState(
-    initialCityObj.locations[0]
-  );
+  const [returnLocationIdx, setReturnLocationIdx] = useState(0);
 
   const [pickupDate, setPickupDate] = useState(initialPickup);
   const [pickupTime, setPickupTime] = useState("10:00");
@@ -129,6 +179,7 @@ export function BookingFlow() {
   const [selectedAddons, setSelectedAddons] = useState<AddonId[]>(
     initialChauffeur ? ["chauffeur"] : []
   );
+  const [paymentMethod, setPaymentMethod] = useState<PaymentId>("tabby");
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -153,6 +204,13 @@ export function BookingFlow() {
     [vehicleSlug]
   );
 
+  const pickupLocText = isEn
+    ? pickupCityObj.locationsEn[pickupLocationIdx] ?? pickupCityObj.locationsEn[0]
+    : pickupCityObj.locations[pickupLocationIdx] ?? pickupCityObj.locations[0];
+  const returnLocText = isEn
+    ? returnCityObj.locationsEn[returnLocationIdx] ?? returnCityObj.locationsEn[0]
+    : returnCityObj.locations[returnLocationIdx] ?? returnCityObj.locations[0];
+
   const days = diffDays(pickupDate, returnDate);
   const baseRental = vehicle.pricePerDay * days;
 
@@ -167,6 +225,9 @@ export function BookingFlow() {
   const vat = Math.round(subtotal * 0.15);
   const total = subtotal + vat;
 
+  const selectedPayment =
+    PAYMENT_OPTIONS.find((p) => p.id === paymentMethod) ?? PAYMENT_OPTIONS[0];
+
   const toggleAddon = (id: AddonId) => {
     setSelectedAddons((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -175,48 +236,64 @@ export function BookingFlow() {
 
   const handlePickupCityChange = (nextCity: string) => {
     setPickupCity(nextCity);
-    const found = CITIES.find((c) => c.name === nextCity);
-    if (found) {
-      setPickupLocation(found.locations[0]);
-      if (sameReturn) {
-        setReturnCity(nextCity);
-        setReturnLocation(found.locations[0]);
-      }
+    setPickupLocationIdx(0);
+    if (sameReturn) {
+      setReturnCity(nextCity);
+      setReturnLocationIdx(0);
     }
   };
 
   const handleReturnCityChange = (nextCity: string) => {
     setReturnCity(nextCity);
-    const found = CITIES.find((c) => c.name === nextCity);
-    if (found) setReturnLocation(found.locations[0]);
+    setReturnLocationIdx(0);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: BookingErrors = {};
 
-    if (!pickupCity) nextErrors.pickupCity = "يرجى اختيار مدينة الاستلام.";
-    if (!pickupLocation)
-      nextErrors.pickupLocation = "يرجى اختيار موقع الاستلام.";
+    if (!pickupCity)
+      nextErrors.pickupCity = isEn
+        ? "Please select a pickup city."
+        : "يرجى اختيار مدينة الاستلام.";
     if (!sameReturn && !returnCity)
-      nextErrors.returnCity = "يرجى اختيار مدينة التسليم.";
-    if (!pickupDate) nextErrors.pickupDate = "يرجى اختيار تاريخ الاستلام.";
+      nextErrors.returnCity = isEn
+        ? "Please select a return city."
+        : "يرجى اختيار مدينة التسليم.";
+    if (!pickupDate)
+      nextErrors.pickupDate = isEn
+        ? "Please select a pickup date."
+        : "يرجى اختيار تاريخ الاستلام.";
     else if (pickupDate < today)
-      nextErrors.pickupDate = "لا يمكن أن يكون تاريخ الاستلام في الماضي.";
-    if (!returnDate) nextErrors.returnDate = "يرجى اختيار تاريخ التسليم.";
+      nextErrors.pickupDate = isEn
+        ? "Pickup date cannot be in the past."
+        : "لا يمكن أن يكون تاريخ الاستلام في الماضي.";
+    if (!returnDate)
+      nextErrors.returnDate = isEn
+        ? "Please select a return date."
+        : "يرجى اختيار تاريخ التسليم.";
     else if (pickupDate && returnDate < pickupDate)
-      nextErrors.returnDate = "لا يمكن أن يسبق تاريخ التسليم تاريخ الاستلام.";
-    if (!vehicleSlug) nextErrors.vehicleSlug = "يرجى اختيار السيارة.";
+      nextErrors.returnDate = isEn
+        ? "Return date cannot be before pickup date."
+        : "لا يمكن أن يسبق تاريخ التسليم تاريخ الاستلام.";
     if (fullName.trim().length < 3)
-      nextErrors.fullName = "يرجى إدخال الاسم الكامل (3 أحرف على الأقل).";
+      nextErrors.fullName = isEn
+        ? "Please enter your full name (at least 3 characters)."
+        : "يرجى إدخال الاسم الكامل (3 أحرف على الأقل).";
     if (!/^(\+?966|0)?5\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
-      nextErrors.phone = "يرجى إدخال رقم جوال سعودي صحيح (مثال: 05XXXXXXXX).";
+      nextErrors.phone = isEn
+        ? "Please enter a valid Saudi mobile number (e.g. 05XXXXXXXX)."
+        : "يرجى إدخال رقم جوال سعودي صحيح (مثال: 05XXXXXXXX).";
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      nextErrors.email = "يرجى إدخال بريد إلكتروني صحيح.";
+      nextErrors.email = isEn
+        ? "Please enter a valid email address."
+        : "يرجى إدخال بريد إلكتروني صحيح.";
     }
     if (!acceptedTerms) {
-      nextErrors.acceptedTerms = "يرجى الموافقة على الشروط والأحكام للمتابعة.";
+      nextErrors.acceptedTerms = isEn
+        ? "Please agree to the Terms & Conditions to continue."
+        : "يرجى الموافقة على الشروط والأحكام للمتابعة.";
     }
 
     setErrors(nextErrors);
@@ -229,16 +306,32 @@ export function BookingFlow() {
 
   if (confirmedRef) {
     const waUrl = buildWhatsAppUrl([
-      "مرحبًا فريق لوا لتأجير السيارات،",
-      `تم إرسال طلب حجز عبر الموقع برقم مرجعي: ${confirmedRef}`,
-      `• السيارة: ${vehicle.name}`,
-      `• الاستلام: ${pickupCity} (${pickupLocation}) — ${pickupDate} الساعة ${pickupTime}`,
-      `• التسليم: ${sameReturn ? pickupCity : returnCity} (${
-        sameReturn ? pickupLocation : returnLocation
-      }) — ${returnDate} الساعة ${returnTime}`,
-      `• الإجمالي التقديري شامل الضريبة: ${formatCurrency(total)}`,
-      `• الاسم: ${fullName}`,
-      `• الجوال: ${phone}`,
+      isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
+      isEn
+        ? `New booking request submitted with Ref: ${confirmedRef}`
+        : `تم إرسال طلب حجز عبر الموقع برقم مرجعي: ${confirmedRef}`,
+      `• ${isEn ? "Vehicle" : "السيارة"}: ${vehicle.name}`,
+      `• ${isEn ? "Pickup" : "الاستلام"}: ${
+        isEn ? pickupCityObj.nameEn : pickupCityObj.name
+      } (${pickupLocText}) — ${pickupDate} ${pickupTime}`,
+      `• ${isEn ? "Return" : "التسليم"}: ${
+        sameReturn
+          ? isEn
+            ? pickupCityObj.nameEn
+            : pickupCityObj.name
+          : isEn
+          ? returnCityObj.nameEn
+          : returnCityObj.name
+      } (${sameReturn ? pickupLocText : returnLocText}) — ${returnDate} ${returnTime}`,
+      `• ${isEn ? "Payment Method" : "طريقة الدفع المفضلة"}: ${
+        isEn ? selectedPayment.labelEn : selectedPayment.label
+      }`,
+      `• ${isEn ? "Estimated Total (incl. VAT)" : "الإجمالي التقديري شامل الضريبة"}: ${formatCurrency(
+        total,
+        locale
+      )}`,
+      `• ${isEn ? "Name" : "الاسم"}: ${fullName}`,
+      `• ${isEn ? "Mobile" : "الجوال"}: ${phone}`,
     ]);
 
     return (
@@ -250,17 +343,22 @@ export function BookingFlow() {
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <p className="text-sm font-semibold text-[#823690] mb-1">
-                تم استلام طلب الحجز بنجاح
+                {isEn
+                  ? "Booking Request Received Successfully"
+                  : "تم استلام طلب الحجز بنجاح"}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold text-[#321537]">
-                شكرًا لك، {fullName}
+                {isEn ? `Thank you, ${fullName}` : `شكرًا لك، ${fullName}`}
               </h2>
               <p className="mt-2 text-[#6c5c71] text-sm max-w-lg">
-                سيتواصل معك فريق الحجوزات في لوا خلال دقائق لتأكيد التوفر
-                وترتيب تسليم السيارة.
+                {isEn
+                  ? "Our reservations team will contact you shortly to confirm availability and share your payment link."
+                  : "سيتواصل معك فريق الحجوزات في لوا خلال دقائق لتأكيد التوفر وإرسال رابط الدفع أو التقسيط."}
               </p>
               <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f6f3f7] text-sm">
-                <span className="text-[#6c5c71]">الرقم المرجعي:</span>
+                <span className="text-[#6c5c71]">
+                  {isEn ? "Reference:" : "الرقم المرجعي:"}
+                </span>
                 <strong className="font-bold text-[#321537]" dir="ltr">
                   {confirmedRef}
                 </strong>
@@ -269,42 +367,60 @@ export function BookingFlow() {
 
             <dl className="grid sm:grid-cols-2 gap-4 text-sm mb-7">
               <div className="p-3.5 rounded-[10px] bg-[#f7f6f8]">
-                <dt className="text-xs text-[#6c5c71] mb-1">السيارة المختارة</dt>
+                <dt className="text-xs text-[#6c5c71] mb-1">
+                  {isEn ? "Selected Vehicle" : "السيارة المختارة"}
+                </dt>
                 <dd className="font-bold text-[#321537]">
-                  <bdi dir="ltr">{vehicle.name}</bdi> ({CATEGORY_LABELS[vehicle.category]})
+                  <bdi dir="ltr">{vehicle.name}</bdi> (
+                  {getCategoryLabel(vehicle.category, locale)})
                 </dd>
               </div>
               <div className="p-3.5 rounded-[10px] bg-[#f7f6f8]">
-                <dt className="text-xs text-[#6c5c71] mb-1">مدة التأجير</dt>
+                <dt className="text-xs text-[#6c5c71] mb-1">
+                  {isEn ? "Preferred Payment" : "طريقة الدفع المفضلة"}
+                </dt>
                 <dd className="font-bold text-[#321537]">
-                  {days} {days === 1 ? "يوم" : days === 2 ? "يومان" : "أيام"}
+                  {isEn ? selectedPayment.labelEn : selectedPayment.label}
                 </dd>
               </div>
               <div className="p-3.5 rounded-[10px] bg-[#f7f6f8]">
-                <dt className="text-xs text-[#6c5c71] mb-1">الاستلام</dt>
+                <dt className="text-xs text-[#6c5c71] mb-1">
+                  {isEn ? "Pickup" : "الاستلام"}
+                </dt>
                 <dd className="font-semibold text-[#231327]">
-                  {pickupCity} — {pickupLocation}
+                  {isEn ? pickupCityObj.nameEn : pickupCityObj.name} —{" "}
+                  {pickupLocText}
                   <span className="block text-xs text-[#6c5c71] mt-0.5">
-                    {formatArabicDate(pickupDate)} • {pickupTime}
+                    {formatArabicDate(pickupDate, locale)} • {pickupTime}
                   </span>
                 </dd>
               </div>
               <div className="p-3.5 rounded-[10px] bg-[#f7f6f8]">
-                <dt className="text-xs text-[#6c5c71] mb-1">التسليم</dt>
+                <dt className="text-xs text-[#6c5c71] mb-1">
+                  {isEn ? "Return" : "التسليم"}
+                </dt>
                 <dd className="font-semibold text-[#231327]">
-                  {sameReturn ? pickupCity : returnCity} —{" "}
-                  {sameReturn ? pickupLocation : returnLocation}
+                  {sameReturn
+                    ? isEn
+                      ? pickupCityObj.nameEn
+                      : pickupCityObj.name
+                    : isEn
+                    ? returnCityObj.nameEn
+                    : returnCityObj.name}{" "}
+                  — {sameReturn ? pickupLocText : returnLocText}
                   <span className="block text-xs text-[#6c5c71] mt-0.5">
-                    {formatArabicDate(returnDate)} • {returnTime}
+                    {formatArabicDate(returnDate, locale)} • {returnTime}
                   </span>
                 </dd>
               </div>
               <div className="p-3.5 rounded-[10px] bg-[#f6eef8] sm:col-span-2 flex items-center justify-between">
                 <dt className="font-semibold text-[#321537]">
-                  الإجمالي التقديري شامل الضريبة (15%)
+                  {isEn
+                    ? "Estimated Total (incl. 15% VAT)"
+                    : "الإجمالي التقديري شامل الضريبة (15%)"}
                 </dt>
                 <dd className="text-xl font-bold text-[#823690]">
-                  {formatCurrency(total)}
+                  {formatCurrency(total, locale)}
                 </dd>
               </div>
             </dl>
@@ -317,17 +433,19 @@ export function BookingFlow() {
                 className="lua-btn lua-btn--whatsapp"
               >
                 <WhatsAppIcon className="w-[18px] h-[18px]" />
-                <span>تأكيد سريع عبر واتساب</span>
+                <span>
+                  {isEn ? "Confirm Fast via WhatsApp" : "تأكيد سريع عبر واتساب"}
+                </span>
               </a>
               <button
                 type="button"
                 onClick={() => setConfirmedRef(null)}
                 className="lua-btn lua-btn--ghost"
               >
-                إجراء حجز جديد
+                {isEn ? "New Booking" : "إجراء حجز جديد"}
               </button>
               <Link href="/fleet" className="lua-btn lua-btn--primary">
-                <span>تصفح الأسطول</span>
+                <span>{isEn ? "Browse Fleet" : "تصفح الأسطول"}</span>
               </Link>
             </div>
           </div>
@@ -344,7 +462,7 @@ export function BookingFlow() {
           noValidate
           className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.95fr] gap-8 items-start"
         >
-          {/* Left column: Form steps */}
+          {/* Main steps */}
           <div className="space-y-7 min-w-0">
             {/* 1. Locations & Dates */}
             <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
@@ -354,10 +472,12 @@ export function BookingFlow() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-[#321537]">
-                    تفاصيل الاستلام والتسليم
+                    {isEn ? "Pickup & Return Details" : "تفاصيل الاستلام والتسليم"}
                   </h2>
                   <p className="text-xs text-[#6c5c71]">
-                    حدد المدينة، نقطة الاستلام، وتواريخ الرحلة.
+                    {isEn
+                      ? "Choose your city, pickup point, and rental dates."
+                      : "حدد المدينة، نقطة الاستلام، وتواريخ الرحلة."}
                   </p>
                 </div>
               </div>
@@ -369,7 +489,7 @@ export function BookingFlow() {
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
                     <MapPin className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    مدينة الاستلام
+                    {isEn ? "Pickup City" : "مدينة الاستلام"}
                   </label>
                   <div className="relative">
                     <select
@@ -380,7 +500,7 @@ export function BookingFlow() {
                     >
                       {CITIES.map((c) => (
                         <option key={c.id} value={c.name}>
-                          {c.name}
+                          {isEn ? c.nameEn : c.name}
                         </option>
                       ))}
                     </select>
@@ -396,17 +516,22 @@ export function BookingFlow() {
                     htmlFor="bk-pickup-loc"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    نقطة الاستلام
+                    {isEn ? "Pickup Location" : "نقطة الاستلام"}
                   </label>
                   <div className="relative">
                     <select
                       id="bk-pickup-loc"
-                      value={pickupLocation}
-                      onChange={(e) => setPickupLocation(e.target.value)}
+                      value={pickupLocationIdx}
+                      onChange={(e) =>
+                        setPickupLocationIdx(Number(e.target.value))
+                      }
                       className="lua-input-field pe-10 appearance-none cursor-pointer"
                     >
-                      {pickupCityObj.locations.map((loc) => (
-                        <option key={loc} value={loc}>
+                      {(isEn
+                        ? pickupCityObj.locationsEn
+                        : pickupCityObj.locations
+                      ).map((loc, idx) => (
+                        <option key={idx} value={idx}>
                           {loc}
                         </option>
                       ))}
@@ -418,7 +543,6 @@ export function BookingFlow() {
                   </div>
                 </div>
 
-                {/* Same return toggle */}
                 <div className="sm:col-span-2">
                   <label className="inline-flex items-center gap-2.5 text-sm font-medium text-[#231327] cursor-pointer select-none">
                     <input
@@ -427,7 +551,11 @@ export function BookingFlow() {
                       onChange={(e) => setSameReturn(e.target.checked)}
                       className="w-4 h-4 accent-[#823690]"
                     />
-                    <span>تسليم السيارة في نفس موقع الاستلام</span>
+                    <span>
+                      {isEn
+                        ? "Return vehicle to the same location"
+                        : "تسليم السيارة في نفس موقع الاستلام"}
+                    </span>
                   </label>
                 </div>
 
@@ -438,8 +566,11 @@ export function BookingFlow() {
                         htmlFor="bk-return-city"
                         className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                       >
-                        <MapPin className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                        مدينة التسليم
+                        <MapPin
+                          className="w-4 h-4 text-[#823690]"
+                          aria-hidden="true"
+                        />
+                        {isEn ? "Return City" : "مدينة التسليم"}
                       </label>
                       <div className="relative">
                         <select
@@ -450,7 +581,7 @@ export function BookingFlow() {
                         >
                           {CITIES.map((c) => (
                             <option key={c.id} value={c.name}>
-                              {c.name}
+                              {isEn ? c.nameEn : c.name}
                             </option>
                           ))}
                         </select>
@@ -466,17 +597,22 @@ export function BookingFlow() {
                         htmlFor="bk-return-loc"
                         className="block text-sm font-semibold text-[#321537] mb-1.5"
                       >
-                        نقطة التسليم
+                        {isEn ? "Return Location" : "نقطة التسليم"}
                       </label>
                       <div className="relative">
                         <select
                           id="bk-return-loc"
-                          value={returnLocation}
-                          onChange={(e) => setReturnLocation(e.target.value)}
+                          value={returnLocationIdx}
+                          onChange={(e) =>
+                            setReturnLocationIdx(Number(e.target.value))
+                          }
                           className="lua-input-field pe-10 appearance-none cursor-pointer"
                         >
-                          {returnCityObj.locations.map((loc) => (
-                            <option key={loc} value={loc}>
+                          {(isEn
+                            ? returnCityObj.locationsEn
+                            : returnCityObj.locations
+                          ).map((loc, idx) => (
+                            <option key={idx} value={idx}>
                               {loc}
                             </option>
                           ))}
@@ -495,8 +631,11 @@ export function BookingFlow() {
                     htmlFor="bk-pickup-date"
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    <Calendar className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    تاريخ الاستلام
+                    <Calendar
+                      className="w-4 h-4 text-[#823690]"
+                      aria-hidden="true"
+                    />
+                    {isEn ? "Pickup Date" : "تاريخ الاستلام"}
                   </label>
                   <input
                     id="bk-pickup-date"
@@ -528,7 +667,7 @@ export function BookingFlow() {
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
                     <Clock className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    وقت الاستلام
+                    {isEn ? "Pickup Time" : "وقت الاستلام"}
                   </label>
                   <div className="relative">
                     <select
@@ -555,8 +694,11 @@ export function BookingFlow() {
                     htmlFor="bk-return-date"
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    <Calendar className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    تاريخ التسليم
+                    <Calendar
+                      className="w-4 h-4 text-[#823690]"
+                      aria-hidden="true"
+                    />
+                    {isEn ? "Return Date" : "تاريخ التسليم"}
                   </label>
                   <input
                     id="bk-return-date"
@@ -585,7 +727,7 @@ export function BookingFlow() {
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
                     <Clock className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    وقت التسليم
+                    {isEn ? "Return Time" : "وقت التسليم"}
                   </label>
                   <div className="relative">
                     <select
@@ -617,10 +759,12 @@ export function BookingFlow() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-[#321537]">
-                    اختيار السيارة
+                    {isEn ? "Choose Your Vehicle" : "اختيار السيارة"}
                   </h2>
                   <p className="text-xs text-[#6c5c71]">
-                    اختر السيارة المناسبة من أسطول لوا.
+                    {isEn
+                      ? "Select your preferred car from the LUA fleet."
+                      : "اختر السيارة المناسبة من أسطول لوا."}
                   </p>
                 </div>
               </div>
@@ -659,10 +803,11 @@ export function BookingFlow() {
                         <bdi dir="ltr">{v.name}</bdi>
                       </p>
                       <p className="text-xs text-[#6c5c71]">
-                        {CATEGORY_LABELS[v.category]}
+                        {getCategoryLabel(v.category, locale)}
                       </p>
                       <p className="mt-1.5 text-xs font-bold text-[#823690]">
-                        {formatCurrency(v.pricePerDay)} / يوم
+                        {formatCurrency(v.pricePerDay, locale)} /{" "}
+                        {isEn ? "day" : "يوم"}
                       </p>
                     </button>
                   );
@@ -678,10 +823,12 @@ export function BookingFlow() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-[#321537]">
-                    خيارات وخدمات إضافية
+                    {isEn ? "Optional Add-ons" : "خيارات وخدمات إضافية"}
                   </h2>
                   <p className="text-xs text-[#6c5c71]">
-                    أضف ما يناسب احتياجات رحلتك (اختياري).
+                    {isEn
+                      ? "Customize your trip with additional services (optional)."
+                      : "أضف ما يناسب احتياجات رحلتك (اختياري)."}
                   </p>
                 </div>
               </div>
@@ -708,15 +855,15 @@ export function BookingFlow() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-sm text-[#321537]">
-                            {addon.label}
+                            {isEn ? addon.labelEn : addon.label}
                           </span>
                           <span className="text-xs font-bold text-[#823690] shrink-0">
-                            +{formatCurrency(addon.pricePerDay)}
-                            {addon.flat ? "" : "/يوم"}
+                            +{formatCurrency(addon.pricePerDay, locale)}
+                            {addon.flat ? "" : isEn ? "/d" : "/يوم"}
                           </span>
                         </div>
                         <p className="text-xs text-[#6c5c71] mt-0.5">
-                          {addon.desc}
+                          {isEn ? addon.descEn : addon.desc}
                         </p>
                       </div>
                     </label>
@@ -725,7 +872,7 @@ export function BookingFlow() {
               </div>
             </div>
 
-            {/* 4. Customer Info */}
+            {/* 4. Payment Methods (Tabby, Tamara, Tap, Moyasar) */}
             <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
               <div className="flex items-center gap-3 mb-5">
                 <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
@@ -733,10 +880,70 @@ export function BookingFlow() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-[#321537]">
-                    بيانات المستأجر
+                    {isEn
+                      ? "Payment & Installment Method"
+                      : "معلومات وطريقة الدفع المفضلة"}
                   </h2>
                   <p className="text-xs text-[#6c5c71]">
-                    نستخدم هذه البيانات للتواصل وتأكيد الحجز فقط.
+                    {isEn
+                      ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
+                      : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {PAYMENT_OPTIONS.map((opt) => {
+                  const selected = paymentMethod === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(opt.id)}
+                      aria-pressed={selected}
+                      className={cn(
+                        "flex items-start justify-between gap-3 p-4 rounded-[12px] border text-start transition-all cursor-pointer",
+                        selected
+                          ? "border-[#823690] bg-[#f6eef8]/60 ring-2 ring-[#823690]/15"
+                          : "border-[rgba(50,21,55,0.1)] hover:border-[#823690]/40 bg-[#f7f6f8]/60"
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#321537]">
+                          {isEn ? opt.labelEn : opt.label}
+                        </p>
+                        <p className="text-xs text-[#6c5c71] mt-1">
+                          {isEn ? opt.subEn : opt.sub}
+                        </p>
+                      </div>
+                      <span
+                        className={cn(
+                          "px-2.5 py-1 rounded-md text-[11px] font-bold border shrink-0",
+                          opt.badgeClass
+                        )}
+                      >
+                        {opt.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5. Customer Info */}
+            <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
+              <div className="flex items-center gap-3 mb-5">
+                <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
+                  5
+                </span>
+                <div>
+                  <h2 className="text-xl font-bold text-[#321537]">
+                    {isEn ? "Renter Information" : "بيانات المستأجر"}
+                  </h2>
+                  <p className="text-xs text-[#6c5c71]">
+                    {isEn
+                      ? "Used solely to confirm your reservation."
+                      : "نستخدم هذه البيانات للتواصل وتأكيد الحجز فقط."}
                   </p>
                 </div>
               </div>
@@ -748,7 +955,7 @@ export function BookingFlow() {
                     className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
                   >
                     <User className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    الاسم الكامل *
+                    {isEn ? "Full Name *" : "الاسم الكامل *"}
                   </label>
                   <input
                     id="bk-name"
@@ -759,7 +966,7 @@ export function BookingFlow() {
                       setFullName(e.target.value);
                       setErrors((p) => ({ ...p, fullName: undefined }));
                     }}
-                    placeholder="الاسم الثلاثي"
+                    placeholder={isEn ? "Your full name" : "الاسم الثلاثي"}
                     className={cn(
                       "lua-input-field",
                       errors.fullName && "is-invalid"
@@ -777,7 +984,7 @@ export function BookingFlow() {
                     htmlFor="bk-phone"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    رقم الجوال *
+                    {isEn ? "Mobile Number *" : "رقم الجوال *"}
                   </label>
                   <input
                     id="bk-phone"
@@ -791,7 +998,8 @@ export function BookingFlow() {
                     }}
                     placeholder="05XXXXXXXX"
                     className={cn(
-                      "lua-input-field text-end",
+                      "lua-input-field",
+                      !isEn && "text-end",
                       errors.phone && "is-invalid"
                     )}
                   />
@@ -805,7 +1013,7 @@ export function BookingFlow() {
                     htmlFor="bk-email"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    البريد الإلكتروني *
+                    {isEn ? "Email Address *" : "البريد الإلكتروني *"}
                   </label>
                   <input
                     id="bk-email"
@@ -819,7 +1027,8 @@ export function BookingFlow() {
                     }}
                     placeholder="name@example.com"
                     className={cn(
-                      "lua-input-field text-end",
+                      "lua-input-field",
+                      !isEn && "text-end",
                       errors.email && "is-invalid"
                     )}
                   />
@@ -833,15 +1042,19 @@ export function BookingFlow() {
                     htmlFor="bk-id"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    رقم الهوية / الإقامة / الجواز{" "}
-                    <span className="font-normal text-[#6c5c71]">(اختياري)</span>
+                    {isEn ? "National ID / Iqama / Passport" : "رقم الهوية / الإقامة / الجواز"}{" "}
+                    <span className="font-normal text-[#6c5c71]">
+                      ({isEn ? "Optional" : "اختياري"})
+                    </span>
                   </label>
                   <input
                     id="bk-id"
                     type="text"
                     value={idNumber}
                     onChange={(e) => setIdNumber(e.target.value)}
-                    placeholder="يُتحقق منه عند الاستلام"
+                    placeholder={
+                      isEn ? "Verified at handover" : "يُتحقق منه عند الاستلام"
+                    }
                     className="lua-input-field"
                   />
                 </div>
@@ -851,15 +1064,21 @@ export function BookingFlow() {
                     htmlFor="bk-notes"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    ملاحظات إضافية{" "}
-                    <span className="font-normal text-[#6c5c71]">(اختياري)</span>
+                    {isEn ? "Additional Notes" : "ملاحظات إضافية"}{" "}
+                    <span className="font-normal text-[#6c5c71]">
+                      ({isEn ? "Optional" : "اختياري"})
+                    </span>
                   </label>
                   <textarea
                     id="bk-notes"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="مثال: رقم الرحلة الجوية، عنوان التوصيل الدقيق، أو أي طلب خاص..."
+                    placeholder={
+                      isEn
+                        ? "e.g., Flight number, exact delivery address, or special requests..."
+                        : "مثال: رقم الرحلة الجوية، عنوان التوصيل الدقيق، أو أي طلب خاص..."
+                    }
                     className="lua-input-field min-h-[88px] resize-y"
                   />
                 </div>
@@ -876,21 +1095,43 @@ export function BookingFlow() {
                       className="mt-1 w-4 h-4 accent-[#823690]"
                     />
                     <span>
-                      أوافق على{" "}
-                      <Link
-                        href="/terms"
-                        className="text-[#823690] font-semibold underline"
-                      >
-                        الشروط والأحكام
-                      </Link>{" "}
-                      و{" "}
-                      <Link
-                        href="/privacy"
-                        className="text-[#823690] font-semibold underline"
-                      >
-                        سياسة الخصوصية
-                      </Link>{" "}
-                      الخاصة بشركة لوا لتأجير السيارات.
+                      {isEn ? (
+                        <>
+                          I agree to LUA Car Rental&apos;s{" "}
+                          <Link
+                            href="/terms"
+                            className="text-[#823690] font-semibold underline"
+                          >
+                            Terms & Conditions
+                          </Link>{" "}
+                          and{" "}
+                          <Link
+                            href="/privacy"
+                            className="text-[#823690] font-semibold underline"
+                          >
+                            Privacy Policy
+                          </Link>
+                          .
+                        </>
+                      ) : (
+                        <>
+                          أوافق على{" "}
+                          <Link
+                            href="/terms"
+                            className="text-[#823690] font-semibold underline"
+                          >
+                            الشروط والأحكام
+                          </Link>{" "}
+                          و{" "}
+                          <Link
+                            href="/privacy"
+                            className="text-[#823690] font-semibold underline"
+                          >
+                            سياسة الخصوصية
+                          </Link>{" "}
+                          الخاصة بشركة لوا لتأجير السيارات.
+                        </>
+                      )}
                     </span>
                   </label>
                   {errors.acceptedTerms && (
@@ -903,10 +1144,10 @@ export function BookingFlow() {
             </div>
           </div>
 
-          {/* Right column: Sticky Booking Summary */}
+          {/* Sticky Booking Summary */}
           <aside className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.12)] shadow-[0_20px_55px_-28px_rgba(50,21,55,0.32)] p-6 lg:sticky lg:top-[104px]">
             <h2 className="text-lg font-bold text-[#321537] pb-3.5 mb-4 border-b border-[rgba(50,21,55,0.1)]">
-              ملخص الحجز
+              {isEn ? "Booking Summary" : "ملخص الحجز"}
             </h2>
 
             <div className="flex items-center gap-3.5 p-3 rounded-[12px] bg-[#f7f6f8] mb-5">
@@ -922,83 +1163,129 @@ export function BookingFlow() {
                   <bdi dir="ltr">{vehicle.name}</bdi>
                 </p>
                 <p className="text-xs text-[#6c5c71]">
-                  {CATEGORY_LABELS[vehicle.category]} • {vehicle.body}
+                  {getCategoryLabel(vehicle.category, locale)} •{" "}
+                  {isEn ? VEHICLE_EN[vehicle.slug]?.body ?? vehicle.body : vehicle.body}
                 </p>
                 <p className="text-xs font-semibold text-[#823690] mt-0.5">
-                  {formatCurrency(vehicle.pricePerDay)} / يوم
+                  {formatCurrency(vehicle.pricePerDay, locale)} /{" "}
+                  {isEn ? "day" : "يوم"}
                 </p>
               </div>
             </div>
 
             <dl className="space-y-2.5 text-sm pb-4 mb-4 border-b border-[rgba(50,21,55,0.1)]">
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6c5c71]">الاستلام</dt>
+                <dt className="text-[#6c5c71]">
+                  {isEn ? "Pickup" : "الاستلام"}
+                </dt>
                 <dd className="font-semibold text-[#231327] text-end">
-                  {pickupCity} • {formatArabicDate(pickupDate)} ({pickupTime})
+                  {isEn ? pickupCityObj.nameEn : pickupCityObj.name} •{" "}
+                  {formatArabicDate(pickupDate, locale)} ({pickupTime})
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6c5c71]">التسليم</dt>
+                <dt className="text-[#6c5c71]">
+                  {isEn ? "Return" : "التسليم"}
+                </dt>
                 <dd className="font-semibold text-[#231327] text-end">
-                  {sameReturn ? pickupCity : returnCity} •{" "}
-                  {formatArabicDate(returnDate)} ({returnTime})
+                  {sameReturn
+                    ? isEn
+                      ? pickupCityObj.nameEn
+                      : pickupCityObj.name
+                    : isEn
+                    ? returnCityObj.nameEn
+                    : returnCityObj.name}{" "}
+                  • {formatArabicDate(returnDate, locale)} ({returnTime})
                 </dd>
               </div>
               <div className="flex justify-between gap-2">
-                <dt className="text-[#6c5c71]">المدة</dt>
+                <dt className="text-[#6c5c71]">{isEn ? "Duration" : "المدة"}</dt>
                 <dd className="font-semibold text-[#231327]">
-                  {days} {days === 1 ? "يوم" : days === 2 ? "يومان" : "أيام"}
+                  {days}{" "}
+                  {isEn
+                    ? days === 1
+                      ? "day"
+                      : "days"
+                    : days === 1
+                    ? "يوم"
+                    : days === 2
+                    ? "يومان"
+                    : "أيام"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-[#6c5c71] inline-flex items-center gap-1">
+                  <CreditCard className="w-3.5 h-3.5 text-[#823690]" aria-hidden="true" />
+                  {isEn ? "Payment" : "طريقة الدفع"}
+                </dt>
+                <dd className="font-semibold text-[#823690] text-end">
+                  {selectedPayment.badge}
                 </dd>
               </div>
             </dl>
 
-            <dl className="space-y-2.5 text-sm mb-5">
+            <dl className="space-y-2.5 text-sm mb-4">
               <div className="flex justify-between">
-                <dt className="text-[#6c5c71]">قيمة الإيجار الأساسي</dt>
+                <dt className="text-[#6c5c71]">
+                  {isEn ? "Base Rental" : "قيمة الإيجار الأساسي"}
+                </dt>
                 <dd className="font-semibold text-[#231327]">
-                  {formatCurrency(baseRental)}
+                  {formatCurrency(baseRental, locale)}
                 </dd>
               </div>
               {addonsCost > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-[#6c5c71]">الخدمات الإضافية</dt>
+                  <dt className="text-[#6c5c71]">
+                    {isEn ? "Add-on Services" : "الخدمات الإضافية"}
+                  </dt>
                   <dd className="font-semibold text-[#231327]">
-                    {formatCurrency(addonsCost)}
+                    {formatCurrency(addonsCost, locale)}
                   </dd>
                 </div>
               )}
               {differentCityFee > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-[#6c5c71]">رسوم التسليم في مدينة أخرى</dt>
+                  <dt className="text-[#6c5c71]">
+                    {isEn ? "Intercity Return Fee" : "رسوم التسليم في مدينة أخرى"}
+                  </dt>
                   <dd className="font-semibold text-[#231327]">
-                    {formatCurrency(differentCityFee)}
+                    {formatCurrency(differentCityFee, locale)}
                   </dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-[#6c5c71]">ضريبة القيمة المضافة (15%)</dt>
+                <dt className="text-[#6c5c71]">
+                  {isEn ? "VAT (15%)" : "ضريبة القيمة المضافة (15%)"}
+                </dt>
                 <dd className="font-semibold text-[#231327]">
-                  {formatCurrency(vat)}
+                  {formatCurrency(vat, locale)}
                 </dd>
               </div>
               <div className="flex justify-between pt-3 border-t border-[rgba(50,21,55,0.1)] text-base font-bold text-[#321537]">
-                <dt>الإجمالي التقديري</dt>
+                <dt>{isEn ? "Estimated Total" : "الإجمالي التقديري"}</dt>
                 <dd className="text-[#823690] text-lg">
-                  {formatCurrency(total)}
+                  {formatCurrency(total, locale)}
                 </dd>
               </div>
               <div className="flex justify-between text-xs text-[#6c5c71]">
-                <dt>مبلغ الضمان المسترد (عند الاستلام)</dt>
-                <dd>{formatCurrency(vehicle.deposit)}</dd>
+                <dt>
+                  {isEn
+                    ? "Refundable Deposit (at pickup)"
+                    : "مبلغ الضمان المسترد (عند الاستلام)"}
+                </dt>
+                <dd>{formatCurrency(vehicle.deposit, locale)}</dd>
               </div>
             </dl>
+
+            {/* Tabby / Tamara / Tap / Moyasar Payment Info inside Summary */}
+            <PaymentBadges compact className="mb-5" />
 
             <button
               type="submit"
               className="lua-btn lua-btn--primary w-full text-base min-h-[54px]"
             >
-              <span>تأكيد طلب الحجز</span>
-              <ArrowLeft
+              <span>{isEn ? "Confirm Booking Request" : "تأكيد طلب الحجز"}</span>
+              <Arrow
                 className="w-[18px] h-[18px] lua-btn__arrow"
                 aria-hidden="true"
               />
@@ -1010,8 +1297,9 @@ export function BookingFlow() {
                 aria-hidden="true"
               />
               <span>
-                لا يُخصم أي مبلغ إلكترونيًا الآن — يؤكد فريق لوا التوفر وتفاصيل
-                الدفع عند التواصل.
+                {isEn
+                  ? "No online charge yet — our team confirms availability and sends your preferred Tabby, Tamara, Tap, or Moyasar payment link."
+                  : "لا يُخصم أي مبلغ إلكترونيًا الآن — يؤكد فريق لوا التوفر ويرسل لك رابط الدفع عبر تابي أو تمارا أو تاب أو ميسر."}
               </span>
             </p>
           </aside>

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Calendar, Menu, X } from "lucide-react";
+import { Calendar, Globe, Menu, X } from "lucide-react";
 import { NAV_ITEMS, SITE } from "@/data/site";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function Header() {
   const pathname = usePathname();
+  const { isEn, toggleLocale } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -50,11 +52,11 @@ export function Header() {
         <Link
           className="lua-header__logo"
           href="/"
-          aria-label="لوا لتأجير السيارات — الرئيسية"
+          aria-label={isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"}
         >
           <Image
             src={SITE.assets.logoHorizontal}
-            alt="شعار لوا لتأجير السيارات"
+            alt={isEn ? "LUA Car Rental Logo" : "شعار لوا لتأجير السيارات"}
             width={165}
             height={55}
             priority
@@ -64,7 +66,7 @@ export function Header() {
 
         <nav
           id="lua-nav"
-          aria-label="القائمة الرئيسية"
+          aria-label={isEn ? "Main Navigation" : "القائمة الرئيسية"}
           className={cn("lua-nav", menuOpen && "is-open")}
         >
           <ul className="lua-nav__list">
@@ -77,7 +79,7 @@ export function Header() {
                     className={cn("lua-nav__link", active && "is-active")}
                     aria-current={active ? "page" : undefined}
                   >
-                    {item.label}
+                    {isEn ? item.labelEn : item.label}
                   </Link>
                 </li>
               );
@@ -88,17 +90,27 @@ export function Header() {
             className="lua-btn lua-btn--outline-light lua-nav__mobile-cta"
           >
             <Calendar className="w-[18px] h-[18px]" aria-hidden="true" />
-            <span>احجز الآن</span>
+            <span>{isEn ? "Book Now" : "احجز الآن"}</span>
           </Link>
         </nav>
 
         <div className="lua-header__actions">
+          <button
+            type="button"
+            onClick={toggleLocale}
+            aria-label={isEn ? "Switch to Arabic" : "Switch to English"}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-[10px] border border-white/35 text-sm font-semibold text-white hover:bg-white/15 hover:border-white transition-colors cursor-pointer"
+          >
+            <Globe className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
+            <span>{isEn ? "عربي" : "EN"}</span>
+          </button>
+
           <Link
             href="/booking"
             className="lua-btn lua-btn--outline-light lua-header__book"
           >
             <Calendar className="w-[18px] h-[18px]" aria-hidden="true" />
-            <span>احجز الآن</span>
+            <span>{isEn ? "Book Now" : "احجز الآن"}</span>
           </Link>
 
           <button
@@ -106,7 +118,15 @@ export function Header() {
             className="lua-header__toggle"
             aria-expanded={menuOpen}
             aria-controls="lua-nav"
-            aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+            aria-label={
+              menuOpen
+                ? isEn
+                  ? "Close menu"
+                  : "إغلاق القائمة"
+                : isEn
+                ? "Open menu"
+                : "فتح القائمة"
+            }
             onClick={() => setMenuOpen((prev) => !prev)}
           >
             {menuOpen ? (

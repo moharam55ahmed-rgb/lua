@@ -1,17 +1,29 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SITE } from "@/data/site";
+import { buildWhatsAppUrl } from "@/lib/utils";
 import { Reveal } from "@/components/MotionProvider";
+import { WhatsAppIcon } from "@/components/BrandIcons";
+import { useLanguage } from "@/components/LanguageProvider";
 
-interface CorporateSectionProps {
-  onContactCorporate?: () => void;
-  ctaHref?: string;
-}
+export function CorporateSection() {
+  const { isEn } = useLanguage();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
 
-export function CorporateSection({
-  onContactCorporate,
-  ctaHref,
-}: CorporateSectionProps) {
+  const waUrl = buildWhatsAppUrl(
+    isEn
+      ? [
+          "Hello LUA Car Rental Team,",
+          "I would like to inquire about Corporate & Government fleet rental solutions.",
+        ]
+      : [
+          "مرحبًا فريق لوا لتأجير السيارات،",
+          "أرغب في التواصل معكم بخصوص حلول تأجير السيارات للشركات والجهات الحكومية.",
+        ]
+  );
+
   return (
     <section
       className="lua-corporate"
@@ -21,7 +33,11 @@ export function CorporateSection({
       <div className="lua-corporate__media">
         <Image
           src={SITE.assets.corporate}
-          alt="أسطول من سيارات الدفع الرباعي الفاخرة السوداء أمام مبنى مضاء ليلًا"
+          alt={
+            isEn
+              ? "Fleet of black luxury SUVs parked in front of an illuminated building at night"
+              : "أسطول من سيارات الدفع الرباعي الفاخرة السوداء أمام مبنى مضاء ليلًا"
+          }
           width={2171}
           height={724}
           sizes="100vw"
@@ -31,35 +47,44 @@ export function CorporateSection({
 
       <div className="lua-container lua-corporate__inner">
         <Reveal className="lua-corporate__content">
-          <p className="lua-pill">للشركات والجهات الحكومية</p>
+          <p className="lua-pill">
+            {isEn
+              ? "Corporate & Government"
+              : "للشركات والجهات الحكومية"}
+          </p>
           <h2 className="lua-corporate__title" id="lua-corporate-title">
-            لأعمالك، مستوى آخر من التنقل.
+            {isEn
+              ? "For your business, a higher standard of mobility."
+              : "لأعمالك، مستوى آخر من التنقل."}
           </h2>
           <p className="lua-corporate__text">
-            حلول تأجير مرنة مصممة لتلبية احتياجات الشركات
-            <br className="lua-br-desktop" /> والجهات الحكومية بكفاءة وموثوقية.
+            {isEn ? (
+              <>
+                Flexible rental solutions tailored for corporate
+                <br className="lua-br-desktop" /> and government entities with
+                reliability and efficiency.
+              </>
+            ) : (
+              <>
+                حلول تأجير مرنة مصممة لتلبية احتياجات الشركات
+                <br className="lua-br-desktop" /> والجهات الحكومية بكفاءة
+                وموثوقية.
+              </>
+            )}
           </p>
-          {ctaHref ? (
-            <a href={ctaHref} className="lua-btn lua-btn--primary">
-              <span>تواصل مع فريقنا</span>
-              <ArrowLeft
-                className="w-[18px] h-[18px] lua-btn__arrow"
-                aria-hidden="true"
-              />
-            </a>
-          ) : (
-            <button
-              type="button"
-              onClick={onContactCorporate}
-              className="lua-btn lua-btn--primary"
-            >
-              <span>تواصل مع فريقنا</span>
-              <ArrowLeft
-                className="w-[18px] h-[18px] lua-btn__arrow"
-                aria-hidden="true"
-              />
-            </button>
-          )}
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="lua-btn lua-btn--primary"
+          >
+            <WhatsAppIcon className="w-[18px] h-[18px]" />
+            <span>{isEn ? "Contact Our Team" : "تواصل مع فريقنا"}</span>
+            <Arrow
+              className="w-[18px] h-[18px] lua-btn__arrow"
+              aria-hidden="true"
+            />
+          </a>
         </Reveal>
       </div>
     </section>

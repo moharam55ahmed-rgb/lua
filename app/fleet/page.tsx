@@ -15,13 +15,17 @@ export default function FleetPage() {
     <>
       <PageHero
         eyebrow="أسطولنا"
+        eyebrowEn="Our Fleet"
         title="سيارة تناسب كل رحلة."
+        titleEn="A car for every journey."
         description="مجموعة منتقاة بعناية من أحدث سيارات السيدان الفاخرة، الدفع الرباعي العائلي، والميني فان — مجهزة بأعلى معايير الراحة والنظافة."
-        breadcrumbs={[{ label: "أسطولنا" }]}
+        descriptionEn="A curated collection of modern luxury sedans, family SUVs, and executive minivans—prepared to the highest standards of comfort and cleanliness."
+        breadcrumbs={[{ label: "أسطولنا", labelEn: "Our Fleet" }]}
+        backgroundImage="/images/site/corporate.webp"
       />
       <BrandsSection />
       <FleetCatalog />
-      <CorporateSection ctaHref="/contact?type=corporate" />
+      <CorporateSection />
     </>
   );
 }

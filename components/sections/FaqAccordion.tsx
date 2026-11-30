@@ -4,18 +4,22 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Search } from "lucide-react";
 import { FAQ_GROUPS } from "@/data/faq";
+import { FAQ_GROUPS_EN } from "@/data/translations";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export function FaqAccordion() {
+  const { isEn } = useLanguage();
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<string>("all");
   const [openKey, setOpenKey] = useState<string>("booking-0");
 
+  const groupsSource = isEn ? FAQ_GROUPS_EN : FAQ_GROUPS;
+
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FAQ_GROUPS.filter(
-      (g) => activeGroup === "all" || g.id === activeGroup
-    )
+    return groupsSource
+      .filter((g) => activeGroup === "all" || g.id === activeGroup)
       .map((g) => ({
         ...g,
         items: q
@@ -27,15 +31,14 @@ export function FaqAccordion() {
           : g.items,
       }))
       .filter((g) => g.items.length > 0);
-  }, [query, activeGroup]);
+  }, [query, activeGroup, groupsSource]);
 
   return (
     <div className="space-y-8">
-      {/* Search + Category Tabs */}
       <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
         <div className="relative flex-1 max-w-md">
           <label htmlFor="faq-search" className="sr-only">
-            ابحث في الأسئلة الشائعة
+            {isEn ? "Search FAQs" : "ابحث في الأسئلة الشائعة"}
           </label>
           <Search
             className="w-[18px] h-[18px] text-[#6c5c71] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -46,12 +49,20 @@ export function FaqAccordion() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث عن سؤال (مثال: الضمان، المطار، العمر)..."
+            placeholder={
+              isEn
+                ? "Search questions (e.g., Tabby, deposit, airport)..."
+                : "ابحث عن سؤال (مثال: تابي، الضمان، المطار)..."
+            }
             className="lua-input-field ps-10"
           />
         </div>
 
-        <div className="lua-tabs mb-0" role="tablist" aria-label="أقسام الأسئلة">
+        <div
+          className="lua-tabs mb-0"
+          role="tablist"
+          aria-label={isEn ? "FAQ categories" : "أقسام الأسئلة"}
+        >
           <button
             type="button"
             role="tab"
@@ -59,9 +70,9 @@ export function FaqAccordion() {
             className="lua-tab"
             onClick={() => setActiveGroup("all")}
           >
-            الكل
+            {isEn ? "All" : "الكل"}
           </button>
-          {FAQ_GROUPS.map((g) => (
+          {groupsSource.map((g) => (
             <button
               key={g.id}
               type="button"
@@ -76,7 +87,6 @@ export function FaqAccordion() {
         </div>
       </div>
 
-      {/* Groups */}
       {filteredGroups.length > 0 ? (
         <div className="space-y-8">
           {filteredGroups.map((group) => (
@@ -137,10 +147,14 @@ export function FaqAccordion() {
       ) : (
         <div className="text-center py-14 rounded-[14px] bg-[#f7f6f8] border border-[rgba(50,21,55,0.08)]">
           <p className="font-bold text-[#321537] mb-2">
-            لم نجد إجابة مطابقة لبحثك
+            {isEn
+              ? "No matching answers found"
+              : "لم نجد إجابة مطابقة لبحثك"}
           </p>
           <p className="text-sm text-[#6c5c71]">
-            جرّب كلمات أخرى أو تواصل معنا مباشرة وسنجيبك فورًا.
+            {isEn
+              ? "Try different keywords or message us directly on WhatsApp."
+              : "جرّب كلمات أخرى أو تواصل معنا مباشرة عبر واتساب وسنجيبك فورًا."}
           </p>
         </div>
       )}

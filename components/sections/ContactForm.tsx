@@ -2,20 +2,39 @@
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ChevronDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
 import { CITIES } from "@/data/site";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const INQUIRY_TYPES = [
-  { value: "general", label: "استفسار عام" },
-  { value: "booking", label: "استفسار عن حجز وتوفر سيارة" },
-  { value: "service", label: "طلب خدمة (مطار / سائق / توصيل)" },
-  { value: "corporate", label: "حلول الشركات والجهات الحكومية" },
-  { value: "support", label: "دعم العملاء والمقترحات" },
+  { value: "general", label: "استفسار عام", labelEn: "General Inquiry" },
+  {
+    value: "booking",
+    label: "استفسار عن حجز وتوفر سيارة",
+    labelEn: "Booking & Availability",
+  },
+  {
+    value: "service",
+    label: "طلب خدمة (مطار / سائق / توصيل)",
+    labelEn: "Service Request (Airport / Chauffeur / Delivery)",
+  },
+  {
+    value: "corporate",
+    label: "حلول الشركات والجهات الحكومية",
+    labelEn: "Corporate & Government Solutions",
+  },
+  {
+    value: "support",
+    label: "دعم العملاء والمقترحات",
+    labelEn: "Customer Support & Feedback",
+  },
 ];
 
 export function ContactForm() {
+  const { isEn } = useLanguage();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const initialType =
     INQUIRY_TYPES.find((t) => t.value === params.get("type"))?.value ??
@@ -36,31 +55,38 @@ export function ContactForm() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) next.name = "يرجى إدخال اسمك.";
+    if (name.trim().length < 2)
+      next.name = isEn ? "Please enter your name." : "يرجى إدخال اسمك.";
     if (!/^(\+?966|0)?5\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
-      next.phone = "يرجى إدخال رقم جوال صحيح (مثال: 05XXXXXXXX).";
+      next.phone = isEn
+        ? "Please enter a valid mobile number (e.g. 05XXXXXXXX)."
+        : "يرجى إدخال رقم جوال صحيح (مثال: 05XXXXXXXX).";
     }
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = "يرجى إدخال بريد إلكتروني صحيح.";
+      next.email = isEn
+        ? "Please enter a valid email address."
+        : "يرجى إدخال بريد إلكتروني صحيح.";
     }
     if (message.trim().length < 8) {
-      next.message = "يرجى كتابة تفاصيل استفسارك (8 أحرف على الأقل).";
+      next.message = isEn
+        ? "Please write your message (at least 8 characters)."
+        : "يرجى كتابة تفاصيل استفسارك (8 أحرف على الأقل).";
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     setSubmitted(true);
   };
 
-  const typeLabel =
-    INQUIRY_TYPES.find((t) => t.value === type)?.label ?? "استفسار عام";
+  const typeObj = INQUIRY_TYPES.find((t) => t.value === type) ?? INQUIRY_TYPES[0];
+  const typeLabel = isEn ? typeObj.labelEn : typeObj.label;
 
   const waUrl = buildWhatsAppUrl([
-    "مرحبًا فريق لوا لتأجير السيارات،",
-    `• نوع التواصل: ${typeLabel}`,
-    `• المدينة: ${city}`,
-    name ? `• الاسم: ${name}` : "",
-    phone ? `• الجوال: ${phone}` : "",
-    message ? `• الرسالة: ${message}` : "",
+    isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
+    `• ${isEn ? "Topic" : "نوع التواصل"}: ${typeLabel}`,
+    `• ${isEn ? "City" : "المدينة"}: ${city}`,
+    name ? `• ${isEn ? "Name" : "الاسم"}: ${name}` : "",
+    phone ? `• ${isEn ? "Mobile" : "الجوال"}: ${phone}` : "",
+    message ? `• ${isEn ? "Message" : "الرسالة"}: ${message}` : "",
   ]);
 
   if (submitted) {
@@ -70,11 +96,12 @@ export function ContactForm() {
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <h2 className="text-2xl font-bold text-[#321537] mb-2">
-          تم استلام رسالتك بنجاح
+          {isEn ? "Message Received Successfully" : "تم استلام رسالتك بنجاح"}
         </h2>
         <p className="text-sm text-[#6c5c71] max-w-md mx-auto mb-6">
-          شكرًا لتواصلك مع لوا لتأجير السيارات. سيعود إليك فريقنا في أقرب وقت
-          ممكن، كما يمكنك المتابعة مباشرة عبر الواتساب.
+          {isEn
+            ? "Thank you for contacting LUA Car Rental. Our team will get back to you shortly, or you can continue directly on WhatsApp."
+            : "شكرًا لتواصلك مع لوا لتأجير السيارات. سيعود إليك فريقنا في أقرب وقت ممكن، كما يمكنك المتابعة مباشرة عبر الواتساب."}
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <a
@@ -84,7 +111,7 @@ export function ContactForm() {
             className="lua-btn lua-btn--whatsapp"
           >
             <WhatsAppIcon className="w-[18px] h-[18px]" />
-            <span>متابعة عبر واتساب</span>
+            <span>{isEn ? "Continue on WhatsApp" : "متابعة عبر واتساب"}</span>
           </a>
           <button
             type="button"
@@ -94,7 +121,7 @@ export function ContactForm() {
             }}
             className="lua-btn lua-btn--ghost"
           >
-            إرسال رسالة أخرى
+            {isEn ? "Send Another Message" : "إرسال رسالة أخرى"}
           </button>
         </div>
       </div>
@@ -108,9 +135,13 @@ export function ContactForm() {
       className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 sm:p-8 space-y-4"
     >
       <div>
-        <h2 className="text-2xl font-bold text-[#321537]">أرسل رسالتك</h2>
+        <h2 className="text-2xl font-bold text-[#321537]">
+          {isEn ? "Send Your Message" : "أرسل رسالتك"}
+        </h2>
         <p className="text-sm text-[#6c5c71] mt-1">
-          املأ النموذج التالي وسيتواصل معك المختص في أسرع وقت.
+          {isEn
+            ? "Fill out the form below and our specialist will contact you promptly."
+            : "املأ النموذج التالي وسيتواصل معك المختص في أسرع وقت."}
         </p>
       </div>
 
@@ -120,7 +151,7 @@ export function ContactForm() {
             htmlFor="ct-type"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            نوع الطلب
+            {isEn ? "Inquiry Type" : "نوع الطلب"}
           </label>
           <div className="relative">
             <select
@@ -131,7 +162,7 @@ export function ContactForm() {
             >
               {INQUIRY_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>
-                  {t.label}
+                  {isEn ? t.labelEn : t.label}
                 </option>
               ))}
             </select>
@@ -147,7 +178,7 @@ export function ContactForm() {
             htmlFor="ct-city"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            المدينة
+            {isEn ? "City" : "المدينة"}
           </label>
           <div className="relative">
             <select
@@ -158,7 +189,7 @@ export function ContactForm() {
             >
               {CITIES.map((c) => (
                 <option key={c.id} value={c.name}>
-                  {c.name}
+                  {isEn ? c.nameEn : c.name}
                 </option>
               ))}
             </select>
@@ -174,7 +205,7 @@ export function ContactForm() {
             htmlFor="ct-name"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            الاسم الكامل *
+            {isEn ? "Full Name *" : "الاسم الكامل *"}
           </label>
           <input
             id="ct-name"
@@ -185,7 +216,7 @@ export function ContactForm() {
               setName(e.target.value);
               setErrors((p) => ({ ...p, name: "" }));
             }}
-            placeholder="الاسم"
+            placeholder={isEn ? "Your name" : "الاسم"}
             className={cn("lua-input-field", errors.name && "is-invalid")}
           />
           {errors.name && (
@@ -198,7 +229,7 @@ export function ContactForm() {
             htmlFor="ct-phone"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            رقم الجوال *
+            {isEn ? "Mobile Number *" : "رقم الجوال *"}
           </label>
           <input
             id="ct-phone"
@@ -212,7 +243,8 @@ export function ContactForm() {
             }}
             placeholder="05XXXXXXXX"
             className={cn(
-              "lua-input-field text-end",
+              "lua-input-field",
+              !isEn && "text-end",
               errors.phone && "is-invalid"
             )}
           />
@@ -226,8 +258,10 @@ export function ContactForm() {
             htmlFor="ct-email"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            البريد الإلكتروني{" "}
-            <span className="font-normal text-[#6c5c71]">(اختياري)</span>
+            {isEn ? "Email Address" : "البريد الإلكتروني"}{" "}
+            <span className="font-normal text-[#6c5c71]">
+              ({isEn ? "Optional" : "اختياري"})
+            </span>
           </label>
           <input
             id="ct-email"
@@ -240,7 +274,8 @@ export function ContactForm() {
             }}
             placeholder="name@example.com"
             className={cn(
-              "lua-input-field text-end",
+              "lua-input-field",
+              !isEn && "text-end",
               errors.email && "is-invalid"
             )}
           />
@@ -254,7 +289,7 @@ export function ContactForm() {
             htmlFor="ct-message"
             className="block text-sm font-semibold text-[#321537] mb-1.5"
           >
-            تفاصيل الاستفسار *
+            {isEn ? "Message Details *" : "تفاصيل الاستفسار *"}
           </label>
           <textarea
             id="ct-message"
@@ -265,7 +300,11 @@ export function ContactForm() {
               setMessage(e.target.value);
               setErrors((p) => ({ ...p, message: "" }));
             }}
-            placeholder="اكتب تفاصيل طلبك أو استفسارك هنا..."
+            placeholder={
+              isEn
+                ? "Write your inquiry or requirements here..."
+                : "اكتب تفاصيل طلبك أو استفسارك هنا..."
+            }
             className={cn(
               "lua-input-field min-h-[120px] resize-y",
               errors.message && "is-invalid"
@@ -279,8 +318,8 @@ export function ContactForm() {
 
       <div className="flex flex-wrap gap-3 pt-2">
         <button type="submit" className="lua-btn lua-btn--primary">
-          <span>إرسال الرسالة</span>
-          <ArrowLeft
+          <span>{isEn ? "Send Message" : "إرسال الرسالة"}</span>
+          <Arrow
             className="w-[18px] h-[18px] lua-btn__arrow"
             aria-hidden="true"
           />
@@ -292,7 +331,7 @@ export function ContactForm() {
           className="lua-btn lua-btn--whatsapp"
         >
           <WhatsAppIcon className="w-[18px] h-[18px]" />
-          <span>تواصل مباشر عبر واتساب</span>
+          <span>{isEn ? "Chat on WhatsApp" : "تواصل مباشر عبر واتساب"}</span>
         </a>
       </div>
     </form>

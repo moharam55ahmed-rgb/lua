@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, Gem, Lightbulb, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Gem, Lightbulb, ShieldCheck } from "lucide-react";
 import { CORE_VALUES, SITE } from "@/data/site";
 import { Reveal } from "@/components/MotionProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const VALUE_ICONS = {
   quality: Gem,
@@ -14,12 +15,19 @@ const VALUE_ICONS = {
 } as const;
 
 export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean }) {
+  const { isEn } = useLanguage();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
+
   return (
     <section className="lua-about" id="about" aria-labelledby="lua-about-title">
       <div className="lua-about__media">
         <Image
           src={SITE.assets.about}
-          alt="سائق بقفاز أبيض يسلّم مفتاح السيارة لعميل يجلس في المقعد الخلفي لسيارة فاخرة"
+          alt={
+            isEn
+              ? "Chauffeur handing car keys to a passenger in the back seat of a luxury sedan"
+              : "سائق بقفاز أبيض يسلّم مفتاح السيارة لعميل يجلس في المقعد الخلفي لسيارة فاخرة"
+          }
           width={1536}
           height={1024}
           sizes="(max-width: 1023px) 100vw, 50vw"
@@ -46,16 +54,24 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
 
       <div className="lua-container lua-about__inner">
         <Reveal className="lua-about__content">
-          <p className="lua-eyebrow">من نحن</p>
+          <p className="lua-eyebrow">{isEn ? "About Us" : "من نحن"}</p>
           <h2 className="lua-section__title" id="lua-about-title">
-            <span className="lua-line">فخامة في الاختيار.</span>
-            <span className="lua-line">راحة في كل التفاصيل.</span>
+            {isEn ? (
+              <>
+                <span className="lua-line">Luxury in every choice.</span>
+                <span className="lua-line">Comfort in every detail.</span>
+              </>
+            ) : (
+              <>
+                <span className="lua-line">فخامة في الاختيار.</span>
+                <span className="lua-line">راحة في كل التفاصيل.</span>
+              </>
+            )}
           </h2>
           <p className="lua-about__text">
-            لوا لتأجير السيارات شركة متخصصة في تقديم حلول تأجير السيارات للأفراد
-            والشركات والجهات الحكومية في المملكة العربية السعودية، بأسطول متنوع من
-            السيارات الفاخرة والعائلية مع التركيز على الجودة والاحترافية وسهولة
-            تجربة العميل.
+            {isEn
+              ? "LUA Car Rental specializes in luxury and family car rental solutions for individuals, corporations, and government entities across the Kingdom of Saudi Arabia—delivering a diverse modern fleet with unmatched professionalism and ease."
+              : "لوا لتأجير السيارات شركة متخصصة في تقديم حلول تأجير السيارات للأفراد والشركات والجهات الحكومية في المملكة العربية السعودية، بأسطول متنوع من السيارات الفاخرة والعائلية مع التركيز على الجودة والاحترافية وسهولة تجربة العميل."}
           </p>
 
           <ul className="lua-values">
@@ -81,8 +97,12 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
                       aria-hidden="true"
                     />
                   </div>
-                  <h3 className="lua-value__title">{val.title}</h3>
-                  <p className="lua-value__text">{val.text}</p>
+                  <h3 className="lua-value__title">
+                    {isEn ? val.titleEn : val.title}
+                  </h3>
+                  <p className="lua-value__text">
+                    {isEn ? val.textEn : val.text}
+                  </p>
                 </motion.li>
               );
             })}
@@ -91,8 +111,8 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
           {showMoreLink && (
             <div className="mt-7">
               <Link href="/about" className="lua-link gap-2">
-                <span>اعرف المزيد عن لوا</span>
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <span>{isEn ? "Learn more about LUA" : "اعرف المزيد عن لوا"}</span>
+                <Arrow className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
           )}

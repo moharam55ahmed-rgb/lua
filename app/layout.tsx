@@ -5,6 +5,7 @@ import { SITE } from "@/data/site";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Preloader } from "@/components/Preloader";
 
@@ -61,16 +62,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
       <body>
-        <MotionProvider>
-          <Preloader />
-          <ScrollProgress />
-          <a className="lua-skip" href="#main">
-            انتقل إلى المحتوى
-          </a>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-        </MotionProvider>
+        <LanguageProvider>
+          <MotionProvider>
+            <Preloader />
+            <ScrollProgress />
+            <a className="lua-skip" href="#main">
+              انتقل إلى المحتوى
+            </a>
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </MotionProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

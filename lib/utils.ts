@@ -1,19 +1,28 @@
 import type { Availability, FleetCategoryId } from "@/types";
+import type { Locale } from "@/components/LanguageProvider";
 import { SITE } from "@/data/site";
 
 export function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }
 
-export function formatCurrency(amount: number): string {
-  return `${new Intl.NumberFormat("en-US").format(amount)} ر.س`;
+export function formatCurrency(amount: number, locale: Locale = "ar"): string {
+  const formatted = new Intl.NumberFormat("en-US").format(amount);
+  return locale === "en" ? `SAR ${formatted}` : `${formatted} ر.س`;
 }
 
-export function formatArabicDate(iso: string): string {
+export function formatArabicDate(iso: string, locale: Locale = "ar"): string {
   if (!iso) return "";
   const parts = iso.split("-").map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return iso;
   try {
+    if (locale === "en") {
+      return new Intl.DateTimeFormat("en-US", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(parts[0], parts[1] - 1, parts[2]));
+    }
     return new Intl.DateTimeFormat("ar", {
       calendar: "gregory",
       numberingSystem: "latn",
@@ -52,7 +61,9 @@ export function diffDays(startIso: string, endIso: string): number {
 
 export function buildWhatsAppUrl(lines: string[]): string {
   const text = lines.filter(Boolean).join("\n");
-  return `https://wa.me/${SITE.contact.whatsapp}?text=${encodeURIComponent(text)}`;
+  return `https://api.whatsapp.com/send?phone=${SITE.contact.whatsapp}&text=${encodeURIComponent(
+    text
+  )}`;
 }
 
 export const CATEGORY_LABELS: Record<FleetCategoryId | "all", string> = {
@@ -64,22 +75,41 @@ export const CATEGORY_LABELS: Record<FleetCategoryId | "all", string> = {
   minivan: "الميني فان",
 };
 
+export const CATEGORY_LABELS_EN: Record<FleetCategoryId | "all", string> = {
+  all: "All",
+  business: "Business Class",
+  first: "First Class",
+  suv: "SUV",
+  comfort: "Comfort",
+  minivan: "Minivan",
+};
+
+export function getCategoryLabel(
+  cat: FleetCategoryId | "all",
+  locale: Locale = "ar"
+): string {
+  return locale === "en" ? CATEGORY_LABELS_EN[cat] : CATEGORY_LABELS[cat];
+}
+
 export const AVAILABILITY_META: Record<
   Availability,
-  { label: string; dotClass: string; badgeClass: string }
+  { label: string; labelEn: string; dotClass: string; badgeClass: string }
 > = {
   available: {
     label: "متاحة الآن",
+    labelEn: "Available",
     dotClass: "bg-emerald-500",
     badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
   },
   limited: {
     label: "توفر محدود",
+    labelEn: "Limited",
     dotClass: "bg-amber-500",
     badgeClass: "bg-amber-50 text-amber-900 border-amber-200",
   },
   "on-request": {
     label: "حسب الطلب",
+    labelEn: "On Request",
     dotClass: "bg-[#823690]",
     badgeClass: "bg-[#f6eef8] text-[#321537] border-[#823690]/20",
   },

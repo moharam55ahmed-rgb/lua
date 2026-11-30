@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowLeft,
+  ArrowRight,
   Calendar,
   CalendarClock,
   Car,
@@ -20,16 +21,23 @@ import {
 import { CITIES, FLEET_CATEGORIES, SITE } from "@/data/site";
 import { VEHICLES } from "@/data/vehicles";
 import { SERVICES } from "@/data/services";
+import { SERVICES_EN, VEHICLE_EN } from "@/data/translations";
 import type { FleetCategoryId, Service, Vehicle } from "@/types";
-import { CATEGORY_LABELS, cn, formatArabicDate, todayISO } from "@/lib/utils";
+import {
+  buildWhatsAppUrl,
+  cn,
+  formatArabicDate,
+  getCategoryLabel,
+  todayISO,
+} from "@/lib/utils";
 import { BrandsSection } from "@/components/sections/BrandsSection";
 import { AboutSection } from "@/components/sections/AboutSection";
-import { CorporateSection } from "@/components/sections/CorporateSection";
 import { VehicleModal } from "@/components/VehicleModal";
 import { ServiceModal } from "@/components/ServiceModal";
 import { ContactModal, type ContactContext } from "@/components/ContactModal";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { Reveal } from "@/components/MotionProvider";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const SERVICE_ICONS = {
   airport: Plane,
@@ -45,6 +53,9 @@ interface SearchSummary {
 }
 
 export function HomeClient() {
+  const { locale, isEn } = useLanguage();
+  const Arrow = isEn ? ArrowRight : ArrowLeft;
+
   const [city, setCity] = useState("");
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
@@ -53,7 +64,6 @@ export function HomeClient() {
     pickup?: string;
     dropoff?: string;
   }>({});
-  const [highlighted, setHighlighted] = useState(false);
   const [searchSummary, setSearchSummary] = useState<SearchSummary | null>(null);
   const [activeCategory, setActiveCategory] = useState<FleetCategoryId | "all">(
     "all"
@@ -96,27 +106,32 @@ export function HomeClient() {
     const nextErrors: { city?: string; pickup?: string; dropoff?: string } = {};
     const today = todayISO();
 
-    if (!city) nextErrors.city = "يرجى اختيار مدينة الاستلام.";
-    if (!pickup) nextErrors.pickup = "يرجى اختيار تاريخ الاستلام.";
+    if (!city)
+      nextErrors.city = isEn
+        ? "Please select a pickup city."
+        : "يرجى اختيار مدينة الاستلام.";
+    if (!pickup)
+      nextErrors.pickup = isEn
+        ? "Please select a pickup date."
+        : "يرجى اختيار تاريخ الاستلام.";
     else if (pickup < today)
-      nextErrors.pickup = "لا يمكن أن يكون تاريخ الاستلام في الماضي.";
-    if (!dropoff) nextErrors.dropoff = "يرجى اختيار تاريخ التسليم.";
+      nextErrors.pickup = isEn
+        ? "Pickup date cannot be in the past."
+        : "لا يمكن أن يكون تاريخ الاستلام في الماضي.";
+    if (!dropoff)
+      nextErrors.dropoff = isEn
+        ? "Please select a return date."
+        : "يرجى اختيار تاريخ التسليم.";
     else if (pickup && dropoff < pickup)
-      nextErrors.dropoff = "لا يمكن أن يسبق تاريخ التسليم تاريخ الاستلام.";
+      nextErrors.dropoff = isEn
+        ? "Return date cannot be before pickup date."
+        : "لا يمكن أن يسبق تاريخ التسليم تاريخ الاستلام.";
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
     setSearchSummary({ city, pickup, dropoff });
     fleetRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const handleSelectCityChip = (cityName: string) => {
-    setCity(cityName);
-    setErrors((prev) => ({ ...prev, city: undefined }));
-    setHighlighted(true);
-    bookingRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(() => setHighlighted(false), 1800);
   };
 
   const bookingQuery = searchSummary
@@ -126,6 +141,12 @@ export function HomeClient() {
         searchSummary.pickup
       )}&dropoff=${encodeURIComponent(searchSummary.dropoff)}`
     : "/booking";
+
+  const heroWhatsAppUrl = buildWhatsAppUrl(
+    isEn
+      ? ["Hello LUA Car Rental Team, I would like to inquire about renting a car."]
+      : ["مرحبًا فريق لوا لتأجير السيارات، أرغب في الاستفسار عن تأجير سيارة."]
+  );
 
   return (
     <>
@@ -142,7 +163,11 @@ export function HomeClient() {
         >
           <Image
             src={SITE.assets.hero}
-            alt="سيارتا مرسيدس فاخرتان سوداوان أمام أفق الرياض عند الغروب"
+            alt={
+              isEn
+                ? "Two black luxury Mercedes vehicles in front of the Riyadh skyline at sunset"
+                : "سيارتا مرسيدس فاخرتان سوداوان أمام أفق الرياض عند الغروب"
+            }
             width={1942}
             height={809}
             priority
@@ -160,7 +185,7 @@ export function HomeClient() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
             >
-              لوا لتأجير السيارات
+              {isEn ? SITE.englishName : SITE.name}
             </motion.p>
             <motion.h1
               className="lua-hero__title"
@@ -173,8 +198,17 @@ export function HomeClient() {
                 ease: [0.2, 0.7, 0.2, 1],
               }}
             >
-              <span className="lua-line">رحلتك تستحق</span>
-              <span className="lua-line">الأفضل.</span>
+              {isEn ? (
+                <>
+                  <span className="lua-line">Your journey deserves</span>
+                  <span className="lua-line">the finest.</span>
+                </>
+              ) : (
+                <>
+                  <span className="lua-line">رحلتك تستحق</span>
+                  <span className="lua-line">الأفضل.</span>
+                </>
+              )}
             </motion.h1>
             <motion.p
               className="lua-hero__text"
@@ -186,9 +220,19 @@ export function HomeClient() {
                 ease: [0.2, 0.7, 0.2, 1],
               }}
             >
-              تجربة تأجير تجمع الفخامة والراحة،
-              <br />
-              أينما كانت وجهتك.
+              {isEn ? (
+                <>
+                  A rental experience uniting luxury and comfort,
+                  <br />
+                  wherever your destination leads.
+                </>
+              ) : (
+                <>
+                  تجربة تأجير تجمع الفخامة والراحة،
+                  <br />
+                  أينما كانت وجهتك.
+                </>
+              )}
             </motion.p>
             <motion.div
               className="lua-hero__actions"
@@ -201,19 +245,21 @@ export function HomeClient() {
               }}
             >
               <a className="lua-btn lua-btn--primary" href="#fleet">
-                <span>اكتشف أسطولنا</span>
-                <ArrowLeft
+                <span>{isEn ? "Explore Our Fleet" : "اكتشف أسطولنا"}</span>
+                <Arrow
                   className="w-[18px] h-[18px] lua-btn__arrow"
                   aria-hidden="true"
                 />
               </a>
-              <button
+              <a
                 className="lua-btn lua-btn--ghost-light"
-                type="button"
-                onClick={() => openContact({ type: "general" })}
+                href={heroWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                تواصل معنا
-              </button>
+                <WhatsAppIcon className="w-[18px] h-[18px]" />
+                <span>{isEn ? "Contact Us" : "تواصل معنا"}</span>
+              </a>
             </motion.div>
           </div>
         </div>
@@ -228,15 +274,12 @@ export function HomeClient() {
       >
         <div className="lua-container">
           <form
-            className={cn(
-              "lua-booking__panel",
-              highlighted && "is-highlighted"
-            )}
+            className="lua-booking__panel"
             onSubmit={handleBookingSubmit}
             noValidate
           >
             <h2 className="sr-only" id="lua-booking-title">
-              ابحث عن سيارتك
+              {isEn ? "Find your car" : "ابحث عن سيارتك"}
             </h2>
 
             <div
@@ -248,7 +291,7 @@ export function HomeClient() {
                   className="w-[18px] h-[18px] text-[#823690]"
                   aria-hidden="true"
                 />
-                مدينة الاستلام
+                {isEn ? "Pickup City" : "مدينة الاستلام"}
               </label>
               <div className="lua-field__control">
                 <select
@@ -263,11 +306,11 @@ export function HomeClient() {
                   className={cn(!city && "text-[#6c5c71]")}
                 >
                   <option value="" disabled>
-                    اختر المدينة
+                    {isEn ? "Select city" : "اختر المدينة"}
                   </option>
                   {CITIES.map((c) => (
                     <option key={c.id} value={c.name}>
-                      {c.name}
+                      {isEn ? c.nameEn : c.name}
                     </option>
                   ))}
                 </select>
@@ -296,7 +339,7 @@ export function HomeClient() {
                   className="w-[18px] h-[18px] text-[#823690]"
                   aria-hidden="true"
                 />
-                تاريخ الاستلام
+                {isEn ? "Pickup Date" : "تاريخ الاستلام"}
               </label>
               <div className="lua-field__control">
                 <input
@@ -332,7 +375,7 @@ export function HomeClient() {
                   className="w-[18px] h-[18px] text-[#823690]"
                   aria-hidden="true"
                 />
-                تاريخ التسليم
+                {isEn ? "Return Date" : "تاريخ التسليم"}
               </label>
               <div className="lua-field__control">
                 <input
@@ -364,7 +407,7 @@ export function HomeClient() {
               type="submit"
             >
               <Search className="w-[18px] h-[18px]" aria-hidden="true" />
-              <span>ابحث عن سيارتك</span>
+              <span>{isEn ? "Find Your Car" : "ابحث عن سيارتك"}</span>
             </button>
           </form>
         </div>
@@ -383,17 +426,16 @@ export function HomeClient() {
         <div className="lua-container">
           <div className="flex flex-wrap items-end justify-between gap-4 lua-section__head">
             <Reveal>
-              <p className="lua-eyebrow">أسطولنا</p>
+              <p className="lua-eyebrow">{isEn ? "Our Fleet" : "أسطولنا"}</p>
               <h2 className="lua-section__title" id="lua-fleet-title">
-                سيارة تناسب كل رحلة.
+                {isEn ? "A car for every journey." : "سيارة تناسب كل رحلة."}
               </h2>
             </Reveal>
-            <Link
-              href="/fleet"
-              className="lua-link gap-1.5 text-[15px]"
-            >
-              <span>استعراض الأسطول الكامل</span>
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <Link href="/fleet" className="lua-link gap-1.5 text-[15px]">
+              <span>
+                {isEn ? "Browse Full Fleet" : "استعراض الأسطول الكامل"}
+              </span>
+              <Arrow className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -401,7 +443,7 @@ export function HomeClient() {
             <div
               className="lua-fleet__summary"
               role="region"
-              aria-label="ملخص البحث"
+              aria-label={isEn ? "Search summary" : "ملخص البحث"}
             >
               <Calendar
                 className="w-[26px] h-[26px] text-[#823690] shrink-0"
@@ -409,34 +451,47 @@ export function HomeClient() {
               />
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-[#321537]">
-                  بحثك: الاستلام في {searchSummary.city}، من{" "}
-                  {formatArabicDate(searchSummary.pickup)} إلى{" "}
-                  {formatArabicDate(searchSummary.dropoff)}.
+                  {isEn
+                    ? `Your search: Pickup in ${
+                        CITIES.find((c) => c.name === searchSummary.city)
+                          ?.nameEn ?? searchSummary.city
+                      }, from ${formatArabicDate(
+                        searchSummary.pickup,
+                        "en"
+                      )} to ${formatArabicDate(searchSummary.dropoff, "en")}.`
+                    : `بحثك: الاستلام في ${searchSummary.city}، من ${formatArabicDate(
+                        searchSummary.pickup,
+                        "ar"
+                      )} إلى ${formatArabicDate(searchSummary.dropoff, "ar")}.`}
                 </p>
                 <p className="text-[13.5px] text-[#6c5c71]">
-                  السيارات المعروضة للاطلاع فقط؛ يمكنك متابعة الحجز المباشر أو
-                  التواصل لتأكيد التوفر.
+                  {isEn
+                    ? "Proceed to direct booking or message our team on WhatsApp to confirm availability."
+                    : "يمكنك متابعة الحجز المباشر أو التواصل عبر واتساب لتأكيد التوفر."}
                 </p>
               </div>
               <div className="flex items-center gap-3 flex-wrap">
-                <Link href={bookingQuery} className="lua-btn lua-btn--primary lua-btn--sm">
-                  <span>إكمال الحجز</span>
+                <Link
+                  href={bookingQuery}
+                  className="lua-btn lua-btn--primary lua-btn--sm"
+                >
+                  <span>{isEn ? "Complete Booking" : "إكمال الحجز"}</span>
                 </Link>
-                <button
-                  type="button"
-                  className="lua-btn lua-btn--sm lua-btn--purple"
-                  onClick={() =>
-                    openContact({
-                      type: "search",
-                      city: searchSummary.city,
-                      pickup: formatArabicDate(searchSummary.pickup),
-                      dropoff: formatArabicDate(searchSummary.dropoff),
-                    })
-                  }
+                <a
+                  href={buildWhatsAppUrl([
+                    isEn
+                      ? "Hello LUA Team, I want to check availability:"
+                      : "مرحبًا فريق لوا، أرغب في الاستفسار عن التوفر:",
+                    `${isEn ? "City" : "المدينة"}: ${searchSummary.city}`,
+                    `${isEn ? "From" : "من"}: ${searchSummary.pickup} -> ${searchSummary.dropoff}`,
+                  ])}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lua-btn lua-btn--sm lua-btn--whatsapp"
                 >
                   <WhatsAppIcon className="w-[17px] h-[17px]" />
-                  <span>استفسر عن التوفر</span>
-                </button>
+                  <span>{isEn ? "Inquire on WhatsApp" : "استفسر عن التوفر"}</span>
+                </a>
               </div>
             </div>
           )}
@@ -444,7 +499,7 @@ export function HomeClient() {
           <div
             className="lua-tabs"
             role="tablist"
-            aria-label="فئات الأسطول"
+            aria-label={isEn ? "Fleet categories" : "فئات الأسطول"}
           >
             {FLEET_CATEGORIES.map((cat) => {
               const selected = activeCategory === cat.id;
@@ -468,71 +523,76 @@ export function HomeClient() {
                       }}
                     />
                   )}
-                  <span className="relative z-10">{cat.label}</span>
+                  <span className="relative z-10">
+                    {isEn ? cat.labelEn : cat.label}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           <div className="lua-fleet__grid" role="tabpanel">
-            {filteredVehicles.map((vehicle, idx) => (
-              <motion.article
-                key={vehicle.slug}
-                className="lua-car"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.4,
-                  delay: Math.min(idx % 3, 2) * 0.06,
-                  ease: [0.2, 0.7, 0.2, 1],
-                }}
-              >
-                <div className="lua-car__media">
-                  <Image
-                    src={vehicle.image}
-                    alt={vehicle.alt}
-                    width={768}
-                    height={512}
-                    sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                  />
-                </div>
-                <div className="lua-car__body">
-                  <h3 className="lua-car__name">
-                    <bdi dir="ltr">{vehicle.name}</bdi>
-                  </h3>
-                  <p className="lua-car__category">
-                    {CATEGORY_LABELS[vehicle.category]}
-                  </p>
-                  <ul className="lua-car__specs">
-                    <li className="lua-car__spec">
-                      <Car
-                        className="w-[17px] h-[17px] text-[#321537]"
-                        aria-hidden="true"
-                      />
-                      <span>{vehicle.body}</span>
-                    </li>
-                    <li className="lua-car__spec">
-                      <Tag
-                        className="w-[17px] h-[17px] text-[#321537]"
-                        aria-hidden="true"
-                      />
-                      <bdi dir="ltr">{vehicle.make}</bdi>
-                    </li>
-                  </ul>
-                </div>
-                <button
-                  type="button"
-                  className="lua-car__action"
-                  onClick={() => setSelectedVehicle(vehicle)}
+            {filteredVehicles.map((vehicle, idx) => {
+              const en = VEHICLE_EN[vehicle.slug];
+              return (
+                <motion.article
+                  key={vehicle.slug}
+                  className="lua-car"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    delay: Math.min(idx % 3, 2) * 0.06,
+                    ease: [0.2, 0.7, 0.2, 1],
+                  }}
                 >
-                  <span>اكتشف السيارة</span>
-                  <ArrowLeft
-                    className="w-[18px] h-[18px] transition-transform"
-                    aria-hidden="true"
-                  />
-                </button>
-              </motion.article>
-            ))}
+                  <div className="lua-car__media">
+                    <Image
+                      src={vehicle.image}
+                      alt={vehicle.alt}
+                      width={768}
+                      height={512}
+                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                    />
+                  </div>
+                  <div className="lua-car__body">
+                    <h3 className="lua-car__name">
+                      <bdi dir="ltr">{vehicle.name}</bdi>
+                    </h3>
+                    <p className="lua-car__category">
+                      {getCategoryLabel(vehicle.category, locale)}
+                    </p>
+                    <ul className="lua-car__specs">
+                      <li className="lua-car__spec">
+                        <Car
+                          className="w-[17px] h-[17px] text-[#321537]"
+                          aria-hidden="true"
+                        />
+                        <span>{isEn && en ? en.body : vehicle.body}</span>
+                      </li>
+                      <li className="lua-car__spec">
+                        <Tag
+                          className="w-[17px] h-[17px] text-[#321537]"
+                          aria-hidden="true"
+                        />
+                        <bdi dir="ltr">{vehicle.make}</bdi>
+                      </li>
+                    </ul>
+                  </div>
+                  <button
+                    type="button"
+                    className="lua-car__action"
+                    onClick={() => setSelectedVehicle(vehicle)}
+                  >
+                    <span>{isEn ? "Explore Vehicle" : "اكتشف السيارة"}</span>
+                    <Arrow
+                      className="w-[18px] h-[18px] transition-transform"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -549,20 +609,25 @@ export function HomeClient() {
         <div className="lua-container">
           <div className="flex flex-wrap items-end justify-between gap-4 lua-section__head">
             <Reveal>
-              <p className="lua-eyebrow">خدماتنا</p>
+              <p className="lua-eyebrow">{isEn ? "Our Services" : "خدماتنا"}</p>
               <h2 className="lua-section__title" id="lua-services-title">
-                خدمات صُممت لراحتك.
+                {isEn
+                  ? "Services designed for your comfort."
+                  : "خدمات صُممت لراحتك."}
               </h2>
             </Reveal>
             <Link href="/services" className="lua-link gap-1.5 text-[15px]">
-              <span>جميع خدمات لوا</span>
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>{isEn ? "All LUA Services" : "جميع خدمات لوا"}</span>
+              <Arrow className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
 
           <div className="lua-services__grid">
             {SERVICES.map((service, idx) => {
               const Icon = SERVICE_ICONS[service.id];
+              const en = SERVICES_EN[service.id];
+              const title = isEn && en ? en.title : service.title;
+              const summary = isEn && en ? en.summary : service.summary;
               return (
                 <motion.article
                   key={service.id}
@@ -589,16 +654,16 @@ export function HomeClient() {
                       <Icon className="w-[22px] h-[22px]" aria-hidden="true" />
                     </span>
                     <div className="lua-service__text">
-                      <h3 className="lua-service__title">{service.title}</h3>
-                      <p className="lua-service__desc">{service.summary}</p>
+                      <h3 className="lua-service__title">{title}</h3>
+                      <p className="lua-service__desc">{summary}</p>
                     </div>
                     <button
                       type="button"
                       className="lua-service__action"
-                      aria-label={`تفاصيل ${service.title}`}
+                      aria-label={isEn ? `${title} details` : `تفاصيل ${title}`}
                       onClick={() => setSelectedService(service)}
                     >
-                      <ArrowLeft className="w-[18px] h-[18px]" aria-hidden="true" />
+                      <Arrow className="w-[18px] h-[18px]" aria-hidden="true" />
                     </button>
                   </div>
                 </motion.article>
@@ -607,73 +672,6 @@ export function HomeClient() {
           </div>
         </div>
       </section>
-
-      {/* ============ SERVICE CITIES ============ */}
-      <section
-        className="lua-cities"
-        id="cities"
-        aria-labelledby="lua-cities-title"
-      >
-        <div className="lua-cities__map" aria-hidden="true">
-          <Image
-            src={SITE.assets.mapDark}
-            alt=""
-            width={2172}
-            height={724}
-            sizes="(max-width: 1023px) 100vw, 56vw"
-          />
-        </div>
-        <div className="lua-container lua-cities__inner">
-          <Reveal className="lua-cities__content">
-            <p className="lua-eyebrow lua-eyebrow--light">مدن الخدمة</p>
-            <h2
-              className="lua-section__title lua-section__title--light"
-              id="lua-cities-title"
-            >
-              أقرب إليك، أينما كانت وجهتك.
-            </h2>
-            <p className="lua-cities__text">
-              نقدّم خدمات لوا لتأجير السيارات في عدد من أبرز مدن المملكة، لنكون
-              دائمًا بالقرب منك.
-            </p>
-            <p className="lua-cities__hint" id="lua-cities-hint">
-              اختر مدينة لتعبئتها في نموذج البحث.
-            </p>
-            <ul className="lua-cities__chips">
-              {CITIES.map((c) => {
-                const pressed = city === c.name;
-                return (
-                  <li key={c.id}>
-                    <motion.button
-                      type="button"
-                      className="lua-chip"
-                      aria-pressed={pressed}
-                      aria-describedby="lua-cities-hint"
-                      whileHover={{ y: -2 }}
-                      whileTap={{ scale: 0.96 }}
-                      onClick={() => handleSelectCityChip(c.name)}
-                    >
-                      <MapPin
-                        className={cn(
-                          "w-[18px] h-[18px] shrink-0",
-                          pressed ? "text-[#321537]" : "text-[#f9cc10]"
-                        )}
-                        aria-hidden="true"
-                      />
-                      <span>{c.name}</span>
-                    </motion.button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ============ CORPORATE / GOVERNMENT ============ */}
-      <CorporateSection
-        onContactCorporate={() => openContact({ type: "corporate" })}
-      />
 
       {/* ============ MODALS ============ */}
       <VehicleModal
@@ -685,10 +683,10 @@ export function HomeClient() {
             vehicleName: v.name,
             city: searchSummary?.city,
             pickup: searchSummary?.pickup
-              ? formatArabicDate(searchSummary.pickup)
+              ? formatArabicDate(searchSummary.pickup, locale)
               : undefined,
             dropoff: searchSummary?.dropoff
-              ? formatArabicDate(searchSummary.dropoff)
+              ? formatArabicDate(searchSummary.dropoff, locale)
               : undefined,
           })
         }
@@ -700,7 +698,7 @@ export function HomeClient() {
         onInquire={(s) =>
           openContact({
             type: "service",
-            serviceTitle: s.title,
+            serviceTitle: isEn ? SERVICES_EN[s.id]?.title ?? s.title : s.title,
           })
         }
       />
