@@ -138,7 +138,7 @@ export function Footer() {
                 href="/booking"
                 className="lua-btn lua-btn--primary lua-btn--sm flex-1"
               >
-                <span>{isEn ? "Book Your Trip" : "احجز رحلتك الآن"}</span>
+                <span>{isEn ? "Book Now" : "احجز الآن"}</span>
                 <Arrow
                   className="w-4 h-4 lua-btn__arrow"
                   aria-hidden="true"

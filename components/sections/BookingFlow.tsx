@@ -885,7 +885,7 @@ export function BookingFlow() {
               </div>
             </div>
 
-            {/* 4. Payment Methods (Tabby, Tamara, Tap, Moyasar) */}
+            {/* 4. Customer Info */}
             <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
               <div className="flex items-center gap-3 mb-5">
                 <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
@@ -893,59 +893,7 @@ export function BookingFlow() {
                 </span>
                 <div>
                   <h2 className="text-xl font-bold text-[#321537]">
-                    {isEn
-                      ? "Payment & Installment Method"
-                      : "معلومات وطريقة الدفع المفضلة"}
-                  </h2>
-                  <p className="text-xs text-[#6c5c71]">
-                    {isEn
-                      ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
-                      : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {PAYMENT_OPTIONS.map((opt) => {
-                  const selected = paymentMethod === opt.id;
-                  const Logo = PAYMENT_LOGO_MAP[opt.id];
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setPaymentMethod(opt.id)}
-                      aria-pressed={selected}
-                      className={cn(
-                        "flex items-center justify-between gap-3 p-4 rounded-[12px] border text-start transition-all cursor-pointer",
-                        selected
-                          ? "border-[#823690] bg-[#f6eef8]/70 ring-2 ring-[#823690]/20 shadow-sm"
-                          : "border-[rgba(50,21,55,0.1)] hover:border-[#823690]/40 bg-[#f7f6f8]/60"
-                      )}
-                    >
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm text-[#321537]">
-                          {isEn ? opt.labelEn : opt.label}
-                        </p>
-                        <p className="text-xs text-[#6c5c71] mt-1">
-                          {isEn ? opt.subEn : opt.sub}
-                        </p>
-                      </div>
-                      <Logo className="h-8 w-auto shrink-0 rounded-[8px] shadow-xs" />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 5. Customer Info */}
-            <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
-              <div className="flex items-center gap-3 mb-5">
-                <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
-                  5
-                </span>
-                <div>
-                  <h2 className="text-xl font-bold text-[#321537]">
-                    {isEn ? "Renter Information" : "بيانات المستأجر"}
+                    {isEn ? "Customer Information" : "بيانات العميل"}
                   </h2>
                   <p className="text-xs text-[#6c5c71]">
                     {isEn
@@ -1049,7 +997,9 @@ export function BookingFlow() {
                     htmlFor="bk-id"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    {isEn ? "National ID / Iqama / Passport" : "رقم الهوية / الإقامة / الجواز"}{" "}
+                    {isEn
+                      ? "National ID / Iqama / Passport"
+                      : "رقم الهوية / الإقامة / الجواز"}{" "}
                     <span className="font-normal text-[#6c5c71]">
                       ({isEn ? "Optional" : "اختياري"})
                     </span>
@@ -1089,64 +1039,116 @@ export function BookingFlow() {
                     className="lua-input-field min-h-[88px] resize-y"
                   />
                 </div>
+              </div>
+            </div>
 
-                <div className="sm:col-span-2">
-                  <label className="flex items-start gap-2.5 text-sm text-[#231327] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={acceptedTerms}
-                      onChange={(e) => {
-                        setAcceptedTerms(e.target.checked);
-                        setErrors((p) => ({ ...p, acceptedTerms: undefined }));
-                      }}
-                      className="mt-1 w-4 h-4 accent-[#823690]"
-                    />
-                    <span>
-                      {isEn ? (
-                        <>
-                          I agree to LUA Car Rental&apos;s{" "}
-                          <Link
-                            href="/terms"
-                            className="text-[#823690] font-semibold underline"
-                          >
-                            Terms & Conditions
-                          </Link>{" "}
-                          and{" "}
-                          <Link
-                            href="/privacy"
-                            className="text-[#823690] font-semibold underline"
-                          >
-                            Privacy Policy
-                          </Link>
-                          .
-                        </>
-                      ) : (
-                        <>
-                          أوافق على{" "}
-                          <Link
-                            href="/terms"
-                            className="text-[#823690] font-semibold underline"
-                          >
-                            الشروط والأحكام
-                          </Link>{" "}
-                          و{" "}
-                          <Link
-                            href="/privacy"
-                            className="text-[#823690] font-semibold underline"
-                          >
-                            سياسة الخصوصية
-                          </Link>{" "}
-                          الخاصة بشركة لوا لتأجير السيارات.
-                        </>
-                      )}
-                    </span>
-                  </label>
-                  {errors.acceptedTerms && (
-                    <p className="mt-1 text-xs text-[#b42318]">
-                      {errors.acceptedTerms}
-                    </p>
-                  )}
+            {/* 5. Payment Methods (Tabby, Tamara, Tap, Moyasar) */}
+            <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
+              <div className="flex items-center gap-3 mb-5">
+                <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
+                  5
+                </span>
+                <div>
+                  <h2 className="text-xl font-bold text-[#321537]">
+                    {isEn
+                      ? "Payment & Installment Methods"
+                      : "وسائل الدفع والتقسيط"}
+                  </h2>
+                  <p className="text-xs text-[#6c5c71]">
+                    {isEn
+                      ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
+                      : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
+                  </p>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {PAYMENT_OPTIONS.map((opt) => {
+                  const selected = paymentMethod === opt.id;
+                  const Logo = PAYMENT_LOGO_MAP[opt.id];
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPaymentMethod(opt.id)}
+                      aria-pressed={selected}
+                      className={cn(
+                        "flex items-center justify-between gap-3 p-4 rounded-[12px] border text-start transition-all cursor-pointer",
+                        selected
+                          ? "border-[#823690] bg-[#f6eef8]/70 ring-2 ring-[#823690]/20 shadow-sm"
+                          : "border-[rgba(50,21,55,0.1)] hover:border-[#823690]/40 bg-[#f7f6f8]/60"
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#321537]">
+                          {isEn ? opt.labelEn : opt.label}
+                        </p>
+                        <p className="text-xs text-[#6c5c71] mt-1">
+                          {isEn ? opt.subEn : opt.sub}
+                        </p>
+                      </div>
+                      <Logo className="h-8 w-auto shrink-0 rounded-[8px] shadow-xs" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-[rgba(50,21,55,0.08)]">
+                <label className="flex items-start gap-2.5 text-sm text-[#231327] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={acceptedTerms}
+                    onChange={(e) => {
+                      setAcceptedTerms(e.target.checked);
+                      setErrors((p) => ({ ...p, acceptedTerms: undefined }));
+                    }}
+                    className="mt-1 w-4 h-4 accent-[#823690]"
+                  />
+                  <span>
+                    {isEn ? (
+                      <>
+                        I agree to LUA Car Rental&apos;s{" "}
+                        <Link
+                          href="/terms"
+                          className="text-[#823690] font-semibold underline"
+                        >
+                          Terms & Conditions
+                        </Link>{" "}
+                        and{" "}
+                        <Link
+                          href="/privacy"
+                          className="text-[#823690] font-semibold underline"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
+                      </>
+                    ) : (
+                      <>
+                        أوافق على{" "}
+                        <Link
+                          href="/terms"
+                          className="text-[#823690] font-semibold underline"
+                        >
+                          الشروط والأحكام
+                        </Link>{" "}
+                        و{" "}
+                        <Link
+                          href="/privacy"
+                          className="text-[#823690] font-semibold underline"
+                        >
+                          سياسة الخصوصية
+                        </Link>{" "}
+                        الخاصة بشركة لوا لتأجير السيارات.
+                      </>
+                    )}
+                  </span>
+                </label>
+                {errors.acceptedTerms && (
+                  <p className="mt-1 text-xs text-[#b42318]">
+                    {errors.acceptedTerms}
+                  </p>
+                )}
               </div>
             </div>
           </div>

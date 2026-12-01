@@ -9,15 +9,18 @@ import {
   CalendarClock,
   CheckCircle2,
   KeyRound,
+  MapPin,
   Plane,
   UserCheck,
 } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { CorporateSection } from "@/components/sections/CorporateSection";
+import { CITIES, SITE } from "@/data/site";
 import { SERVICES } from "@/data/services";
 import { SERVICES_EN } from "@/data/translations";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { Reveal } from "@/components/MotionProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 
 const SERVICE_ICONS = {
@@ -177,6 +180,65 @@ export function ServicesContent() {
         </div>
       </section>
 
+      {/* Service Cities Section inside Services */}
+      <section
+        className="lua-cities"
+        id="cities"
+        aria-labelledby="lua-services-cities-title"
+      >
+        <div className="lua-cities__map" aria-hidden="true">
+          <Image
+            src={SITE.assets.mapDark}
+            alt=""
+            width={2172}
+            height={724}
+            sizes="(max-width: 1023px) 100vw, 56vw"
+          />
+        </div>
+        <div className="lua-container lua-cities__inner">
+          <Reveal className="lua-cities__content">
+            <p className="lua-eyebrow lua-eyebrow--light">
+              {isEn ? "Service Cities" : "مدن الخدمة"}
+            </p>
+            <h2
+              className="lua-section__title lua-section__title--light"
+              id="lua-services-cities-title"
+            >
+              {isEn
+                ? "Closer to you, wherever you go."
+                : "أقرب إليك، أينما كانت وجهتك."}
+            </h2>
+            <p className="lua-cities__text">
+              {isEn
+                ? "We provide LUA Car Rental services across major Saudi cities and airports so we are always within reach."
+                : "نقدّم خدمات لوا لتأجير السيارات في عدد من أبرز مدن ومطارات المملكة، لنكون دائمًا بالقرب منك."}
+            </p>
+            <p className="lua-cities__hint">
+              {isEn
+                ? "Select a city to start booking right away."
+                : "اختر مدينتك للانتقال مباشرة إلى صفحة الحجز."}
+            </p>
+            <ul className="lua-cities__chips">
+              {CITIES.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/booking?city=${encodeURIComponent(c.name)}`}
+                    className="lua-chip"
+                  >
+                    <MapPin
+                      className="w-[18px] h-[18px] shrink-0 text-[#f9cc10]"
+                      aria-hidden="true"
+                    />
+                    <span>{isEn ? c.nameEn : c.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Corporate & Government Entities Section inside Services */}
       <CorporateSection />
     </>
   );
