@@ -47,7 +47,6 @@ export interface VehicleShowcase360 {
   side?: string;
   rear34?: string;
   rear?: string;
-  rearPhoto?: string;
   doorsOpen?: string;
   interior: string;
 }

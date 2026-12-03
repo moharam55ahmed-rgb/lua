@@ -36,9 +36,11 @@ export const VEHICLE_EN: Record<
       "Electric rear and side privacy sunblinds",
     ],
     captions: [
-      "Royal black exterior finish",
-      "First-class reception and delivery experience",
-      "Available with a professional chauffeur",
+      "Front 3/4 Exterior",
+      "Direct Front View",
+      "Side Profile",
+      "Rear 3/4 View",
+      "Interior Cabin",
     ],
   },
   "bmw-5-series": {
@@ -62,9 +64,10 @@ export const VEHICLE_EN: Record<
       "Front/rear parking sensors & HD rear camera",
     ],
     captions: [
-      "BMW 5 Series — Business Class",
-      "Direct doorstep delivery to hotel or office",
-      "Seamless airport meet & greet service",
+      "Front 3/4 Exterior",
+      "Direct Front View",
+      "Side Profile",
+      "Interior Cabin",
     ],
   },
   "gmc-yukon": {
@@ -88,9 +91,10 @@ export const VEHICLE_EN: Record<
       "Generous luggage space for airport transfers",
     ],
     captions: [
-      "GMC Yukon — Luxury Full-Size SUV",
-      "Ideal for official delegations & corporate fleets",
-      "Flexible daily, weekly & monthly plans",
+      "Front 3/4 Exterior",
+      "Direct Front View",
+      "Side Profile",
+      "Interior Cabin",
     ],
   },
   "mercedes-e200": {
@@ -114,9 +118,12 @@ export const VEHICLE_EN: Record<
       "Rear camera & advanced parking sensors",
     ],
     captions: [
-      "Mercedes E200 — Business Class",
-      "Distinctive presence across Saudi cities",
-      "Fast delivery directly to your location",
+      "Front 3/4 Exterior",
+      "Direct Front View",
+      "Side Profile",
+      "Rear 3/4 View",
+      "Direct Rear View",
+      "Interior Cabin",
     ],
   },
   "bmw-7-series": {
@@ -140,9 +147,11 @@ export const VEHICLE_EN: Record<
       "Adaptive 2-axle air suspension",
     ],
     captions: [
-      "BMW 7 Series — First Class",
-      "First-class hospitality for VIPs & delegations",
-      "Direct reception from international terminals",
+      "Front 3/4 Exterior",
+      "Direct Front View",
+      "Side Profile",
+      "Rear 3/4 View",
+      "Interior Cabin",
     ],
   },
   "chevrolet-tahoe": {
@@ -166,9 +175,8 @@ export const VEHICLE_EN: Record<
       "Power-folding rear seats for flexible cargo",
     ],
     captions: [
-      "Chevrolet Tahoe — Full-Size SUV",
-      "Short- and long-term flexible rental options",
-      "Trusted in corporate & government contracts",
+      "Exterior View",
+      "Interior Cabin",
     ],
   },
   "lexus-es-250": {
@@ -192,8 +200,8 @@ export const VEHICLE_EN: Record<
       "Wireless charging, Apple CarPlay & Android Auto",
     ],
     captions: [
-      "Lexus ES 250 — Comfort Class",
-      "Direct delivery to your home or hotel",
+      "Exterior View",
+      "Interior Cabin",
     ],
   },
   "ford-taurus": {
@@ -217,8 +225,8 @@ export const VEHICLE_EN: Record<
       "Fuel-efficient turbocharged performance",
     ],
     captions: [
-      "Ford Taurus — Comfort Class",
-      "Flexible branch pickup or doorstep delivery",
+      "Exterior View",
+      "Interior Cabin",
     ],
   },
   "mercedes-vito": {
@@ -242,9 +250,8 @@ export const VEHICLE_EN: Record<
       "Available with professional chauffeur service",
     ],
     captions: [
-      "Mercedes Vito — Luxury Minivan",
-      "Ideal for group and family airport transfers",
-      "Available with a dedicated professional chauffeur",
+      "Exterior View",
+      "Interior Cabin",
     ],
   },
 };
