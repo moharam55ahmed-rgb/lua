@@ -41,6 +41,7 @@ interface SectorFrame {
   src: string;
   mirrored: boolean;
   yawDeg: number;
+  shiftX: number;
   labelAr: string;
   labelEn: string;
   canEnterDoor: boolean;
@@ -114,7 +115,13 @@ export function Vehicle360Viewer({
   const [ambientMood, setAmbientMood] = useState<AmbientMood>("purple");
   const [activeHotspot, setActiveHotspot] = useState<number | null>(0);
 
-  const dragStartRef = useRef<{ x: number; startAngle: number } | null>(null);
+  const dragStartRef = useRef<{
+    x: number;
+    startAngle: number;
+    lastX: number;
+    lastTime: number;
+    velocityDegPerFrame: number;
+  } | null>(null);
   const panStartRef = useRef<{
     clientX: number;
     clientY: number;
@@ -122,6 +129,7 @@ export function Vehicle360Viewer({
     startY: number;
   } | null>(null);
   const animRafRef = useRef<number | null>(null);
+  const inertiaRafRef = useRef<number | null>(null);
 
   const hasDoorsCutout = Boolean(showcase360?.doorsOpen);
   const hasInterior = Boolean(showcase360?.interior);
@@ -197,25 +205,27 @@ export function Vehicle360Viewer({
     return () => cancelAnimationFrame(raf);
   }, [autoPan, mode, isPanning, autoPanDir]);
 
-  // Cancel smooth angle tween on unmount
+  // Cancel animations on unmount
   useEffect(() => {
     return () => {
       if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+      if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
     };
   }, []);
 
   const normalizedAngle = ((angle % 360) + 360) % 360;
   const rad = (normalizedAngle * Math.PI) / 180;
 
-  // Orbit dot along the 360 turntable ellipse (cx=300, cy=62, rx=268, ry=38)
+  // Orbit dot along the 360 turntable ellipse (cx=300, cy=56, rx=268, ry=34)
   const dotX = 300 + 268 * Math.cos(rad);
-  const dotY = 62 + 38 * Math.sin(rad);
+  const dotY = 56 + 34 * Math.sin(rad);
 
   const animateToAngle = useCallback(
     (targetAngle: number) => {
       setAutoRotate(false);
-      setMode("exterior");
       if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+      if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
+      setMode("exterior");
 
       const start = ((angle % 360) + 360) % 360;
       const target = ((targetAngle % 360) + 360) % 360;
@@ -223,7 +233,7 @@ export function Vehicle360Viewer({
       if (diff > 180) diff -= 360;
       if (diff < -180) diff += 360;
 
-      const duration = 380;
+      const duration = 360;
       const t0 = performance.now();
 
       const tick = (now: number) => {
@@ -242,6 +252,7 @@ export function Vehicle360Viewer({
   const triggerDoorEntry = useCallback(() => {
     if (!hasInterior && !hasDoorsCutout) return;
     setAutoRotate(false);
+    if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
     setEnteringCabin(true);
     setTimeout(() => {
       setEnteringCabin(false);
@@ -265,6 +276,7 @@ export function Vehicle360Viewer({
         src: frames360[idx],
         mirrored: false,
         yawDeg: 0,
+        shiftX: 0,
         labelAr: "عرض 360°",
         labelEn: "360° View",
         canEnterDoor: true,
@@ -280,6 +292,11 @@ export function Vehicle360Viewer({
 
     // 8 sectors starting at -22.5° .. +22.5° for Front (0°)
     const sector = Math.floor(((normalizedAngle + 22.5) % 360) / 45);
+    const sectorCenter = sector * 45;
+    const rawOffset = (((normalizedAngle - sectorCenter + 540) % 360) - 180) / 22.5;
+    const sectorOffset = Math.max(-1, Math.min(1, rawOffset));
+    const yawDeg = sectorOffset * 16;
+    const shiftX = sectorOffset * 10;
 
     switch (sector) {
       case 0: // 0° Front
@@ -288,7 +305,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: frontSrc,
             mirrored: false,
-            yawDeg: Math.sin(rad) * 7,
+            yawDeg,
+            shiftX,
             labelAr: "الواجهة الأمامية",
             labelEn: "Front View",
             canEnterDoor: false,
@@ -298,7 +316,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: false,
-          yawDeg: -10,
+          yawDeg: yawDeg - 8,
+          shiftX,
           labelAr: "الواجهة الأمامية",
           labelEn: "Front View",
           canEnterDoor: false,
@@ -309,7 +328,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: false,
-          yawDeg: ((normalizedAngle - 45) / 22.5) * 6,
+          yawDeg,
+          shiftX,
           labelAr: "أمامي جانبي (يسار)",
           labelEn: "Front 3/4 Left",
           canEnterDoor: true,
@@ -321,7 +341,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: sideSrc,
             mirrored: false,
-            yawDeg: ((normalizedAngle - 90) / 22.5) * 7,
+            yawDeg,
+            shiftX,
             labelAr: "المنظر الجانبي",
             labelEn: "Side Profile",
             canEnterDoor: true,
@@ -331,7 +352,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: false,
-          yawDeg: 14,
+          yawDeg: yawDeg + 10,
+          shiftX,
           labelAr: "المنظر الجانبي",
           labelEn: "Side Profile",
           canEnterDoor: true,
@@ -343,7 +365,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: rear34Src,
             mirrored: false,
-            yawDeg: ((normalizedAngle - 135) / 22.5) * 6,
+            yawDeg,
+            shiftX,
             labelAr: "خلفي جانبي (يسار)",
             labelEn: "Rear 3/4 Left",
             canEnterDoor: true,
@@ -354,7 +377,8 @@ export function Vehicle360Viewer({
             kind: "photo",
             src: rearPhotoSrc,
             mirrored: false,
-            yawDeg: 0,
+            yawDeg: sectorOffset * 6,
+            shiftX: sectorOffset * 6,
             labelAr: "الواجهة الخلفية",
             labelEn: "Rear View",
             canEnterDoor: false,
@@ -364,7 +388,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: sideSrc ?? front34Src,
           mirrored: false,
-          yawDeg: 10,
+          yawDeg: yawDeg + 8,
+          shiftX,
           labelAr: "خلفي جانبي",
           labelEn: "Rear 3/4",
           canEnterDoor: true,
@@ -376,7 +401,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: rearSrc,
             mirrored: false,
-            yawDeg: ((normalizedAngle - 180) / 22.5) * 6,
+            yawDeg,
+            shiftX,
             labelAr: "الواجهة الخلفية",
             labelEn: "Direct Rear",
             canEnterDoor: false,
@@ -387,7 +413,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: rear34Src,
             mirrored: false,
-            yawDeg: 8,
+            yawDeg: yawDeg + 6,
+            shiftX,
             labelAr: "الواجهة الخلفية",
             labelEn: "Rear Angle",
             canEnterDoor: true,
@@ -398,7 +425,8 @@ export function Vehicle360Viewer({
             kind: "photo",
             src: rearPhotoSrc,
             mirrored: false,
-            yawDeg: 0,
+            yawDeg: sectorOffset * 6,
+            shiftX: sectorOffset * 6,
             labelAr: "الواجهة الخلفية",
             labelEn: "Rear View",
             canEnterDoor: false,
@@ -408,7 +436,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: true,
-          yawDeg: 0,
+          yawDeg,
+          shiftX,
           labelAr: "الواجهة الخلفية",
           labelEn: "Rear Angle",
           canEnterDoor: true,
@@ -420,7 +449,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: rear34Src,
             mirrored: true,
-            yawDeg: ((normalizedAngle - 225) / 22.5) * 6,
+            yawDeg,
+            shiftX,
             labelAr: "خلفي جانبي (يمين)",
             labelEn: "Rear 3/4 Right",
             canEnterDoor: true,
@@ -431,7 +461,8 @@ export function Vehicle360Viewer({
             kind: "photo",
             src: rearPhotoSrc,
             mirrored: false,
-            yawDeg: 0,
+            yawDeg: sectorOffset * 6,
+            shiftX: sectorOffset * 6,
             labelAr: "الواجهة الخلفية",
             labelEn: "Rear View",
             canEnterDoor: false,
@@ -441,7 +472,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: sideSrc ?? front34Src,
           mirrored: true,
-          yawDeg: -10,
+          yawDeg: yawDeg - 8,
+          shiftX,
           labelAr: "خلفي جانبي (يمين)",
           labelEn: "Rear 3/4 Right",
           canEnterDoor: true,
@@ -453,7 +485,8 @@ export function Vehicle360Viewer({
             kind: "cutout",
             src: sideSrc,
             mirrored: true,
-            yawDeg: ((normalizedAngle - 270) / 22.5) * 7,
+            yawDeg,
+            shiftX,
             labelAr: "الجانب الأيمن",
             labelEn: "Right Profile",
             canEnterDoor: true,
@@ -463,7 +496,8 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: true,
-          yawDeg: -14,
+          yawDeg: yawDeg - 10,
+          shiftX,
           labelAr: "الجانب الأيمن",
           labelEn: "Right Profile",
           canEnterDoor: true,
@@ -475,13 +509,14 @@ export function Vehicle360Viewer({
           kind: "cutout",
           src: front34Src,
           mirrored: true,
-          yawDeg: ((normalizedAngle - 315) / 22.5) * 6,
+          yawDeg,
+          shiftX,
           labelAr: "أمامي جانبي (يمين)",
           labelEn: "Front 3/4 Right",
           canEnterDoor: true,
         };
     }
-  }, [frames360, normalizedAngle, rad, showcase360, studioImage]);
+  }, [frames360, normalizedAngle, showcase360, studioImage]);
 
   const currentGallery = gallery[galleryIndex] ?? gallery[0];
   const currentAmbient =
@@ -531,31 +566,60 @@ export function Vehicle360Viewer({
     [features, isEn]
   );
 
-  // Exterior pointer handlers
+  // Exterior pointer handlers with high sensitivity & smooth inertial momentum glide
   const handleExteriorPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (mode !== "exterior") return;
     if ((e.target as HTMLElement).closest("button")) return;
     if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+    if (inertiaRafRef.current) cancelAnimationFrame(inertiaRafRef.current);
     setAutoRotate(false);
     setIsDragging(true);
-    dragStartRef.current = { x: e.clientX, startAngle: angle };
+    dragStartRef.current = {
+      x: e.clientX,
+      startAngle: angle,
+      lastX: e.clientX,
+      lastTime: performance.now(),
+      velocityDegPerFrame: 0,
+    };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handleExteriorPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || !dragStartRef.current) return;
-    const deltaX = e.clientX - dragStartRef.current.x;
-    setAngle(dragStartRef.current.startAngle + deltaX * 0.6);
+    const now = performance.now();
+    const dt = Math.max(8, now - dragStartRef.current.lastTime);
+    const stepDeltaDeg = (e.clientX - dragStartRef.current.lastX) * 0.95;
+    dragStartRef.current.velocityDegPerFrame = (stepDeltaDeg / dt) * 16;
+    dragStartRef.current.lastX = e.clientX;
+    dragStartRef.current.lastTime = now;
+
+    const totalDeltaX = e.clientX - dragStartRef.current.x;
+    setAngle(dragStartRef.current.startAngle + totalDeltaX * 0.95);
   };
 
   const handleExteriorPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     setIsDragging(false);
+    const initialVelocity = dragStartRef.current?.velocityDegPerFrame ?? 0;
     dragStartRef.current = null;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {
       // ignore
+    }
+
+    if (Math.abs(initialVelocity) > 0.35) {
+      let vel = Math.max(-24, Math.min(24, initialVelocity));
+      const glide = () => {
+        vel *= 0.91;
+        if (Math.abs(vel) < 0.08) {
+          inertiaRafRef.current = null;
+          return;
+        }
+        setAngle((prev) => prev + vel);
+        inertiaRafRef.current = requestAnimationFrame(glide);
+      };
+      inertiaRafRef.current = requestAnimationFrame(glide);
     }
   };
 
@@ -601,12 +665,12 @@ export function Vehicle360Viewer({
       {/* Main Dark Luxury Showroom Stage */}
       <div
         className={cn(
-          "relative rounded-[22px] overflow-hidden border border-[rgba(130,54,144,0.28)] shadow-[0_28px_70px_-28px_rgba(24,8,28,0.65)]",
-          "bg-[radial-gradient(ellipse_at_50%_18%,#301438_0%,#16091a_54%,#0a040c_100%)]"
+          "relative flex flex-col rounded-[22px] overflow-hidden border border-[rgba(130,54,144,0.28)] shadow-[0_28px_70px_-28px_rgba(24,8,28,0.65)]",
+          "bg-[radial-gradient(ellipse_at_50%_22%,#301438_0%,#16091a_54%,#0a040c_100%)]"
         )}
       >
-        {/* Top Glassmorphism Controls HUD */}
-        <div className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 p-3.5 sm:p-5">
+        {/* Top Glassmorphism Controls HUD (clean header row with zero car overlap) */}
+        <div className="relative z-30 flex flex-wrap items-center justify-between gap-2.5 px-3.5 pt-3.5 pb-1 sm:px-5 sm:pt-4">
           {/* Mode Switcher */}
           <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#1b0b20]/88 text-white border border-white/12 backdrop-blur-md shadow-lg">
             <button
@@ -876,16 +940,17 @@ export function Vehicle360Viewer({
             aria-valuemin={0}
             aria-valuemax={359}
             aria-valuenow={Math.round(normalizedAngle)}
+            onDragStart={(e) => e.preventDefault()}
             onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") setAngle((a) => a - 22.5);
-              if (e.key === "ArrowRight") setAngle((a) => a + 22.5);
+              if (e.key === "ArrowLeft") animateToAngle(normalizedAngle - 45);
+              if (e.key === "ArrowRight") animateToAngle(normalizedAngle + 45);
             }}
             onPointerDown={handleExteriorPointerDown}
             onPointerMove={handleExteriorPointerMove}
             onPointerUp={handleExteriorPointerUp}
             onPointerCancel={handleExteriorPointerUp}
             className={cn(
-              "relative h-[340px] sm:h-[440px] lg:h-[500px] flex flex-col items-center justify-center select-none touch-pan-y pb-16 sm:pb-20",
+              "relative flex-1 min-h-[360px] sm:min-h-[430px] lg:min-h-[465px] flex flex-col items-center justify-center px-4 sm:px-14 pt-1 pb-16 sm:pb-20 select-none touch-none",
               isDragging ? "cursor-grabbing" : "cursor-grab"
             )}
           >
@@ -896,7 +961,7 @@ export function Vehicle360Viewer({
               style={{
                 background: `radial-gradient(62% 52% at ${
                   50 + Math.sin(rad) * 16
-                }% 36%, rgba(255,255,255,0.16) 0%, rgba(168,85,247,0.12) 44%, transparent 78%)`,
+                }% 42%, rgba(255,255,255,0.16) 0%, rgba(168,85,247,0.12) 44%, transparent 78%)`,
               }}
             />
 
@@ -913,79 +978,80 @@ export function Vehicle360Viewer({
               }}
             />
 
-            {/* 3D Vehicle Turntable Stage */}
+            {/* Side Spin Arrow Buttons (< / >) */}
+            <button
+              type="button"
+              onClick={() => animateToAngle(normalizedAngle - 45)}
+              aria-label={isEn ? "Rotate left 45 degrees" : "تدوير لليسار 45 درجة"}
+              className="absolute left-2.5 sm:left-5 top-[44%] -translate-y-1/2 z-20 grid place-items-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#f9cc10] text-white hover:text-[#321537] border border-white/20 backdrop-blur-md transition-colors cursor-pointer shadow-lg"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => animateToAngle(normalizedAngle + 45)}
+              aria-label={isEn ? "Rotate right 45 degrees" : "تدوير لليمين 45 درجة"}
+              className="absolute right-2.5 sm:right-5 top-[44%] -translate-y-1/2 z-20 grid place-items-center w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-[#f9cc10] text-white hover:text-[#321537] border border-white/20 backdrop-blur-md transition-colors cursor-pointer shadow-lg"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            {/* Centered 3D Vehicle Turntable Stage */}
             <div
-              className="relative z-10 w-full max-w-[780px] px-5 transition-transform duration-300 ease-out"
+              className="relative z-10 w-full max-w-[700px] h-[220px] sm:h-[290px] lg:h-[330px] flex items-center justify-center transition-transform duration-300 ease-out"
               style={{
                 perspective: "1300px",
                 transform: `scale(${enteringCabin ? 1.32 : zoomed ? 1.18 : 1})`,
               }}
             >
               {currentSector.kind === "cutout" ? (
-                <div className="relative flex flex-col items-center">
-                  {/* Ground Contact Shadow directly under tires */}
+                <div className="relative w-full h-full flex items-center justify-center">
+                  {/* Grounded Elliptical Contact Shadow + Soft Floor Glow */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute bottom-[6%] left-1/2 -translate-x-1/2 w-[72%] h-[44px] rounded-full blur-md"
+                    className="pointer-events-none absolute bottom-[6%] left-1/2 -translate-x-1/2 w-[74%] h-[42px] rounded-full blur-md"
                     style={{
                       background:
-                        "radial-gradient(ellipse at center, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.45) 55%, transparent 78%)",
+                        "radial-gradient(ellipse at center, rgba(0,0,0,0.92) 0%, rgba(130,54,144,0.22) 48%, transparent 78%)",
                     }}
                   />
 
                   <div
-                    className="relative w-full"
+                    className="relative w-full h-full flex items-center justify-center"
                     style={{
-                      transform: `rotateY(${currentSector.yawDeg}deg) scaleX(${
-                        currentSector.mirrored ? -1 : 1
-                      })`,
+                      transform: `translateX(${currentSector.shiftX}px) rotateY(${currentSector.yawDeg}deg)`,
                       transition: isDragging ? "none" : "transform 0.16s ease-out",
                     }}
                   >
-                    <Image
-                      src={currentSector.src}
-                      alt={`${studioAlt} — ${isEn ? currentSector.labelEn : currentSector.labelAr}`}
-                      width={1200}
-                      height={800}
-                      priority
-                      draggable={false}
-                      sizes="(max-width: 1023px) 100vw, 860px"
-                      className="w-full h-auto max-h-[250px] sm:max-h-[340px] lg:max-h-[375px] object-contain mx-auto pointer-events-none drop-shadow-[0_18px_24px_rgba(0,0,0,0.6)]"
-                    />
-
-                    {/* Subtle Studio Gloss Floor Reflection */}
                     <div
-                      aria-hidden="true"
-                      className="pointer-events-none hidden sm:block w-full -mt-[54px] lg:-mt-[62px] overflow-hidden opacity-[0.14]"
+                      className="relative w-full h-full flex items-center justify-center"
                       style={{
-                        transform: "scaleY(-1)",
-                        maskImage:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, transparent 32%)",
-                        WebkitMaskImage:
-                          "linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, transparent 32%)",
+                        transform: `scaleX(${currentSector.mirrored ? -1 : 1})`,
                       }}
                     >
                       <Image
                         src={currentSector.src}
-                        alt=""
+                        alt={`${studioAlt} — ${isEn ? currentSector.labelEn : currentSector.labelAr}`}
                         width={1200}
                         height={800}
+                        priority
                         draggable={false}
-                        className="w-full h-auto max-h-[340px] lg:max-h-[375px] object-contain mx-auto blur-[1.5px]"
+                        sizes="(max-width: 1023px) 100vw, 820px"
+                        className="w-full h-full max-h-[215px] sm:max-h-[285px] lg:max-h-[325px] object-contain mx-auto pointer-events-none drop-shadow-[0_18px_24px_rgba(0,0,0,0.62)]"
                       />
                     </div>
                   </div>
 
-                  {/* Interactive Pulsing Door Entry Hotspot */}
+                  {/* Interactive Pulsing Door Hotspot on the Car Door */}
                   {hasInterior && currentSector.canEnterDoor && !isDragging && (
                     <button
                       type="button"
                       onClick={triggerDoorEntry}
-                      className="group/door absolute top-[45%] left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1a0b1f]/88 hover:bg-[#f9cc10] text-white hover:text-[#321537] border border-[#f9cc10]/70 backdrop-blur-md shadow-[0_8px_28px_rgba(249,204,16,0.3)] transition-all cursor-pointer"
+                      className="group/door absolute top-[38%] left-[56%] -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1a0b1f]/88 hover:bg-[#f9cc10] text-white hover:text-[#321537] border border-[#f9cc10]/75 backdrop-blur-md shadow-[0_8px_24px_rgba(249,204,16,0.28)] transition-all cursor-pointer"
                     >
-                      <span className="relative flex h-2.5 w-2.5">
+                      <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f9cc10] opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#f9cc10] group-hover/door:bg-[#321537]" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#f9cc10] group-hover/door:bg-[#321537]" />
                       </span>
                       <DoorOpen className="w-3.5 h-3.5 text-[#f9cc10] group-hover/door:text-[#321537]" />
                       <span className="text-[11px] font-bold">
@@ -996,14 +1062,14 @@ export function Vehicle360Viewer({
                 </div>
               ) : (
                 /* Real Rear Photo Framed Card (for vehicles whose studio rear angle fell past quota) */
-                <div className="relative max-w-[600px] mx-auto rounded-[18px] overflow-hidden border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.7)] bg-[#120616]">
+                <div className="relative w-full max-w-[540px] mx-auto rounded-[18px] overflow-hidden border border-white/20 shadow-[0_24px_60px_rgba(0,0,0,0.7)] bg-[#120616]">
                   <div className="relative aspect-[3/2] w-full">
                     <Image
                       src={currentSector.src}
                       alt={`${vehicleName} — ${isEn ? "Rear View" : "الواجهة الخلفية"}`}
                       fill
                       draggable={false}
-                      sizes="(max-width: 768px) 92vw, 600px"
+                      sizes="(max-width: 768px) 92vw, 540px"
                       className="object-cover pointer-events-none"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0410]/85 via-transparent to-[#0d0410]/25" />
@@ -1012,7 +1078,7 @@ export function Vehicle360Viewer({
                         {isEn ? "Rear View • 180°" : "الواجهة الخلفية • 180°"}
                       </span>
                       <span className="text-xs text-white/80 font-medium">
-                        {isEn ? "Continue dragging to spin" : "اسحب للاستمرار بالدوران"}
+                        {isEn ? "Keep dragging to spin" : "اسحب للاستمرار بالدوران"}
                       </span>
                     </div>
                   </div>
@@ -1020,39 +1086,39 @@ export function Vehicle360Viewer({
               )}
             </div>
 
-            {/* Luminous 360° Turntable Elliptical Ring + Orbiting Gold Dot */}
+            {/* Luminous 360° Turntable Elliptical Ring + Orbiting Gold Dot right under tires */}
             <div
               aria-hidden="true"
-              className="relative z-0 w-full max-w-[680px] px-6 -mt-8 sm:-mt-14 pointer-events-none"
+              className="relative z-0 w-full max-w-[680px] -mt-10 sm:-mt-12 pointer-events-none"
             >
-              <svg viewBox="0 0 600 110" className="w-full h-auto overflow-visible">
+              <svg viewBox="0 0 600 96" className="w-full h-auto overflow-visible">
                 <defs>
                   <linearGradient id="lua-showroom-ring" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="rgba(168,85,247,0.12)" />
-                    <stop offset="50%" stopColor="rgba(249,204,16,0.75)" />
+                    <stop offset="50%" stopColor="rgba(249,204,16,0.8)" />
                     <stop offset="100%" stopColor="rgba(168,85,247,0.12)" />
                   </linearGradient>
                 </defs>
                 <ellipse
                   cx="300"
-                  cy="62"
+                  cy="56"
                   rx="268"
-                  ry="38"
+                  ry="34"
                   fill="none"
                   stroke="url(#lua-showroom-ring)"
                   strokeWidth="2.2"
                 />
                 <ellipse
                   cx="300"
-                  cy="62"
+                  cy="56"
                   rx="232"
-                  ry="28"
+                  ry="25"
                   fill="none"
-                  stroke="rgba(255,255,255,0.12)"
+                  stroke="rgba(255,255,255,0.14)"
                   strokeWidth="1"
                   strokeDasharray="6 6"
                 />
-                <circle cx={dotX} cy={dotY} r="10" fill="rgba(249,204,16,0.32)" />
+                <circle cx={dotX} cy={dotY} r="10" fill="rgba(249,204,16,0.34)" />
                 <circle
                   cx={dotX}
                   cy={dotY}
@@ -1064,41 +1130,51 @@ export function Vehicle360Viewer({
               </svg>
             </div>
 
-            {/* Quick-Jump Angle Presets Pill Bar */}
-            <div className="relative z-20 -mt-3 flex flex-wrap items-center justify-center gap-1.5 px-3">
-              {[
-                { deg: 0, ar: "أمامي 0°", en: "Front" },
-                { deg: 45, ar: "أمامي جانبي", en: "3/4 View" },
-                { deg: 90, ar: "جانبي 90°", en: "Side" },
-                { deg: 180, ar: "خلفي 180°", en: "Rear 180°" },
-              ].map((preset) => {
-                const dist = Math.abs(
-                  ((normalizedAngle - preset.deg + 540) % 360) - 180
-                );
-                const active = dist <= 22;
-                return (
-                  <button
-                    key={preset.deg}
-                    type="button"
-                    onClick={() => animateToAngle(preset.deg)}
-                    className={cn(
-                      "px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer border",
-                      active
-                        ? "bg-[#f9cc10] text-[#321537] border-[#f9cc10]"
-                        : "bg-[#1a0b1f]/80 text-white/80 border-white/15 hover:text-white hover:border-[#f9cc10]/60"
-                    )}
-                  >
-                    {isEn ? preset.en : preset.ar}
-                  </button>
-                );
-              })}
+            {/* Quick-Jump Angle Presets + Clear Drag Hint cleanly right below the ring */}
+            <div className="relative z-20 mt-1 flex flex-col items-center gap-2 px-3">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {[
+                  { deg: 0, ar: "أمامي 0°", en: "Front" },
+                  { deg: 45, ar: "أمامي جانبي", en: "3/4 View" },
+                  { deg: 90, ar: "جانبي 90°", en: "Side" },
+                  { deg: 180, ar: "خلفي 180°", en: "Rear 180°" },
+                ].map((preset) => {
+                  const dist = Math.abs(
+                    ((normalizedAngle - preset.deg + 540) % 360) - 180
+                  );
+                  const active = dist <= 22;
+                  return (
+                    <button
+                      key={preset.deg}
+                      type="button"
+                      onClick={() => animateToAngle(preset.deg)}
+                      className={cn(
+                        "px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer border",
+                        active
+                          ? "bg-[#f9cc10] text-[#321537] border-[#f9cc10]"
+                          : "bg-[#1a0b1f]/85 text-white/85 border-white/15 hover:text-white hover:border-[#f9cc10]/60"
+                      )}
+                    >
+                      {isEn ? preset.en : preset.ar}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="inline-flex items-center gap-1.5 text-[11px] text-white/65 pointer-events-none">
+                <MoveHorizontal className="w-3.5 h-3.5 text-[#f9cc10]" aria-hidden="true" />
+                <span>
+                  {isEn
+                    ? "Drag left or right with your mouse to spin 360°"
+                    : "اسحب بالماوس يمينًا أو يسارًا لتدوير السيارة 360°"}
+                </span>
+              </p>
             </div>
           </div>
         )}
 
         {/* Viewport: OPEN DOORS */}
         {mode === "doors" && showcase360?.doorsOpen && (
-          <div className="relative h-[340px] sm:h-[440px] lg:h-[500px] flex flex-col items-center justify-center pb-16 sm:pb-20">
+          <div className="relative flex-1 min-h-[360px] sm:min-h-[430px] lg:min-h-[465px] flex flex-col items-center justify-center pb-16 sm:pb-20">
             <div
               aria-hidden="true"
               className="absolute inset-0 pointer-events-none"
@@ -1107,13 +1183,13 @@ export function Vehicle360Viewer({
                   "radial-gradient(50% 45% at 50% 48%, rgba(249,204,16,0.22) 0%, rgba(130,54,144,0.16) 55%, transparent 85%)",
               }}
             />
-            <div className="relative z-10 w-full max-w-[780px] px-5">
+            <div className="relative z-10 w-full max-w-[700px] px-5">
               <Image
                 src={showcase360.doorsOpen}
                 alt={`${vehicleName} — ${isEn ? "Doors Open" : "الأبواب مفتوحة"}`}
                 width={1200}
                 height={800}
-                className="w-full h-auto max-h-[270px] sm:max-h-[370px] object-contain mx-auto drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]"
+                className="w-full h-auto max-h-[250px] sm:max-h-[330px] object-contain mx-auto drop-shadow-[0_18px_28px_rgba(0,0,0,0.65)]"
               />
               {hasInterior && (
                 <button
@@ -1141,6 +1217,7 @@ export function Vehicle360Viewer({
                 ? `360° interactive interior of ${vehicleName}`
                 : `استكشاف المقصورة الداخلية 360° لسيارة ${vehicleName}`
             }
+            onDragStart={(e) => e.preventDefault()}
             onKeyDown={(e) => {
               if (e.key === "ArrowLeft")
                 setPan((p) => ({ ...p, x: Math.max(-17, p.x - 3) }));
@@ -1156,13 +1233,13 @@ export function Vehicle360Viewer({
             onPointerUp={handleInteriorPointerUp}
             onPointerCancel={handleInteriorPointerUp}
             className={cn(
-              "relative h-[340px] sm:h-[440px] lg:h-[500px] overflow-hidden select-none touch-none",
+              "relative flex-1 min-h-[360px] sm:min-h-[430px] lg:min-h-[465px] overflow-hidden select-none touch-none",
               isPanning ? "cursor-grabbing" : "cursor-grab"
             )}
           >
             {/* Panoramic Draggable Interior Layer */}
             <div
-              className="relative w-full h-full"
+              className="relative w-full h-full min-h-[360px] sm:min-h-[430px] lg:min-h-[465px]"
               style={{
                 transform: `scale(${interiorZoomed ? 1.82 : 1.36}) translate3d(${
                   pan.x
@@ -1269,7 +1346,7 @@ export function Vehicle360Viewer({
 
         {/* Viewport: PHOTO GALLERY */}
         {mode === "gallery" && (
-          <div className="relative h-[340px] sm:h-[440px] lg:h-[500px] flex items-center justify-center pb-16 sm:pb-20">
+          <div className="relative flex-1 min-h-[360px] sm:min-h-[430px] lg:min-h-[465px] flex items-center justify-center pb-16 sm:pb-20">
             <Image
               src={currentGallery.src}
               alt={currentGallery.alt}
@@ -1277,7 +1354,7 @@ export function Vehicle360Viewer({
               height={1024}
               sizes="(max-width: 1023px) 100vw, 1100px"
               className={cn(
-                "w-full h-full",
+                "w-full h-full max-h-[400px]",
                 currentGallery.kind === "studio"
                   ? "object-contain p-6 sm:p-10 drop-shadow-[0_18px_24px_rgba(0,0,0,0.65)]"
                   : "object-cover"
