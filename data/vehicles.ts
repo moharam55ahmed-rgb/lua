@@ -50,6 +50,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/mercedes-s-class/rear-34.webp",
+        alt: "سيارة مرسيدس S-Class — الواجهة الخلفية والمصابيح",
+        caption: "الواجهة الخلفية ومصابيح LED الفاخرة",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/mercedes-s-class/interior.webp",
+        alt: "مقصورة القيادة الداخلية الفاخرة لمرسيدس S-Class",
+        caption: "المقصورة الداخلية بتجهيزات الدرجة الأولى",
+        kind: "scene",
+      },
+      {
         src: "/images/site/about.webp",
         alt: "خدمة التسليم والضيافة في المقعد الخلفي لسيارة فاخرة",
         caption: "تجربة استقبال وتسليم بمستوى الدرجة الأولى",
@@ -62,6 +74,13 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front: "/images/cars/360/mercedes-s-class/front.webp",
+      front34: "/images/cars/mercedes-s-class.webp",
+      side: "/images/cars/360/mercedes-s-class/side.webp",
+      rear34: "/images/cars/360/mercedes-s-class/rear-34.webp",
+      interior: "/images/cars/360/mercedes-s-class/interior.webp",
+    },
   },
   {
     slug: "bmw-5-series",
@@ -112,6 +131,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/bmw-5-series/rear-photo.webp",
+        alt: "سيارة بي إم دبليو الفئة الخامسة — الواجهة الخلفية",
+        caption: "التصميم الخلفي الرياضي مع مصابيح LED",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/bmw-5-series/interior.webp",
+        alt: "المقصورة الداخلية لسيارة BMW 5 Series",
+        caption: "مقصورة القيادة الرقمية والشاشة المنحنية",
+        kind: "scene",
+      },
+      {
         src: "/images/site/service-delivery.webp",
         alt: "توصيل السيارة مباشرة إلى موقع العميل",
         caption: "توصيل مباشر إلى الفندق أو المكتب",
@@ -124,6 +155,13 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front: "/images/cars/360/bmw-5-series/front.webp",
+      front34: "/images/cars/bmw-5-series.webp",
+      side: "/images/cars/360/bmw-5-series/side.webp",
+      rearPhoto: "/images/cars/360/bmw-5-series/rear-photo.webp",
+      interior: "/images/cars/360/bmw-5-series/interior.webp",
+    },
   },
   {
     slug: "gmc-yukon",
@@ -174,6 +212,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/gmc-yukon/rear-photo.webp",
+        alt: "سيارة GMC Yukon — الواجهة الخلفية",
+        caption: "التصميم الخلفي الفسيح لـ GMC Yukon",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/gmc-yukon/interior.webp",
+        alt: "المقصورة الداخلية لسيارة GMC Yukon Denali",
+        caption: "مقصورة القيادة الفاخرة وتفاصيل الكونسول",
+        kind: "scene",
+      },
+      {
         src: "/images/site/corporate.webp",
         alt: "أسطول سيارات الدفع الرباعي السوداء للشركات والوفود",
         caption: "مثالية للوفود الرسمية وحلول الشركات",
@@ -186,6 +236,13 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front: "/images/cars/360/gmc-yukon/front.webp",
+      front34: "/images/cars/gmc-yukon.webp",
+      side: "/images/cars/360/gmc-yukon/side.webp",
+      rearPhoto: "/images/cars/360/gmc-yukon/rear-photo.webp",
+      interior: "/images/cars/360/gmc-yukon/interior.webp",
+    },
   },
   {
     slug: "mercedes-e200",
@@ -236,6 +293,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/mercedes-e200/rear.webp",
+        alt: "سيارة مرسيدس E200 سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية ومصابيح النجمة المميزة",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/mercedes-e200/interior.webp",
+        alt: "المقصورة الداخلية الحديثة لمرسيدس E200",
+        caption: "مقصورة MBUX الفاخرة والإضاءة المحيطية",
+        kind: "scene",
+      },
+      {
         src: "/images/site/hero.webp",
         alt: "سيارات مرسيدس فاخرة أمام أفق الرياض",
         caption: "حضور استثنائي في قلب الرياض ومدن المملكة",
@@ -248,6 +317,14 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front: "/images/cars/360/mercedes-e200/front.webp",
+      front34: "/images/cars/mercedes-e200.webp",
+      side: "/images/cars/360/mercedes-e200/side.webp",
+      rear34: "/images/cars/360/mercedes-e200/rear-34.webp",
+      rear: "/images/cars/360/mercedes-e200/rear.webp",
+      interior: "/images/cars/360/mercedes-e200/interior.webp",
+    },
   },
   {
     slug: "bmw-7-series",
@@ -298,6 +375,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/bmw-7-series/rear-34.webp",
+        alt: "سيارة بي إم دبليو الفئة السابعة — الواجهة الخلفية",
+        caption: "الحضور المهيب للواجهة الخلفية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/bmw-7-series/interior.webp",
+        alt: "المقصورة الداخلية لكبار الشخصيات في BMW 7 Series",
+        caption: "مقصورة الدرجة الأولى وشريط التفاعل الضوئي",
+        kind: "scene",
+      },
+      {
         src: "/images/site/about.webp",
         alt: "ضيافة كبار الشخصيات في المقعد الخلفي",
         caption: "تجربة راقية لكبار الشخصيات والوفود",
@@ -310,6 +399,13 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front: "/images/cars/360/bmw-7-series/front.webp",
+      front34: "/images/cars/bmw-7-series.webp",
+      side: "/images/cars/360/bmw-7-series/side.webp",
+      rear34: "/images/cars/360/bmw-7-series/rear-34.webp",
+      interior: "/images/cars/360/bmw-7-series/interior.webp",
+    },
   },
   {
     slug: "chevrolet-tahoe",
@@ -360,6 +456,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/chevrolet-tahoe/rear-photo.webp",
+        alt: "سيارة شفروليه تاهو — الواجهة الخلفية",
+        caption: "التصميم الخلفي وباب الأمتعة الرحب",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/chevrolet-tahoe/interior.webp",
+        alt: "المقصورة الداخلية لسيارة Chevrolet Tahoe",
+        caption: "مقصورة القيادة العائلية الرحبة",
+        kind: "scene",
+      },
+      {
         src: "/images/site/service-flexible.webp",
         alt: "سيارات الدفع الرباعي جاهزة للتأجير",
         caption: "مرونة في مدد التأجير اليومية والطويلة",
@@ -372,6 +480,11 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front34: "/images/cars/chevrolet-tahoe.webp",
+      rearPhoto: "/images/cars/360/chevrolet-tahoe/rear-photo.webp",
+      interior: "/images/cars/360/chevrolet-tahoe/interior.webp",
+    },
   },
   {
     slug: "lexus-es-250",
@@ -422,12 +535,29 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/lexus-es-250/rear-photo.webp",
+        alt: "سيارة لكزس ES — الواجهة الخلفية",
+        caption: "الأناقة الخلفية لسيارة Lexus ES",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/lexus-es-250/interior.webp",
+        alt: "المقصورة الداخلية لسيارة Lexus ES 250",
+        caption: "مقصورة جلدية فاخرة بهدوء ياباني متقن",
+        kind: "scene",
+      },
+      {
         src: "/images/site/service-delivery.webp",
         alt: "توصيل السيارة إلى موقعك",
         caption: "توصيل مباشر إلى باب المنزل أو الفندق",
         kind: "scene",
       },
     ],
+    showcase360: {
+      front34: "/images/cars/lexus-es-250.webp",
+      rearPhoto: "/images/cars/360/lexus-es-250/rear-photo.webp",
+      interior: "/images/cars/360/lexus-es-250/interior.webp",
+    },
   },
   {
     slug: "ford-taurus",
@@ -478,12 +608,29 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/ford-taurus/rear-photo.webp",
+        alt: "سيارة فورد توروس — الواجهة الخلفية",
+        caption: "الواجهة الخلفية العصرية لـ Ford Taurus",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/ford-taurus/interior.webp",
+        alt: "المقصورة الداخلية لسيارة Ford Taurus",
+        caption: "المقصورة الرقمية والشاشة العرضية الواسعة",
+        kind: "scene",
+      },
+      {
         src: "/images/site/service-delivery.webp",
         alt: "توصيل السيارة للعميل",
         caption: "استلام مرن أو توصيل إلى موقعك",
         kind: "scene",
       },
     ],
+    showcase360: {
+      front34: "/images/cars/ford-taurus.webp",
+      rearPhoto: "/images/cars/360/ford-taurus/rear-photo.webp",
+      interior: "/images/cars/360/ford-taurus/interior.webp",
+    },
   },
   {
     slug: "mercedes-vito",
@@ -534,6 +681,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/mercedes-vito/rear-photo.webp",
+        alt: "سيارة مرسيدس فيتو — الواجهة الخلفية والباب الجانبي",
+        caption: "الباب الجانبي المنزلق والواجهة الخلفية الفسيحة",
+        kind: "scene",
+      },
+      {
+        src: "/images/cars/360/mercedes-vito/interior.webp",
+        alt: "المقصورة الداخلية لسيارة Mercedes Vito",
+        caption: "مقصورة القيادة وتجهيزات الراحة للمجموعات",
+        kind: "scene",
+      },
+      {
         src: "/images/site/service-airport.webp",
         alt: "استقبال وتوصيل المجموعات من المطار",
         caption: "مثالية لتوصيل المجموعات والعائلات من المطار",
@@ -546,6 +705,11 @@ export const VEHICLES: Vehicle[] = [
         kind: "scene",
       },
     ],
+    showcase360: {
+      front34: "/images/cars/mercedes-vito.webp",
+      rearPhoto: "/images/cars/360/mercedes-vito/rear-photo.webp",
+      interior: "/images/cars/360/mercedes-vito/interior.webp",
+    },
   },
 ];
 

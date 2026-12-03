@@ -803,13 +803,13 @@ export function BookingFlow() {
                           <Check className="w-3.5 h-3.5" />
                         </span>
                       )}
-                      <div className="aspect-[3/2] mb-2 overflow-hidden">
+                      <div className="aspect-[3/2] mb-2 overflow-hidden rounded-[10px] bg-gradient-to-b from-[#faf8fc] to-[#efe8f4] flex items-center justify-center">
                         <Image
                           src={v.image}
                           alt={v.alt}
                           width={320}
                           height={213}
-                          className="w-full h-full object-cover mix-blend-multiply"
+                          className="w-full h-full object-contain p-1.5 drop-shadow-[0_6px_10px_rgba(30,10,34,0.2)]"
                         />
                       </div>
                       <p className="font-bold text-sm text-[#231327] leading-snug">
@@ -1165,7 +1165,7 @@ export function BookingFlow() {
                 alt={vehicle.alt}
                 width={120}
                 height={80}
-                className="w-24 h-16 object-cover mix-blend-multiply shrink-0"
+                className="w-24 h-16 object-contain p-1.5 drop-shadow-[0_6px_10px_rgba(30,10,34,0.2)] shrink-0"
               />
               <div className="min-w-0">
                 <p className="font-bold text-[#321537] truncate">

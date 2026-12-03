@@ -41,6 +41,17 @@ export interface VehicleReview {
   verified?: boolean;
 }
 
+export interface VehicleShowcase360 {
+  front?: string;
+  front34: string;
+  side?: string;
+  rear34?: string;
+  rear?: string;
+  rearPhoto?: string;
+  doorsOpen?: string;
+  interior: string;
+}
+
 export interface Vehicle {
   slug: string;
   name: string;
@@ -64,6 +75,7 @@ export interface Vehicle {
   gallery: GalleryImage[];
   chauffeurAvailable: boolean;
   frames360?: string[];
+  showcase360?: VehicleShowcase360;
 }
 
 export interface Service {

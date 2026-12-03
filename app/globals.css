@@ -727,12 +727,14 @@
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
+  background: radial-gradient(80% 70% at 50% 62%, #ffffff 0%, #f1ebf4 100%);
 }
 .lua-car__media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  mix-blend-mode: multiply;
+  object-fit: contain;
+  padding: 26px 14px 8px;
+  filter: drop-shadow(0 14px 16px rgba(32, 12, 38, 0.22));
   transition: transform 0.65s var(--lua-ease);
 }
 .lua-car:hover .lua-car__media img {

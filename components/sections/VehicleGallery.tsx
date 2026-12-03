@@ -34,8 +34,10 @@ export function VehicleGallery({ images, vehicleName }: VehicleGalleryProps) {
           priority={active === 0}
           sizes="(max-width: 1023px) 100vw, 60vw"
           className={cn(
-            "w-full h-full object-cover",
-            current.kind === "studio" && "mix-blend-multiply"
+            "w-full h-full",
+            current.kind === "studio"
+              ? "object-contain p-6 drop-shadow-[0_14px_20px_rgba(30,10,34,0.22)]"
+              : "object-cover"
           )}
         />
 
@@ -95,8 +97,8 @@ export function VehicleGallery({ images, vehicleName }: VehicleGalleryProps) {
                   width={360}
                   height={240}
                   className={cn(
-                    "w-full h-full object-cover",
-                    img.kind === "studio" && "mix-blend-multiply"
+                    "w-full h-full",
+                    img.kind === "studio" ? "object-contain p-1.5" : "object-cover"
                   )}
                 />
               </button>

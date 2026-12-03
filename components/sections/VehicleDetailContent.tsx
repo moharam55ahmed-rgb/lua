@@ -171,6 +171,8 @@ export function VehicleDetailContent({
             studioAlt={vehicle.alt}
             gallery={galleryImages}
             frames360={vehicle.frames360}
+            showcase360={vehicle.showcase360}
+            features={features}
           />
 
           {/* Main 2-Column Details + Sticky Cost Receipt */}

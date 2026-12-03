@@ -271,13 +271,13 @@ export function CompareContent() {
                     />
                   </div>
 
-                  <div className="aspect-[3/2] rounded-[12px] bg-[#f7f6f8] mb-4 overflow-hidden flex items-center justify-center">
+                  <div className="aspect-[3/2] rounded-[12px] bg-gradient-to-b from-[#faf8fc] to-[#eee7f3] mb-4 overflow-hidden flex items-center justify-center">
                     <Image
                       src={vehicle.image}
                       alt={vehicle.alt}
                       width={480}
                       height={320}
-                      className="w-full h-full object-cover mix-blend-multiply"
+                      className="w-full h-full object-contain p-2 drop-shadow-[0_10px_14px_rgba(30,10,34,0.22)]"
                     />
                   </div>
 
