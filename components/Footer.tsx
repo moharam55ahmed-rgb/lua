@@ -115,6 +115,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/compare">
+                  {isEn ? "Compare Cars" : "مقارنة السيارات"}
+                </Link>
+              </li>
             </ul>
           </nav>
 

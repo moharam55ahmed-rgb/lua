@@ -10,11 +10,15 @@ import {
   Calendar,
   CalendarClock,
   Car,
+  Check,
   ChevronDown,
   KeyRound,
   MapPin,
   Plane,
+  RotateCw,
+  Scale,
   Search,
+  Star,
   Tag,
   UserCheck,
 } from "lucide-react";
@@ -22,6 +26,7 @@ import { CITIES, FLEET_CATEGORIES, SITE } from "@/data/site";
 import { VEHICLES } from "@/data/vehicles";
 import { SERVICES } from "@/data/services";
 import { SERVICES_EN, VEHICLE_EN } from "@/data/translations";
+import { getVehicleReviews } from "@/data/reviews";
 import type { FleetCategoryId, Service, Vehicle } from "@/types";
 import {
   buildWhatsAppUrl,
@@ -38,6 +43,7 @@ import { ContactModal, type ContactContext } from "@/components/ContactModal";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { Reveal } from "@/components/MotionProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useCompare } from "@/components/CompareProvider";
 
 const SERVICE_ICONS = {
   airport: Plane,
@@ -54,6 +60,7 @@ interface SearchSummary {
 
 export function HomeClient() {
   const { locale, isEn } = useLanguage();
+  const { isSelected, toggle } = useCompare();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   const [city, setCity] = useState("");
@@ -463,12 +470,18 @@ export function HomeClient() {
                 {isEn ? "A car for every journey." : "سيارة تناسب كل رحلة."}
               </h2>
             </Reveal>
-            <Link href="/fleet" className="lua-link gap-1.5 text-[15px]">
-              <span>
-                {isEn ? "Browse Full Fleet" : "استعراض الأسطول الكامل"}
-              </span>
-              <Arrow className="w-4 h-4" aria-hidden="true" />
-            </Link>
+            <div className="flex items-center gap-5">
+              <Link href="/compare" className="lua-link gap-1.5 text-[15px]">
+                <Scale className="w-4 h-4" aria-hidden="true" />
+                <span>{isEn ? "Compare Cars" : "مقارنة السيارات"}</span>
+              </Link>
+              <Link href="/fleet" className="lua-link gap-1.5 text-[15px]">
+                <span>
+                  {isEn ? "Browse Full Fleet" : "استعراض الأسطول الكامل"}
+                </span>
+                <Arrow className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
           {searchSummary && (
@@ -566,6 +579,8 @@ export function HomeClient() {
           <div className="lua-fleet__grid" role="tabpanel">
             {filteredVehicles.map((vehicle, idx) => {
               const en = VEHICLE_EN[vehicle.slug];
+              const ratingBundle = getVehicleReviews(vehicle.slug);
+              const compared = isSelected(vehicle.slug);
               return (
                 <motion.article
                   key={vehicle.slug}
@@ -579,6 +594,36 @@ export function HomeClient() {
                   }}
                 >
                   <div className="lua-car__media">
+                    <div className="absolute top-3 end-3 z-10 flex items-center gap-1.5">
+                      <Link
+                        href={`/fleet/${vehicle.slug}`}
+                        title={isEn ? "360° View" : "عرض 360°"}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#321537]/90 text-[#f9cc10] backdrop-blur-xs hover:bg-[#321537] transition-colors"
+                      >
+                        <RotateCw className="w-3 h-3" aria-hidden="true" />
+                        <span>360°</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggle(vehicle.slug)}
+                        aria-pressed={compared}
+                        title={isEn ? "Compare" : "قارن"}
+                        className={cn(
+                          "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-xs transition-colors cursor-pointer",
+                          compared
+                            ? "bg-[#823690] text-white border-[#823690]"
+                            : "bg-white/90 text-[#321537] border-[rgba(50,21,55,0.12)] hover:border-[#823690]"
+                        )}
+                      >
+                        {compared ? (
+                          <Check className="w-3 h-3" aria-hidden="true" />
+                        ) : (
+                          <Scale className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        <span>{isEn ? "Compare" : "قارن"}</span>
+                      </button>
+                    </div>
+
                     <Image
                       src={vehicle.image}
                       alt={vehicle.alt}
@@ -588,12 +633,20 @@ export function HomeClient() {
                     />
                   </div>
                   <div className="lua-car__body">
-                    <h3 className="lua-car__name">
-                      <bdi dir="ltr">{vehicle.name}</bdi>
-                    </h3>
-                    <p className="lua-car__category">
-                      {getCategoryLabel(vehicle.category, locale)}
-                    </p>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="lua-car__name">
+                          <bdi dir="ltr">{vehicle.name}</bdi>
+                        </h3>
+                        <p className="lua-car__category">
+                          {getCategoryLabel(vehicle.category, locale)}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f6f3f7] text-xs font-bold text-[#321537] shrink-0">
+                        <Star className="w-3.5 h-3.5 fill-[#f9cc10] text-[#f9cc10]" aria-hidden="true" />
+                        {ratingBundle.rating.toFixed(1)}
+                      </span>
+                    </div>
                     <ul className="lua-car__specs">
                       <li className="lua-car__spec">
                         <Car

@@ -4,9 +4,21 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Briefcase, Car, Cog, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  Car,
+  Check,
+  Cog,
+  RotateCw,
+  Scale,
+  Star,
+  Users,
+} from "lucide-react";
 import type { Vehicle } from "@/types";
 import { VEHICLE_EN } from "@/data/translations";
+import { getVehicleReviews } from "@/data/reviews";
 import {
   AVAILABILITY_META,
   cn,
@@ -14,6 +26,7 @@ import {
   getCategoryLabel,
 } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useCompare } from "@/components/CompareProvider";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -21,9 +34,12 @@ interface VehicleCardProps {
 
 export function VehicleCard({ vehicle }: VehicleCardProps) {
   const { locale, isEn } = useLanguage();
+  const { isSelected, toggle } = useCompare();
+  const compared = isSelected(vehicle.slug);
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const avail = AVAILABILITY_META[vehicle.availability];
   const en = VEHICLE_EN[vehicle.slug];
+  const ratingBundle = getVehicleReviews(vehicle.slug);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
 
   return (
@@ -41,7 +57,6 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
       }}
       onMouseLeave={() => setSpot((s) => ({ ...s, active: false }))}
     >
-      {/* Subtle interactive spotlight sheen */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 transition-opacity duration-300"
@@ -65,6 +80,38 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           {isEn ? avail.labelEn : avail.label}
         </span>
 
+        {/* 360° & Compare quick actions on top end */}
+        <div className="absolute top-3.5 end-3.5 z-10 flex items-center gap-1.5">
+          <Link
+            href={`/fleet/${vehicle.slug}`}
+            title={isEn ? "360° View" : "عرض 360°"}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#321537]/90 text-[#f9cc10] backdrop-blur-xs hover:bg-[#321537] transition-colors"
+          >
+            <RotateCw className="w-3 h-3" aria-hidden="true" />
+            <span>360°</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => toggle(vehicle.slug)}
+            aria-pressed={compared}
+            title={isEn ? "Compare vehicle" : "مقارنة السيارة"}
+            className={cn(
+              "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border backdrop-blur-xs transition-colors cursor-pointer",
+              compared
+                ? "bg-[#823690] text-white border-[#823690]"
+                : "bg-white/90 text-[#321537] border-[rgba(50,21,55,0.12)] hover:border-[#823690]"
+            )}
+          >
+            {compared ? (
+              <Check className="w-3 h-3" aria-hidden="true" />
+            ) : (
+              <Scale className="w-3 h-3" aria-hidden="true" />
+            )}
+            <span>{isEn ? "Compare" : "قارن"}</span>
+          </button>
+        </div>
+
         <Link href={`/fleet/${vehicle.slug}`} className="block w-full h-full">
           <Image
             src={vehicle.image}
@@ -87,9 +134,15 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
                 <bdi dir="ltr">{vehicle.name}</bdi>
               </Link>
             </h3>
-            <p className="text-sm text-[#6c5c71]">
-              {getCategoryLabel(vehicle.category, locale)} • {vehicle.specs.year}
-            </p>
+            <div className="flex items-center gap-2 text-xs text-[#6c5c71] mt-0.5">
+              <span>
+                {getCategoryLabel(vehicle.category, locale)} • {vehicle.specs.year}
+              </span>
+              <span className="inline-flex items-center gap-0.5 font-semibold text-[#321537]">
+                <Star className="w-3.5 h-3.5 fill-[#f9cc10] text-[#f9cc10]" aria-hidden="true" />
+                {ratingBundle.rating.toFixed(1)}
+              </span>
+            </div>
           </div>
 
           <div className="text-end shrink-0">
@@ -137,7 +190,10 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           className="flex items-center justify-center gap-1.5 min-h-[52px] text-sm font-semibold text-[#823690] hover:bg-[#823690]/5 transition-colors border-e border-[rgba(50,21,55,0.1)]"
         >
           <span>{isEn ? "Details" : "التفاصيل"}</span>
-          <Arrow className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
+          <Arrow
+            className="w-4 h-4 transition-transform group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
         <Link
           href={`/booking?vehicle=${vehicle.slug}`}

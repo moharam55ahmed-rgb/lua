@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import {
   Briefcase,
   Calendar,
   Car,
+  Check,
   CheckCircle2,
   Cog,
   Compass,
@@ -11,15 +13,19 @@ import {
   Fuel,
   Gauge,
   Info,
+  Scale,
   Shield,
+  Star,
   Users,
   Zap,
 } from "lucide-react";
 import type { Vehicle } from "@/types";
 import { VEHICLE_EN } from "@/data/translations";
+import { getVehicleReviews } from "@/data/reviews";
 import { PageHero } from "@/components/PageHero";
-import { VehicleGallery } from "@/components/sections/VehicleGallery";
+import { Vehicle360Viewer } from "@/components/sections/Vehicle360Viewer";
 import { VehicleBookingBox } from "@/components/sections/VehicleBookingBox";
+import { VehicleReviews } from "@/components/sections/VehicleReviews";
 import { VehicleCard } from "@/components/VehicleCard";
 import { PaymentBadges } from "@/components/PaymentBadges";
 import {
@@ -29,6 +35,7 @@ import {
   getCategoryLabel,
 } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useCompare } from "@/components/CompareProvider";
 
 interface VehicleDetailContentProps {
   vehicle: Vehicle;
@@ -40,13 +47,42 @@ export function VehicleDetailContent({
   related,
 }: VehicleDetailContentProps) {
   const { locale, isEn } = useLanguage();
+  const { isSelected, toggle } = useCompare();
+  const compared = isSelected(vehicle.slug);
+
   const avail = AVAILABILITY_META[vehicle.availability];
   const en = VEHICLE_EN[vehicle.slug];
+  const reviewBundle = getVehicleReviews(vehicle.slug);
 
   const galleryImages = vehicle.gallery.map((img, i) => ({
     ...img,
     caption: isEn && en?.captions[i] ? en.captions[i] : img.caption,
   }));
+
+  const quickHighlights = [
+    {
+      label: isEn ? "Type" : "النوع",
+      value: `${getCategoryLabel(vehicle.category, locale)} • ${
+        isEn && en ? en.body : vehicle.body
+      }`,
+    },
+    {
+      label: isEn ? "Transmission" : "ناقل الحركة",
+      value: isEn && en ? en.transmission : vehicle.specs.transmission,
+    },
+    {
+      label: isEn ? "Seats" : "المقاعد",
+      value: isEn
+        ? `${vehicle.specs.seats} Passengers`
+        : `${vehicle.specs.seats} ركاب`,
+    },
+    {
+      label: isEn ? "Luggage" : "الحقائب",
+      value: isEn
+        ? `${vehicle.specs.luggage} Large Bags`
+        : `${vehicle.specs.luggage} حقائب كبيرة`,
+    },
+  ];
 
   const specItems = [
     {
@@ -126,53 +162,167 @@ export function VehicleDetailContent({
         backgroundImage="/images/site/hero.webp"
       />
 
-      <section className="lua-section">
+      <section className="lua-section pt-8 sm:pt-10">
         <div className="lua-container">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.95fr] gap-10 items-start">
-            <div className="space-y-10 min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border",
-                    avail.badgeClass
-                  )}
-                >
-                  <span
-                    className={cn("w-2 h-2 rounded-full", avail.dotClass)}
-                    aria-hidden="true"
-                  />
-                  {isEn ? avail.labelEn : avail.label}
-                </span>
-                <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6f3f7] text-[#321537]">
-                  <bdi dir="ltr">{vehicle.make}</bdi> •{" "}
-                  <bdi dir="ltr">{vehicle.model}</bdi>
-                </span>
-                {vehicle.chauffeurAvailable && (
-                  <span className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#f6eef8] text-[#823690]">
-                    {isEn ? "Available with Chauffeur" : "متاحة مع سائق محترف"}
-                  </span>
-                )}
+          {/* Top 360° Interactive Showroom & Overlapping Thumbnails */}
+          <Vehicle360Viewer
+            vehicleName={vehicle.name}
+            studioImage={vehicle.image}
+            studioAlt={vehicle.alt}
+            gallery={galleryImages}
+            frames360={vehicle.frames360}
+          />
+
+          {/* Main 2-Column Details + Sticky Cost Receipt */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_0.95fr] gap-8 items-start">
+            {/* Left/Start Main White Card (matching reference Image 1) */}
+            <div className="rounded-[18px] bg-white border border-[rgba(50,21,55,0.1)] shadow-[0_18px_50px_-34px_rgba(50,21,55,0.28)] p-6 sm:p-8 space-y-8 min-w-0">
+              {/* Title + Stars + Price Header */}
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[rgba(50,21,55,0.08)]">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border",
+                        avail.badgeClass
+                      )}
+                    >
+                      <span
+                        className={cn("w-2 h-2 rounded-full", avail.dotClass)}
+                        aria-hidden="true"
+                      />
+                      {isEn ? avail.labelEn : avail.label}
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#f6f3f7] text-[#321537]">
+                      <bdi dir="ltr">{vehicle.make}</bdi> •{" "}
+                      <bdi dir="ltr">{vehicle.model}</bdi>
+                    </span>
+                  </div>
+
+                  <h2 className="text-2xl sm:text-3xl font-bold text-[#321537]">
+                    <bdi dir="ltr">{vehicle.name}</bdi>
+                  </h2>
+
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-2 mt-1.5 text-sm hover:opacity-80 transition-opacity"
+                  >
+                    <span className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4 fill-[#f9cc10] text-[#f9cc10]"
+                          aria-hidden="true"
+                        />
+                      ))}
+                    </span>
+                    <span className="font-bold text-[#321537]">
+                      {reviewBundle.rating.toFixed(1)}
+                    </span>
+                    <span className="text-[#6c5c71]">
+                      ({reviewBundle.count}{" "}
+                      {isEn ? "Reviews" : "تقييم"})
+                    </span>
+                  </a>
+                </div>
+
+                <div className="text-end">
+                  <p className="text-3xl font-bold text-[#823690] leading-none">
+                    {formatCurrency(vehicle.pricePerDay, locale)}
+                    <span className="text-sm font-medium text-[#6c5c71]">
+                      /{isEn ? "day" : "يوم"}
+                    </span>
+                  </p>
+                  <div className="mt-2.5 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggle(vehicle.slug)}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer",
+                        compared
+                          ? "bg-[#321537] text-[#f9cc10] border-[#321537]"
+                          : "bg-[#f6f3f7] text-[#321537] border-[rgba(50,21,55,0.12)] hover:border-[#823690]"
+                      )}
+                    >
+                      {compared ? (
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Scale className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {compared
+                          ? isEn
+                            ? "Added to Compare"
+                            : "مضافة للمقارنة"
+                          : isEn
+                          ? "Compare"
+                          : "إضافة للمقارنة"}
+                      </span>
+                    </button>
+                    <Link
+                      href={`/compare?cars=${vehicle.slug}`}
+                      className="text-xs font-semibold text-[#823690] underline"
+                    >
+                      {isEn ? "Compare page" : "صفحة المقارنة"}
+                    </Link>
+                  </div>
+                </div>
               </div>
 
-              <VehicleGallery
-                images={galleryImages}
-                vehicleName={vehicle.name}
-              />
+              {/* 4 Quick Spec Boxes */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {quickHighlights.map((item) => (
+                  <div
+                    key={item.label}
+                    className="p-3.5 rounded-[12px] bg-[#f7f6f8] border border-[rgba(50,21,55,0.07)] text-center"
+                  >
+                    <p className="text-[11px] font-medium text-[#6c5c71] mb-1">
+                      {item.label}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-[#231327]">
+                      {item.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
 
+              {/* Description */}
               <div>
-                <h2 className="text-2xl font-bold text-[#321537] mb-3">
-                  {isEn ? "Vehicle Overview" : "نظرة عامة على السيارة"}
+                <h2 className="text-xl font-bold text-[#321537] mb-3">
+                  {isEn ? "Description" : "نظرة عامة على السيارة"}
                 </h2>
-                <div className="space-y-3 text-[#6c5c71] leading-[1.9] text-[16px]">
+                <div className="space-y-3 text-[#6c5c71] leading-[1.9] text-[15.5px]">
                   {description.map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
                 </div>
               </div>
 
+              {/* Key Features */}
               <div>
-                <h2 className="text-2xl font-bold text-[#321537] mb-4">
-                  {isEn ? "Technical Specifications" : "المواصفات الفنية"}
+                <h2 className="text-xl font-bold text-[#321537] mb-4">
+                  {isEn ? "Key Features" : "التجهيزات والمزايا"}
+                </h2>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-2.5 p-3 rounded-[10px] bg-[#f7f6f8]/70 border border-[rgba(50,21,55,0.08)] text-sm text-[#231327]"
+                    >
+                      <CheckCircle2
+                        className="w-[18px] h-[18px] text-[#823690] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Full Technical Specifications */}
+              <div>
+                <h2 className="text-xl font-bold text-[#321537] mb-4">
+                  {isEn ? "Technical Specifications" : "المواصفات الفنية الكاملة"}
                 </h2>
                 <dl className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                   {specItems.map((item) => {
@@ -196,30 +346,12 @@ export function VehicleDetailContent({
                 </dl>
               </div>
 
-              <div>
-                <h2 className="text-2xl font-bold text-[#321537] mb-4">
-                  {isEn ? "Features & Equipment" : "التجهيزات والمزايا"}
-                </h2>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {features.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 p-3.5 rounded-[10px] bg-white border border-[rgba(50,21,55,0.09)] text-sm text-[#231327]"
-                    >
-                      <CheckCircle2
-                        className="w-[18px] h-[18px] text-[#823690] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
+              {/* Payment Gateways */}
               <PaymentBadges />
 
-              <div className="p-6 rounded-[14px] bg-[#f6f3f7] border border-[rgba(50,21,55,0.08)]">
-                <h2 className="text-xl font-bold text-[#321537] mb-4 flex items-center gap-2">
+              {/* Rental Terms */}
+              <div className="p-5 sm:p-6 rounded-[14px] bg-[#f6f3f7] border border-[rgba(50,21,55,0.08)]">
+                <h2 className="text-lg font-bold text-[#321537] mb-4 flex items-center gap-2">
                   <Shield
                     className="w-5 h-5 text-[#823690]"
                     aria-hidden="true"
@@ -269,18 +401,23 @@ export function VehicleDetailContent({
                   />
                   <span>
                     {isEn
-                      ? "Rates shown exclude 15% VAT. Final price and availability are confirmed by our reservations team."
-                      : "الأسعار المعروضة تقديرية ولا تشمل ضريبة القيمة المضافة (15%)، ويؤكد فريق لوا السعر النهائي والتوفر عند إتمام الحجز."}
+                      ? "Rates shown exclude 15% VAT until calculated in the cost receipt. Final availability is confirmed by our reservations team."
+                      : "تُحسب ضريبة القيمة المضافة (15%) مباشرة في ملخص التكلفة الجانبي، ويؤكد فريق لوا التوفر النهائي عند الحجز."}
                   </span>
                 </p>
               </div>
+
+              {/* Customer Reviews directly under Vehicle Details (matching reference Image 1) */}
+              <VehicleReviews slug={vehicle.slug} vehicleName={vehicle.name} />
             </div>
 
+            {/* Right/End Sticky Cost Receipt Card */}
             <VehicleBookingBox vehicle={vehicle} />
           </div>
         </div>
       </section>
 
+      {/* Related Vehicles */}
       <section className="lua-section bg-[#f6f3f7]/60 border-t border-[rgba(50,21,55,0.08)]">
         <div className="lua-container">
           <div className="lua-section__head">

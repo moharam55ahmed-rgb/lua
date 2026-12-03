@@ -6,6 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { CompareProvider } from "@/components/CompareProvider";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { Preloader } from "@/components/Preloader";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
@@ -64,17 +65,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ar" dir="rtl">
       <body>
         <LanguageProvider>
-          <MotionProvider>
-            <Preloader />
-            <ScrollProgress />
-            <a className="lua-skip" href="#main">
-              انتقل إلى المحتوى
-            </a>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer />
-            <FloatingWhatsApp />
-          </MotionProvider>
+          <CompareProvider>
+            <MotionProvider>
+              <Preloader />
+              <ScrollProgress />
+              <a className="lua-skip" href="#main">
+                انتقل إلى المحتوى
+              </a>
+              <Header />
+              <main id="main">{children}</main>
+              <Footer />
+              <FloatingWhatsApp />
+            </MotionProvider>
+          </CompareProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -27,6 +27,20 @@ export interface GalleryImage {
   kind: "studio" | "scene";
 }
 
+export interface VehicleReview {
+  id: string;
+  author: string;
+  authorEn: string;
+  city: string;
+  cityEn: string;
+  rating: number;
+  date: string;
+  dateEn: string;
+  comment: string;
+  commentEn: string;
+  verified?: boolean;
+}
+
 export interface Vehicle {
   slug: string;
   name: string;
@@ -49,6 +63,7 @@ export interface Vehicle {
   features: string[];
   gallery: GalleryImage[];
   chauffeurAvailable: boolean;
+  frames360?: string[];
 }
 
 export interface Service {

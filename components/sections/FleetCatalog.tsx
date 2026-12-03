@@ -1,19 +1,28 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronDown, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ChevronDown,
+  RotateCcw,
+  Scale,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import { VEHICLES } from "@/data/vehicles";
 import { BRANDS, FLEET_CATEGORIES } from "@/data/site";
 import { VEHICLE_EN } from "@/data/translations";
 import type { Availability, FleetCategoryId } from "@/types";
 import { VehicleCard } from "@/components/VehicleCard";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useCompare } from "@/components/CompareProvider";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "seats-desc";
 
 export function FleetCatalog() {
   const { isEn } = useLanguage();
+  const { slugs } = useCompare();
   const [category, setCategory] = useState<FleetCategoryId | "all">("all");
   const [make, setMake] = useState<string>("all");
   const [availability, setAvailability] = useState<Availability | "all">("all");
@@ -226,16 +235,30 @@ export function FleetCatalog() {
               )}
             </span>
           </p>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={resetAll}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#823690] hover:underline cursor-pointer"
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={slugs.length > 0 ? `/compare?cars=${slugs.join(",")}` : "/compare"}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#321537] text-white text-xs font-bold hover:bg-[#823690] transition-colors"
             >
-              <RotateCcw className="w-4 h-4" aria-hidden="true" />
-              <span>{isEn ? "Reset Filters" : "إعادة تعيين الفلاتر"}</span>
-            </button>
-          )}
+              <Scale className="w-3.5 h-3.5 text-[#f9cc10]" aria-hidden="true" />
+              <span>{isEn ? "Compare Vehicles" : "مقارنة السيارات"}</span>
+              {slugs.length > 0 && (
+                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#f9cc10] text-[#321537] text-[10px] font-extrabold">
+                  {slugs.length}
+                </span>
+              )}
+            </Link>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex items-center gap-1.5 font-semibold text-[#823690] hover:underline cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>{isEn ? "Reset Filters" : "إعادة تعيين الفلاتر"}</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {filtered.length > 0 ? (
