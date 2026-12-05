@@ -42,6 +42,7 @@ export interface VehicleReview {
 }
 
 export interface VehicleShowcase360 {
+  sketchfabUid?: string;
   front?: string;
   front34: string;
   side?: string;

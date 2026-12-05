@@ -105,6 +105,7 @@
   transform: translateY(-160%);
   transition: transform 0.2s;
 }
+
 .lua-skip:focus {
   transform: none;
 }
@@ -131,9 +132,11 @@
   transition: background-color 0.25s, color 0.25s, border-color 0.25s,
     transform 0.25s var(--lua-ease), box-shadow 0.25s;
 }
+
 .lua-btn__arrow {
   transition: transform 0.25s var(--lua-ease);
 }
+
 .lua-btn:hover .lua-btn__arrow {
   transform: translateX(-3px);
 }
@@ -144,28 +147,30 @@
   background: var(--lua-yellow);
   color: var(--lua-plum);
 }
+
 .lua-btn--primary::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    rgba(255, 255, 255, 0.45) 50%,
-    transparent 75%
-  );
+  background: linear-gradient(110deg,
+      transparent 25%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 75%);
   transform: translateX(120%);
   transition: transform 0.65s var(--lua-ease);
   pointer-events: none;
 }
+
 .lua-btn--primary:hover::after {
   transform: translateX(-120%);
 }
+
 .lua-btn--primary:hover {
   background: var(--lua-yellow-hover);
   transform: translateY(-2px);
   box-shadow: 0 12px 28px -12px rgba(249, 204, 16, 0.85);
 }
+
 .lua-btn--primary:active {
   transform: translateY(0);
 }
@@ -175,6 +180,7 @@
   color: var(--lua-white);
   background: transparent;
 }
+
 .lua-btn--ghost-light:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: var(--lua-white);
@@ -187,6 +193,7 @@
   color: var(--lua-white);
   background: transparent;
 }
+
 .lua-btn--outline-light:hover {
   background: var(--lua-white);
   color: var(--lua-plum);
@@ -196,6 +203,7 @@
   background: var(--lua-purple);
   color: var(--lua-white);
 }
+
 .lua-btn--purple:hover {
   background: #6d2c79;
 }
@@ -204,6 +212,7 @@
   background: var(--lua-plum);
   color: var(--lua-white);
 }
+
 .lua-btn--plum:hover {
   background: #441c4b;
 }
@@ -213,6 +222,7 @@
   color: var(--lua-plum);
   background: var(--lua-white);
 }
+
 .lua-btn--ghost:hover {
   border-color: var(--lua-purple);
 }
@@ -221,6 +231,7 @@
   background: #128c4a;
   color: var(--lua-white);
 }
+
 .lua-btn--whatsapp:hover {
   background: #0f7a40;
 }
@@ -253,6 +264,7 @@
   font-weight: 700;
   letter-spacing: 0.01em;
 }
+
 .lua-eyebrow::before {
   content: "";
   width: 26px;
@@ -261,6 +273,7 @@
   background: var(--lua-yellow);
   flex-shrink: 0;
 }
+
 .lua-eyebrow--light {
   color: var(--lua-yellow);
 }
@@ -268,9 +281,11 @@
 .lua-section {
   padding-block: var(--lua-section-y);
 }
+
 .lua-section__head {
   margin-bottom: clamp(24px, 3vw, 36px);
 }
+
 .lua-section__title {
   font-family: var(--lua-font-display);
   font-size: clamp(28px, 2.9vw, 40px);
@@ -278,6 +293,7 @@
   line-height: 1.3;
   color: var(--lua-plum);
 }
+
 .lua-section__title--light {
   color: var(--lua-white);
 }
@@ -292,6 +308,7 @@
   height: var(--lua-header-h);
   color: var(--lua-white);
 }
+
 .lua-header::before,
 .lua-header::after {
   content: "";
@@ -300,9 +317,11 @@
   pointer-events: none;
   transition: opacity 0.35s;
 }
+
 .lua-header::before {
   background: linear-gradient(to bottom, rgba(20, 8, 24, 0.55), rgba(20, 8, 24, 0));
 }
+
 .lua-header::after {
   background: rgba(50, 21, 55, 0.95);
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
@@ -310,11 +329,13 @@
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
 .lua-header.is-scrolled::after,
 .lua-header.is-menu-open::after,
 .lua-header.is-solid::after {
   opacity: 1;
 }
+
 .lua-header.is-scrolled::before,
 .lua-header.is-solid::before {
   opacity: 0;
@@ -335,6 +356,7 @@
   min-height: 44px;
   flex-shrink: 0;
 }
+
 .lua-header__logo img {
   height: 46px;
   width: auto;
@@ -345,11 +367,13 @@
   display: flex;
   justify-content: center;
 }
+
 .lua-nav__list {
   display: flex;
   align-items: center;
   gap: clamp(18px, 2.4vw, 36px);
 }
+
 .lua-nav__link {
   position: relative;
   display: inline-flex;
@@ -361,6 +385,7 @@
   transition: color 0.2s;
   white-space: nowrap;
 }
+
 .lua-nav__link::after {
   content: "";
   position: absolute;
@@ -372,13 +397,16 @@
   transform: scaleX(0);
   transition: transform 0.3s var(--lua-ease);
 }
+
 .lua-nav__link:hover,
 .lua-nav__link.is-active {
   color: var(--lua-white);
 }
+
 .lua-nav__link.is-active::after {
   transform: scaleX(1);
 }
+
 .lua-nav__mobile-cta {
   display: none;
 }
@@ -389,6 +417,7 @@
   gap: 14px;
   flex-shrink: 0;
 }
+
 .lua-header__toggle {
   display: none;
   width: 44px;
@@ -412,42 +441,47 @@
   color: var(--lua-white);
   overflow: hidden;
 }
+
 .lua-hero__media {
   position: absolute;
   inset: 0;
 }
+
 .lua-hero__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 0% 50%;
 }
+
 .lua-hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-      to left,
+  background: linear-gradient(to left,
       rgba(50, 21, 55, 0.78) 0%,
       rgba(50, 21, 55, 0.45) 30%,
-      rgba(50, 21, 55, 0) 55%
-    ),
+      rgba(50, 21, 55, 0) 55%),
     linear-gradient(to top, rgba(50, 21, 55, 0.55) 0%, rgba(50, 21, 55, 0) 22%);
 }
+
 .lua-hero__content {
   position: relative;
   z-index: 1;
   padding-top: calc(var(--lua-header-h) + 24px);
   padding-bottom: 120px;
 }
+
 .lua-hero__copy {
   max-width: 540px;
 }
+
 .lua-hero__eyebrow {
   font-size: 17px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
   margin-bottom: 10px;
 }
+
 .lua-hero__title {
   font-family: var(--lua-font-display);
   font-size: clamp(40px, 4.5vw, 66px);
@@ -455,12 +489,14 @@
   line-height: 1.2;
   margin-bottom: 18px;
 }
+
 .lua-hero__text {
   font-size: clamp(17px, 1.4vw, 20px);
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.86);
   margin-bottom: 30px;
 }
+
 .lua-hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -475,6 +511,7 @@
   z-index: 5;
   margin-top: -72px;
 }
+
 .lua-booking__panel {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
@@ -486,6 +523,7 @@
   box-shadow: var(--lua-shadow-panel);
   transition: box-shadow 0.35s;
 }
+
 .lua-booking__panel.is-highlighted {
   box-shadow: var(--lua-shadow-panel), 0 0 0 3px var(--lua-yellow);
 }
@@ -498,10 +536,12 @@
   background: var(--lua-white);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
+
 .lua-field:focus-within {
   border-color: var(--lua-purple);
   box-shadow: 0 0 0 3px rgba(130, 54, 144, 0.12);
 }
+
 .lua-field.is-invalid {
   border-color: var(--lua-error);
 }
@@ -516,10 +556,12 @@
   color: var(--lua-plum);
   cursor: pointer;
 }
+
 .lua-field__control {
   position: relative;
 }
-.lua-field > .lua-field__label + .lua-field__control {
+
+.lua-field>.lua-field__label+.lua-field__control {
   margin-top: -2px;
 }
 
@@ -537,14 +579,17 @@
   -webkit-appearance: none;
   outline: none;
 }
+
 .lua-field select {
   padding-inline-end: 40px;
   cursor: pointer;
 }
+
 .lua-field input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.55;
   cursor: pointer;
 }
+
 .lua-field__chevron {
   position: absolute;
   inset-inline-end: 14px;
@@ -553,6 +598,7 @@
   color: var(--lua-muted);
   pointer-events: none;
 }
+
 .lua-field__error {
   position: absolute;
   inset-inline-start: 4px;
@@ -561,6 +607,7 @@
   line-height: 1.4;
   color: var(--lua-error);
 }
+
 .lua-booking__panel:has(.is-invalid) {
   padding-bottom: 40px;
 }
@@ -578,32 +625,32 @@
 .lua-brands {
   padding-block: 38px 12px;
 }
+
 .lua-marquee {
   position: relative;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 8%,
-    #000 92%,
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 8%,
+      #000 92%,
+      transparent 100%);
 }
+
 .lua-marquee__track {
   display: flex;
   width: max-content;
   animation: lua-marquee-scroll 34s linear infinite;
 }
+
 .lua-marquee:hover .lua-marquee__track {
   animation-play-state: paused;
 }
+
 .lua-marquee__group {
   display: flex;
   align-items: center;
@@ -611,6 +658,7 @@
   padding-inline-end: 56px;
   flex-shrink: 0;
 }
+
 .lua-marquee__item {
   display: flex;
   align-items: center;
@@ -618,6 +666,7 @@
   min-height: 60px;
   flex-shrink: 0;
 }
+
 .lua-marquee__item img {
   height: calc(var(--lua-logo-h, 36px) * 1.75);
   width: auto;
@@ -625,23 +674,28 @@
   opacity: 0.62;
   transition: filter 0.35s, opacity 0.35s, transform 0.35s var(--lua-ease);
 }
+
 .lua-marquee__item:hover img {
   filter: none;
   opacity: 1;
   transform: scale(1.08);
 }
+
 .lua-marquee__wordmark {
   opacity: 0.68;
   transition: opacity 0.3s, transform 0.3s var(--lua-ease);
 }
+
 .lua-marquee__wordmark:hover {
   opacity: 1;
   transform: scale(1.06);
 }
+
 @keyframes lua-marquee-scroll {
   0% {
     transform: translateX(0);
   }
+
   100% {
     transform: translateX(-50%);
   }
@@ -653,6 +707,7 @@
 .lua-fleet {
   padding-top: clamp(48px, 5vw, 72px);
 }
+
 .lua-fleet__summary {
   display: flex;
   align-items: center;
@@ -676,9 +731,11 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+
 .lua-tabs::-webkit-scrollbar {
   display: none;
 }
+
 .lua-tab {
   flex-shrink: 0;
   min-height: 44px;
@@ -691,9 +748,11 @@
   cursor: pointer;
   transition: background-color 0.25s, color 0.25s;
 }
+
 .lua-tab:hover {
   color: var(--lua-purple);
 }
+
 .lua-tab[aria-selected="true"] {
   background: var(--lua-yellow);
   color: var(--lua-plum);
@@ -717,6 +776,7 @@
   transition: transform 0.35s var(--lua-ease), box-shadow 0.35s var(--lua-ease),
     border-color 0.35s;
 }
+
 .lua-car:hover {
   transform: translateY(-6px);
   box-shadow: 0 24px 56px -24px rgba(50, 21, 55, 0.42);
@@ -729,6 +789,7 @@
   overflow: hidden;
   background: radial-gradient(80% 70% at 50% 62%, #ffffff 0%, #f1ebf4 100%);
 }
+
 .lua-car__media img {
   width: 100%;
   height: 100%;
@@ -737,9 +798,11 @@
   filter: drop-shadow(0 14px 16px rgba(32, 12, 38, 0.22));
   transition: transform 0.65s var(--lua-ease);
 }
+
 .lua-car:hover .lua-car__media img {
   transform: scale(1.045);
 }
+
 .lua-car:hover .lua-car__action svg {
   transform: translateX(-4px);
 }
@@ -748,6 +811,7 @@
   flex: 1;
   padding: 4px 22px 18px;
 }
+
 .lua-car__name {
   font-family: var(--lua-font-latin);
   font-size: 20px;
@@ -756,11 +820,13 @@
   color: var(--lua-ink);
   text-align: start;
 }
+
 .lua-car__category {
   font-size: 14px;
   color: var(--lua-muted);
   margin-bottom: 12px;
 }
+
 .lua-car__specs {
   display: flex;
   flex-wrap: wrap;
@@ -768,6 +834,7 @@
   font-size: 13.5px;
   color: var(--lua-muted);
 }
+
 .lua-car__spec {
   display: inline-flex;
   align-items: center;
@@ -788,6 +855,7 @@
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
 }
+
 .lua-car__action:hover {
   background: rgba(130, 54, 144, 0.05);
 }
@@ -802,6 +870,7 @@
   align-items: center;
   background: var(--lua-white);
 }
+
 .lua-about__media {
   position: absolute;
   top: 0;
@@ -810,6 +879,7 @@
   width: 50%;
   overflow: hidden;
 }
+
 .lua-about__media img {
   width: 100%;
   height: 100%;
@@ -818,6 +888,7 @@
   -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16%);
   mask-image: linear-gradient(to left, transparent 0, #000 16%);
 }
+
 .lua-about__emblem {
   position: absolute;
   top: 50%;
@@ -833,6 +904,7 @@
   border: 4px solid var(--lua-white);
   box-shadow: 0 16px 40px -16px rgba(50, 21, 55, 0.6);
 }
+
 .lua-about__emblem img {
   width: 58%;
   height: auto;
@@ -843,10 +915,12 @@
   position: relative;
   z-index: 1;
 }
+
 .lua-about__content {
   width: calc(50% - 90px);
   padding-block: var(--lua-section-y);
 }
+
 .lua-about__text {
   margin: 18px 0 32px;
   font-size: 16.5px;
@@ -858,19 +932,23 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+
 .lua-value {
   padding-inline: 18px;
   text-align: center;
 }
-.lua-value + .lua-value {
+
+.lua-value+.lua-value {
   border-inline-start: 1px solid var(--lua-line);
 }
+
 .lua-value__title {
   font-size: 17px;
   font-weight: 700;
   color: var(--lua-plum);
   margin-bottom: 4px;
 }
+
 .lua-value__text {
   font-size: 13.5px;
   line-height: 1.7;
@@ -890,15 +968,19 @@
   gap: 16px;
   height: clamp(420px, 36vw, 470px);
 }
+
 .lua-service--airport {
   grid-area: airport;
 }
+
 .lua-service--chauffeur {
   grid-area: chauffeur;
 }
+
 .lua-service--flexible {
   grid-area: flexible;
 }
+
 .lua-service--delivery {
   grid-area: delivery;
 }
@@ -915,18 +997,18 @@
   color: var(--lua-white);
   isolation: isolate;
 }
+
 .lua-service::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    to top,
-    rgba(29, 12, 33, 0.88) 0%,
-    rgba(29, 12, 33, 0.35) 45%,
-    rgba(29, 12, 33, 0) 70%
-  );
+  background: linear-gradient(to top,
+      rgba(29, 12, 33, 0.88) 0%,
+      rgba(29, 12, 33, 0.35) 45%,
+      rgba(29, 12, 33, 0) 70%);
 }
+
 .lua-service__img {
   position: absolute;
   inset: 0;
@@ -936,29 +1018,36 @@
   object-fit: cover;
   transition: transform 0.8s var(--lua-ease);
 }
+
 .lua-service:hover .lua-service__img {
   transform: scale(1.06);
 }
+
 .lua-service__icon {
   transition: border-color 0.3s, background-color 0.3s, transform 0.35s var(--lua-ease);
 }
+
 .lua-service:hover .lua-service__icon {
   border-color: rgba(249, 204, 16, 0.75);
   background: rgba(249, 204, 16, 0.16);
   transform: scale(1.06);
 }
+
 .lua-service__action {
   transition: background-color 0.25s, color 0.25s, transform 0.3s var(--lua-ease);
 }
+
 .lua-service:hover .lua-service__action {
   transform: scale(1.08);
 }
+
 .lua-service__content {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 20px;
 }
+
 .lua-service__icon {
   display: grid;
   place-items: center;
@@ -969,23 +1058,28 @@
   border: 1px solid rgba(255, 255, 255, 0.45);
   background: rgba(255, 255, 255, 0.08);
 }
+
 .lua-service__text {
   flex: 1;
   min-width: 0;
 }
+
 .lua-service__title {
   font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
+
 .lua-service--airport .lua-service__title {
   font-size: 21px;
 }
+
 .lua-service__desc {
   font-size: 13.5px;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.8);
 }
+
 .lua-service__action {
   display: grid;
   place-items: center;
@@ -998,12 +1092,14 @@
   cursor: pointer;
   transition: background-color 0.25s, color 0.25s;
 }
+
 .lua-service__action::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
 }
+
 .lua-service:hover .lua-service__action {
   background: var(--lua-yellow);
   color: var(--lua-plum);
@@ -1018,6 +1114,7 @@
   color: var(--lua-white);
   overflow: hidden;
 }
+
 .lua-cities__map {
   position: absolute;
   top: 0;
@@ -1025,6 +1122,7 @@
   left: 0;
   width: 56%;
 }
+
 .lua-cities__map img {
   width: 100%;
   height: 100%;
@@ -1033,30 +1131,36 @@
   -webkit-mask-image: linear-gradient(to left, transparent 0, #000 22%);
   mask-image: linear-gradient(to left, transparent 0, #000 22%);
 }
+
 .lua-cities__inner {
   position: relative;
   z-index: 1;
 }
+
 .lua-cities__content {
   width: min(520px, 44%);
   padding-block: clamp(64px, 7vw, 100px);
 }
+
 .lua-cities__text {
   margin-top: 14px;
   font-size: 16.5px;
   line-height: 1.85;
   color: rgba(255, 255, 255, 0.74);
 }
+
 .lua-cities__hint {
   margin: 18px 0 14px;
   font-size: 13.5px;
   color: rgba(255, 255, 255, 0.55);
 }
+
 .lua-cities__chips {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
+
 .lua-chip {
   display: flex;
   align-items: center;
@@ -1074,10 +1178,12 @@
   cursor: pointer;
   transition: border-color 0.25s, background-color 0.25s, color 0.25s;
 }
+
 .lua-chip:hover {
   border-color: var(--lua-yellow);
   background: rgba(249, 204, 16, 0.08);
 }
+
 .lua-chip[aria-pressed="true"] {
   background: var(--lua-yellow);
   border-color: var(--lua-yellow);
@@ -1096,34 +1202,38 @@
   color: var(--lua-white);
   overflow: hidden;
 }
+
 .lua-corporate__media {
   position: absolute;
   inset: 0;
 }
+
 .lua-corporate__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 0% 50%;
 }
+
 .lua-corporate__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to left,
-    rgba(40, 15, 45, 0.97) 0%,
-    rgba(40, 15, 45, 0.88) 32%,
-    rgba(40, 15, 45, 0) 64%
-  );
+  background: linear-gradient(to left,
+      rgba(40, 15, 45, 0.97) 0%,
+      rgba(40, 15, 45, 0.88) 32%,
+      rgba(40, 15, 45, 0) 64%);
 }
+
 .lua-corporate__inner {
   position: relative;
   z-index: 1;
 }
+
 .lua-corporate__content {
   max-width: 540px;
   padding-block: 64px;
 }
+
 .lua-pill {
   display: inline-flex;
   align-items: center;
@@ -1136,6 +1246,7 @@
   font-weight: 500;
   color: var(--lua-white);
 }
+
 .lua-corporate__title {
   font-family: var(--lua-font-display);
   font-size: clamp(26px, 2.6vw, 36px);
@@ -1143,6 +1254,7 @@
   line-height: 1.35;
   margin-bottom: 12px;
 }
+
 .lua-corporate__text {
   font-size: 16px;
   line-height: 1.85;
@@ -1160,6 +1272,7 @@
   color: rgba(255, 255, 255, 0.72);
   font-size: 14.5px;
 }
+
 .lua-footer__mark {
   position: absolute;
   left: -0.04em;
@@ -1175,37 +1288,45 @@
   user-select: none;
   direction: ltr;
 }
+
 .lua-footer .lua-container {
   position: relative;
   z-index: 1;
 }
+
 .lua-footer__top {
   display: grid;
   grid-template-columns: 1.38fr 0.82fr 0.82fr 1.38fr;
   gap: 0;
   padding-block: 64px 44px;
 }
+
 .lua-footer__brand {
   padding-inline-end: 24px;
 }
+
 .lua-footer__brand img {
   height: 50px;
   width: auto;
   margin-bottom: 18px;
 }
+
 .lua-footer__tagline {
   color: rgba(255, 255, 255, 0.7);
 }
+
 .lua-footer__col {
   padding-inline: 32px;
   border-inline-start: 1px solid rgba(255, 255, 255, 0.1);
 }
+
 .lua-footer__heading {
   margin-bottom: 12px;
   font-size: 15px;
   font-weight: 600;
   color: var(--lua-purple-soft);
 }
+
 .lua-footer__links a,
 .lua-footer__links button {
   display: inline-flex;
@@ -1215,10 +1336,12 @@
   text-align: start;
   transition: color 0.2s;
 }
+
 .lua-footer__links a:hover,
 .lua-footer__links button:hover {
   color: var(--lua-yellow);
 }
+
 .lua-footer__orb {
   position: absolute;
   top: -120px;
@@ -1226,40 +1349,41 @@
   width: 420px;
   height: 420px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(130, 54, 144, 0.32) 0%,
-    rgba(249, 204, 16, 0.08) 45%,
-    transparent 70%
-  );
+  background: radial-gradient(circle,
+      rgba(130, 54, 144, 0.32) 0%,
+      rgba(249, 204, 16, 0.08) 45%,
+      transparent 70%);
   pointer-events: none;
   animation: lua-float-orb 10s ease-in-out infinite alternate;
 }
+
 @keyframes lua-float-orb {
   0% {
     transform: translate(0, 0) scale(1);
   }
+
   100% {
     transform: translate(-30px, 24px) scale(1.1);
   }
 }
+
 .lua-footer__cta-card {
   padding: 24px;
   border-radius: 16px;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.07) 0%,
-    rgba(130, 54, 144, 0.14) 100%
-  );
+  background: linear-gradient(145deg,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(130, 54, 144, 0.14) 100%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.65);
   align-self: center;
   transition: border-color 0.3s, transform 0.35s var(--lua-ease);
 }
+
 .lua-footer__cta-card:hover {
   border-color: rgba(249, 204, 16, 0.45);
   transform: translateY(-3px);
 }
+
 .lua-footer__closing {
   justify-self: end;
   align-self: center;
@@ -1269,6 +1393,7 @@
   line-height: 1.4;
   color: var(--lua-white);
 }
+
 .lua-footer__bottom {
   display: flex;
   align-items: center;
@@ -1278,11 +1403,13 @@
   padding-block: 18px 26px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
+
 .lua-footer__copy {
   order: 1;
   font-size: 13px;
   color: rgba(255, 255, 255, 0.55);
 }
+
 .lua-footer__legal {
   order: 2;
   display: flex;
@@ -1290,21 +1417,25 @@
   gap: 16px 22px;
   font-size: 13px;
 }
+
 .lua-footer__legal a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   transition: color 0.2s;
 }
+
 .lua-footer__legal a:hover {
   color: var(--lua-yellow);
 }
+
 .lua-footer__social {
   order: 3;
   display: flex;
   gap: 6px;
   margin-inline-start: auto;
 }
+
 .lua-footer__social a {
   display: grid;
   place-items: center;
@@ -1314,6 +1445,7 @@
   color: rgba(255, 255, 255, 0.85);
   transition: background-color 0.2s, color 0.2s;
 }
+
 .lua-footer__social a:hover {
   background: rgba(255, 255, 255, 0.08);
   color: var(--lua-yellow);
@@ -1330,53 +1462,54 @@
   color: var(--lua-white);
   overflow: hidden;
 }
+
 .lua-page-hero__overlay {
-  background: linear-gradient(
-    to left,
-    rgba(35, 13, 39, 0.94) 0%,
-    rgba(50, 21, 55, 0.82) 52%,
-    rgba(29, 12, 33, 0.65) 100%
-  );
+  background: linear-gradient(to left,
+      rgba(35, 13, 39, 0.94) 0%,
+      rgba(50, 21, 55, 0.82) 52%,
+      rgba(29, 12, 33, 0.65) 100%);
 }
+
 [dir="ltr"] .lua-page-hero__overlay {
-  background: linear-gradient(
-    to right,
-    rgba(35, 13, 39, 0.94) 0%,
-    rgba(50, 21, 55, 0.82) 52%,
-    rgba(29, 12, 33, 0.65) 100%
-  );
+  background: linear-gradient(to right,
+      rgba(35, 13, 39, 0.94) 0%,
+      rgba(50, 21, 55, 0.82) 52%,
+      rgba(29, 12, 33, 0.65) 100%);
 }
+
 [dir="ltr"] .lua-btn:hover .lua-btn__arrow {
   transform: translateX(3px);
 }
+
 [dir="ltr"] .lua-car:hover .lua-car__action svg {
   transform: translateX(4px);
 }
+
 [dir="ltr"] .lua-hero__overlay {
-  background: linear-gradient(
-      to right,
+  background: linear-gradient(to right,
       rgba(50, 21, 55, 0.8) 0%,
       rgba(50, 21, 55, 0.45) 34%,
-      rgba(50, 21, 55, 0) 60%
-    ),
+      rgba(50, 21, 55, 0) 60%),
     linear-gradient(to top, rgba(50, 21, 55, 0.55) 0%, rgba(50, 21, 55, 0) 22%);
 }
+
 [dir="ltr"] .lua-about__media {
   left: auto;
   right: 0;
 }
+
 [dir="ltr"] .lua-about__media img {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%);
   mask-image: linear-gradient(to right, transparent 0, #000 16%);
 }
+
 [dir="ltr"] .lua-corporate__overlay {
-  background: linear-gradient(
-    to right,
-    rgba(40, 15, 45, 0.97) 0%,
-    rgba(40, 15, 45, 0.88) 32%,
-    rgba(40, 15, 45, 0) 64%
-  );
+  background: linear-gradient(to right,
+      rgba(40, 15, 45, 0.97) 0%,
+      rgba(40, 15, 45, 0.88) 32%,
+      rgba(40, 15, 45, 0) 64%);
 }
+
 [dir="ltr"] .lua-footer__mark {
   left: auto;
   right: -0.04em;
@@ -1398,11 +1531,13 @@
     color: var(--lua-ink);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
+
   .lua-input-field:focus {
     outline: none;
     border-color: var(--lua-purple);
     box-shadow: 0 0 0 3px rgba(130, 54, 144, 0.12);
   }
+
   .lua-input-field.is-invalid {
     border-color: var(--lua-error);
   }
@@ -1415,15 +1550,19 @@
   .lua-header__inner {
     gap: 24px;
   }
+
   .lua-nav__list {
     gap: 20px;
   }
+
   .lua-about__content {
     width: calc(50% - 76px);
   }
+
   .lua-value {
     padding-inline: 12px;
   }
+
   .lua-footer__col {
     padding-inline: 24px;
   }
@@ -1436,6 +1575,7 @@
     min-height: 0;
     padding-top: var(--lua-header-h);
   }
+
   .lua-hero__media {
     position: relative;
     order: 1;
@@ -1443,30 +1583,33 @@
     min-height: 230px;
     max-height: 440px;
   }
+
   .lua-hero__media::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(
-      to top,
-      var(--lua-plum) 0%,
-      rgba(50, 21, 55, 0.32) 48%,
-      rgba(50, 21, 55, 0.45) 100%
-    );
+    background: linear-gradient(to top,
+        var(--lua-plum) 0%,
+        rgba(50, 21, 55, 0.32) 48%,
+        rgba(50, 21, 55, 0.45) 100%);
     pointer-events: none;
   }
+
   .lua-hero__overlay {
     display: none;
   }
+
   .lua-hero__content {
     order: 2;
     padding-top: 20px;
     padding-bottom: 64px;
   }
+
   .lua-hero__copy {
     max-width: 620px;
   }
+
   .lua-booking {
     margin-top: -36px;
   }
@@ -1476,15 +1619,19 @@
   :root {
     --lua-header-h: 72px;
   }
+
   .lua-header__logo img {
     height: 40px;
   }
+
   .lua-header__toggle {
     display: inline-flex;
   }
+
   .lua-header__inner {
     justify-content: space-between;
   }
+
   .lua-nav {
     position: absolute;
     top: 100%;
@@ -1497,20 +1644,24 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.6);
   }
+
   .lua-nav.is-open {
     display: flex;
   }
+
   .lua-nav__list {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
+
   .lua-nav__link {
     width: 100%;
     min-height: 50px;
     font-size: 16px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
+
   .lua-nav__link::after {
     inset-inline: 0 auto;
     width: 28px;
@@ -1521,13 +1672,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
+
   .lua-booking__panel .lua-field[data-field="city"] {
     grid-column: 1 / -1;
   }
+
   .lua-booking__submit {
     grid-column: 1 / -1;
     min-height: 54px;
   }
+
   .lua-booking__panel:has(.is-invalid) {
     padding-bottom: 20px;
     row-gap: 34px;
@@ -1549,15 +1703,18 @@
     align-items: stretch;
     min-height: 0;
   }
+
   .lua-about__media {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
   }
+
   .lua-about__media img {
     -webkit-mask-image: linear-gradient(to top, transparent 0, #000 22%);
     mask-image: linear-gradient(to top, transparent 0, #000 22%);
   }
+
   .lua-about__emblem {
     position: relative;
     top: auto;
@@ -1566,6 +1723,7 @@
     width: 96px;
     height: 96px;
   }
+
   .lua-about__content {
     width: 100%;
     max-width: 720px;
@@ -1587,11 +1745,13 @@
     width: 100%;
     height: clamp(260px, 52vw, 400px);
   }
+
   .lua-cities__map img {
     object-position: 82% 50%;
     -webkit-mask-image: linear-gradient(to top, transparent 0, #000 26%);
     mask-image: linear-gradient(to top, transparent 0, #000 26%);
   }
+
   .lua-cities__content {
     width: 100%;
     max-width: 640px;
@@ -1603,6 +1763,7 @@
     column-gap: 20px;
     row-gap: 26px;
   }
+
   .lua-footer__brand {
     grid-column: 1 / -1;
     padding-inline-end: 0;
@@ -1611,6 +1772,7 @@
     align-items: center;
     text-align: center;
   }
+
   .lua-footer__col {
     padding-inline: 0;
     border: 0;
@@ -1619,21 +1781,25 @@
     align-items: flex-start;
     text-align: start;
   }
+
   .lua-footer__heading {
     margin-bottom: 8px;
   }
+
   .lua-footer__links {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     width: 100%;
   }
+
   .lua-footer__links a,
   .lua-footer__links button {
     justify-content: flex-start;
     text-align: start;
     min-height: 28px;
   }
+
   .lua-footer__cta-card {
     grid-column: 1 / -1;
     width: 100%;
@@ -1643,11 +1809,13 @@
     align-items: center;
     text-align: center;
   }
+
   .lua-footer__closing {
     grid-column: 1 / -1;
     justify-self: center;
     text-align: center;
   }
+
   .lua-footer__bottom {
     flex-direction: column;
     align-items: center;
@@ -1656,22 +1824,26 @@
     gap: 8px;
     padding-block: 16px 24px;
   }
+
   .lua-footer__social {
     order: 1;
     margin-inline: auto;
     justify-content: center;
   }
+
   .lua-footer__copy {
     order: 2;
     text-align: center;
     width: 100%;
   }
+
   .lua-footer__legal {
     order: 3;
     justify-content: center;
     gap: 10px 18px;
     width: 100%;
   }
+
   .lua-footer__legal a {
     min-height: 32px;
   }
@@ -1683,25 +1855,31 @@
     align-items: stretch;
     min-height: 0;
   }
+
   .lua-corporate__media {
     position: relative;
     height: 240px;
   }
+
   .lua-corporate__media::after {
     content: "";
     position: absolute;
     inset: 0;
     background: linear-gradient(to top, var(--lua-plum) 0%, rgba(50, 21, 55, 0) 55%);
   }
+
   .lua-corporate__overlay {
     display: none;
   }
+
   .lua-corporate__content {
     padding-block: 8px 56px;
   }
+
   .lua-br-desktop {
     display: none;
   }
+
   .lua-fleet__summary {
     flex-wrap: wrap;
   }
@@ -1711,23 +1889,29 @@
   :root {
     --lua-header-h: 64px;
   }
+
   body {
     font-size: 15.5px;
   }
+
   .lua-header__logo img {
     height: 34px;
   }
+
   .lua-header__book {
     display: none;
   }
+
   .lua-nav__mobile-cta {
     display: inline-flex;
     align-self: stretch;
   }
+
   .lua-hero__content {
     padding-top: 16px;
     padding-bottom: 48px;
   }
+
   .lua-hero__actions .lua-btn {
     flex: 1 1 auto;
   }
@@ -1735,14 +1919,17 @@
   .lua-booking {
     margin-top: -22px;
   }
+
   .lua-booking__panel {
     grid-template-columns: 1fr;
     padding: 16px;
     border-radius: 16px;
   }
+
   .lua-booking__panel .lua-field[data-field="city"] {
     grid-column: auto;
   }
+
   .lua-booking__submit {
     grid-column: auto;
   }
@@ -1750,9 +1937,11 @@
   .lua-brands {
     padding-top: 28px;
   }
+
   .lua-brands__list {
     gap: 8px 28px;
   }
+
   .lua-brands__item img {
     height: calc(var(--lua-logo-h, 36px) * 0.9);
   }
@@ -1765,6 +1954,7 @@
     background: transparent;
     gap: 8px;
   }
+
   .lua-tab {
     background: var(--lua-soft);
   }
@@ -1777,6 +1967,7 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
+
   .lua-value {
     display: grid;
     grid-template-columns: 40px 1fr;
@@ -1784,10 +1975,12 @@
     padding: 14px 0;
     text-align: start;
   }
-  .lua-value + .lua-value {
+
+  .lua-value+.lua-value {
     border-inline-start: 0;
     border-top: 1px solid var(--lua-line);
   }
+
   .lua-value__icon-wrap {
     grid-row: span 2;
     margin-top: 2px;
@@ -1799,12 +1992,14 @@
     grid-auto-rows: 250px;
     grid-template-areas: none;
   }
+
   .lua-service--airport,
   .lua-service--chauffeur,
   .lua-service--flexible,
   .lua-service--delivery {
     grid-area: auto;
   }
+
   .lua-service__content {
     padding: 16px;
     gap: 12px;
@@ -1814,6 +2009,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+
   .lua-chip {
     font-size: 14.5px;
     padding: 0 10px;
@@ -1832,6 +2028,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

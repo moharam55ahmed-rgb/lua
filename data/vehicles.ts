@@ -75,6 +75,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "b6ada0ff62bb43079aa64773902dad32",
       front: "/images/cars/360/mercedes-s-class/front.webp",
       front34: "/images/cars/mercedes-s-class.webp",
       side: "/images/cars/360/mercedes-s-class/side.webp",
@@ -150,6 +151,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "ee328c2302494193a05cb4949b17ae55",
       front: "/images/cars/360/bmw-5-series/front.webp",
       front34: "/images/cars/bmw-5-series.webp",
       side: "/images/cars/360/bmw-5-series/side.webp",
@@ -224,6 +226,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "7229130fbcfc4a3e81c657ccd30855ca",
       front: "/images/cars/360/gmc-yukon/front.webp",
       front34: "/images/cars/gmc-yukon.webp",
       side: "/images/cars/360/gmc-yukon/side.webp",
@@ -310,6 +313,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "136ecd58732b4f88b0bcd3cb74a71e54",
       front: "/images/cars/360/mercedes-e200/front.webp",
       front34: "/images/cars/mercedes-e200.webp",
       side: "/images/cars/360/mercedes-e200/side.webp",
@@ -392,6 +396,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "d1f59f287da14c93a43bebf231d4124d",
       front: "/images/cars/360/bmw-7-series/front.webp",
       front34: "/images/cars/bmw-7-series.webp",
       side: "/images/cars/360/bmw-7-series/side.webp",
@@ -455,6 +460,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "0daeaf28a0134fcaaa11eb98e190ee51",
       front34: "/images/cars/chevrolet-tahoe.webp",
       interior: "/images/cars/360/chevrolet-tahoe/interior.webp",
     },
@@ -515,6 +521,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "71e1a01dd61343cda07cb02fb55bbd9d",
       front34: "/images/cars/lexus-es-250.webp",
       interior: "/images/cars/360/lexus-es-250/interior.webp",
     },
@@ -575,6 +582,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "068f77710c214093aa91c31c34445e4d",
       front34: "/images/cars/ford-taurus.webp",
       interior: "/images/cars/360/ford-taurus/interior.webp",
     },
@@ -635,6 +643,7 @@ export const VEHICLES: Vehicle[] = [
       },
     ],
     showcase360: {
+      sketchfabUid: "631d3b92b755434a825af88284ef2afe",
       front34: "/images/cars/mercedes-vito.webp",
       interior: "/images/cars/360/mercedes-vito/interior.webp",
     },
