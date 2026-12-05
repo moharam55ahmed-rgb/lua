@@ -1,16 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Armchair,
   Box,
   ChevronLeft,
   ChevronRight,
+  DoorOpen,
   Images,
   MoveHorizontal,
-  Pause,
-  Play,
+  Palette,
   RotateCcw,
   Sparkles,
   ZoomIn,
@@ -32,6 +32,117 @@ interface Vehicle360ViewerProps {
 
 type ViewerMode = "exterior" | "interior" | "gallery";
 type AmbientMood = "natural" | "purple" | "gold" | "blue";
+type PresetId = "hero" | "side" | "rear" | "opposite" | "top";
+
+interface SketchfabNode {
+  instanceID: number;
+  name?: string;
+  type?: string;
+  children?: SketchfabNode[];
+}
+
+interface SketchfabMaterialChannel {
+  color?: [number, number, number];
+  factor?: number;
+  texture?: unknown;
+}
+
+interface SketchfabMaterial {
+  id: string;
+  name?: string;
+  channels?: {
+    AlbedoPBR?: SketchfabMaterialChannel;
+    DiffuseColor?: SketchfabMaterialChannel;
+  };
+}
+
+interface SketchfabApi {
+  start: () => void;
+  addEventListener: (event: string, cb: () => void) => void;
+  getCameraLookAt: (
+    cb: (
+      err: unknown,
+      camera: {
+        position: [number, number, number];
+        target: [number, number, number];
+      }
+    ) => void
+  ) => void;
+  setCameraLookAt: (
+    position: [number, number, number],
+    target: [number, number, number],
+    duration?: number,
+    cb?: () => void
+  ) => void;
+  getNodeMap: (
+    cb: (err: unknown, nodes: Record<string, SketchfabNode>) => void
+  ) => void;
+  rotate: (
+    instanceID: number,
+    rotation: [number, number, number, number],
+    options?: { duration?: number; easing?: string },
+    cb?: () => void
+  ) => void;
+  getMaterialList: (
+    cb: (err: unknown, materials: SketchfabMaterial[]) => void
+  ) => void;
+  setMaterial: (material: SketchfabMaterial, cb?: () => void) => void;
+}
+
+interface SketchfabClientConstructor {
+  new (version: string, iframe: HTMLIFrameElement): {
+    init: (
+      uid: string,
+      options: Record<string, unknown> & {
+        success: (api: SketchfabApi) => void;
+        error: () => void;
+      }
+    ) => void;
+  };
+}
+
+declare global {
+  interface Window {
+    Sketchfab?: SketchfabClientConstructor;
+  }
+}
+
+let sketchfabScriptPromise: Promise<void> | null = null;
+
+function loadSketchfabApi(): Promise<void> {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("Window unavailable"));
+  }
+  if (window.Sketchfab) {
+    return Promise.resolve();
+  }
+  if (sketchfabScriptPromise) {
+    return sketchfabScriptPromise;
+  }
+
+  sketchfabScriptPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[data-sketchfab-api="1"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("API load error")), {
+        once: true,
+      });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js";
+    script.async = true;
+    script.dataset.sketchfabApi = "1";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Failed to load Sketchfab API"));
+    document.head.appendChild(script);
+  });
+
+  return sketchfabScriptPromise;
+}
 
 const AMBIENT_MOODS: {
   id: AmbientMood;
@@ -73,6 +184,58 @@ const AMBIENT_MOODS: {
   },
 ];
 
+const PAINT_SWATCHES: {
+  id: string;
+  labelAr: string;
+  labelEn: string;
+  hex: string;
+  linearRgb: [number, number, number] | null;
+}[] = [
+  {
+    id: "original",
+    labelAr: "اللون الأصلي",
+    labelEn: "Original",
+    hex: "conic-gradient(from 45deg, #2b2f38, #f9cc10, #823690, #2b2f38)",
+    linearRgb: null,
+  },
+  {
+    id: "black",
+    labelAr: "أسود أوبسيديان",
+    labelEn: "Obsidian Black",
+    hex: "#0c0c0f",
+    linearRgb: [0.012, 0.012, 0.016],
+  },
+  {
+    id: "white",
+    labelAr: "أبيض لؤلؤي",
+    labelEn: "Pearl White",
+    hex: "#eceef2",
+    linearRgb: [0.84, 0.85, 0.88],
+  },
+  {
+    id: "slate",
+    labelAr: "رمادي معدني",
+    labelEn: "Metallic Slate",
+    hex: "#4b515c",
+    linearRgb: [0.072, 0.082, 0.105],
+  },
+  {
+    id: "plum",
+    labelAr: "بنفسجي لوا الملكي",
+    labelEn: "LUA Royal Plum",
+    hex: "#3a1442",
+    linearRgb: [0.048, 0.008, 0.062],
+  },
+];
+
+const DOOR_NAME_RE =
+  /door.*(fl|fr|rl|rr|left|right|front|rear)|^(fl|fr|rl|rr)_?door|door_?(l|r|1|2|3|4)/i;
+const DOOR_EXCLUDE_RE = /handle|mirror|glass|window|trim|panel|seal|speaker|hinge/i;
+
+const PAINT_INCLUDE_RE = /paint|carpaint|body_?color|coat|exterior_?body/i;
+const PAINT_EXCLUDE_RE =
+  /glass|window|tire|tyre|wheel|rim|chrome|light|lamp|interior|seat|leather|plastic|grill|badge|logo|plate|brake|caliper|mirror|trim/i;
+
 export function Vehicle360Viewer({
   vehicleName,
   studioImage,
@@ -84,10 +247,37 @@ export function Vehicle360Viewer({
   const [mode, setMode] = useState<ViewerMode>("exterior");
   const [galleryIndex, setGalleryIndex] = useState(0);
 
-  // Interactive 3D WebGL Viewer state
-  const [autoSpin, setAutoSpin] = useState(true);
-  const [resetTick, setResetTick] = useState(0);
+  // Lazy-init & Interactive 3D Viewer API state
+  const stageRef = useRef<HTMLDivElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const apiRef = useRef<SketchfabApi | null>(null);
+  const cameraBaseRef = useRef<{
+    target: [number, number, number];
+    position: [number, number, number];
+    radius: number;
+    heightOffset: number;
+    baseTheta: number;
+  } | null>(null);
+  const doorNodesRef = useRef<{ instanceID: number; sign: 1 | -1 }[]>([]);
+  const paintMaterialsRef = useRef<
+    {
+      material: SketchfabMaterial;
+      origAlbedo?: [number, number, number];
+      origDiffuse?: [number, number, number];
+    }[]
+  >([]);
+
+  const [inView, setInView] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
+  const [apiReady, setApiReady] = useState(false);
+  const [useFallbackEmbed, setUseFallbackEmbed] = useState(false);
+  const [fallbackResetTick, setFallbackResetTick] = useState(0);
+  const [activePreset, setActivePreset] = useState<PresetId | null>("hero");
+  const [hasOpenableDoors, setHasOpenableDoors] = useState(false);
+  const [doorsOpen, setDoorsOpen] = useState(false);
+  const [hasPaintControl, setHasPaintControl] = useState(false);
+  const [activePaint, setActivePaint] = useState("original");
+  const [enteringCabin, setEnteringCabin] = useState(false);
 
   // Full-frame interior state (default 1x uncropped natural view)
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -108,11 +298,292 @@ export function Vehicle360Viewer({
   const currentAmbient =
     AMBIENT_MOODS.find((m) => m.id === ambientMood) ?? AMBIENT_MOODS[0];
 
-  const embedUrl = sketchfabUid
-    ? `https://sketchfab.com/models/${sketchfabUid}/embed?autostart=1&autospin=${
-        autoSpin ? 0.16 : 0
-      }&ui_theme=dark&ui_infos=0&ui_stop=0&ui_inspector=0&ui_ar=0&ui_vr=0&ui_help=0&ui_settings=0&ui_annotations=0&ui_hint=2&preload=1&dnt=1`
+  const fallbackEmbedUrl = sketchfabUid
+    ? `https://sketchfab.com/models/${sketchfabUid}/embed?autostart=1&autospin=0.14&ui_theme=dark&ui_infos=0&ui_stop=0&ui_inspector=0&ui_ar=0&ui_vr=0&ui_help=0&ui_settings=0&ui_annotations=0&ui_hint=2&preload=1&dnt=1`
     : null;
+
+  // Observe container visibility so WebGL only mounts when user approaches showcase
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Initialize Sketchfab Viewer API lazily only inside vehicle detail pages
+  useEffect(() => {
+    if (!inView || !sketchfabUid || useFallbackEmbed || !iframeRef.current) {
+      return;
+    }
+
+    let cancelled = false;
+    apiRef.current = null;
+    cameraBaseRef.current = null;
+    doorNodesRef.current = [];
+    paintMaterialsRef.current = [];
+    setApiReady(false);
+    setModelLoaded(false);
+    setHasOpenableDoors(false);
+    setDoorsOpen(false);
+    setHasPaintControl(false);
+    setActivePaint("original");
+    setActivePreset("hero");
+
+    loadSketchfabApi()
+      .then(() => {
+        if (cancelled || !iframeRef.current || !window.Sketchfab) return;
+        const client = new window.Sketchfab("1.12.1", iframeRef.current);
+
+        client.init(sketchfabUid, {
+          autostart: 1,
+          autospin: 0.14,
+          ui_theme: "dark",
+          ui_infos: 0,
+          ui_stop: 0,
+          ui_inspector: 0,
+          ui_ar: 0,
+          ui_vr: 0,
+          ui_help: 0,
+          ui_settings: 0,
+          ui_annotations: 0,
+          ui_hint: 2,
+          preload: 1,
+          dnt: 1,
+          success: (api) => {
+            if (cancelled) return;
+            apiRef.current = api;
+            api.start();
+
+            api.addEventListener("camerastart", () => {
+              if (!cancelled) setActivePreset(null);
+            });
+
+            api.addEventListener("viewerready", () => {
+              if (cancelled) return;
+              setModelLoaded(true);
+              setApiReady(true);
+
+              api.getCameraLookAt((err, cam) => {
+                if (cancelled || err || !cam) return;
+                const dx = cam.position[0] - cam.target[0];
+                const dy = cam.position[1] - cam.target[1];
+                const dz = cam.position[2] - cam.target[2];
+                const radius = Math.max(1.5, Math.hypot(dx, dz));
+                cameraBaseRef.current = {
+                  position: [...cam.position] as [number, number, number],
+                  target: [...cam.target] as [number, number, number],
+                  radius,
+                  heightOffset: dy,
+                  baseTheta: Math.atan2(dz, dx),
+                };
+              });
+
+              api.getNodeMap((err, nodes) => {
+                if (cancelled || err || !nodes) return;
+                const found: { instanceID: number; sign: 1 | -1 }[] = [];
+                Object.values(nodes).forEach((node) => {
+                  if (!node || !node.name) return;
+                  if (
+                    node.type !== "MatrixTransform" &&
+                    node.type !== "Group"
+                  ) {
+                    return;
+                  }
+                  if (
+                    DOOR_NAME_RE.test(node.name) &&
+                    !DOOR_EXCLUDE_RE.test(node.name)
+                  ) {
+                    const isRight = /(_r\b|right|fr\b|rr\b)/i.test(node.name);
+                    found.push({
+                      instanceID: node.instanceID,
+                      sign: isRight ? -1 : 1,
+                    });
+                  }
+                });
+                if (found.length > 0) {
+                  doorNodesRef.current = found;
+                  setHasOpenableDoors(true);
+                }
+              });
+
+              api.getMaterialList((err, materials) => {
+                if (cancelled || err || !materials) return;
+                const matched: {
+                  material: SketchfabMaterial;
+                  origAlbedo?: [number, number, number];
+                  origDiffuse?: [number, number, number];
+                }[] = [];
+
+                materials.forEach((mat) => {
+                  const name = mat.name || "";
+                  if (
+                    PAINT_INCLUDE_RE.test(name) &&
+                    !PAINT_EXCLUDE_RE.test(name)
+                  ) {
+                    const origAlbedo = mat.channels?.AlbedoPBR?.color
+                      ? ([...mat.channels.AlbedoPBR.color] as [
+                          number,
+                          number,
+                          number
+                        ])
+                      : undefined;
+                    const origDiffuse = mat.channels?.DiffuseColor?.color
+                      ? ([...mat.channels.DiffuseColor.color] as [
+                          number,
+                          number,
+                          number
+                        ])
+                      : undefined;
+                    if (origAlbedo || origDiffuse) {
+                      matched.push({ material: mat, origAlbedo, origDiffuse });
+                    }
+                  }
+                });
+
+                if (matched.length > 0) {
+                  paintMaterialsRef.current = matched;
+                  setHasPaintControl(true);
+                }
+              });
+            });
+          },
+          error: () => {
+            if (!cancelled) setUseFallbackEmbed(true);
+          },
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setUseFallbackEmbed(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inView, sketchfabUid, useFallbackEmbed]);
+
+  const moveCameraPreset = useCallback((preset: PresetId) => {
+    const api = apiRef.current;
+    const base = cameraBaseRef.current;
+    if (!api || !base) return;
+
+    setActivePreset(preset);
+
+    if (preset === "hero") {
+      api.setCameraLookAt(base.position, base.target, 0.9);
+      return;
+    }
+
+    let theta = base.baseTheta;
+    let r = base.radius;
+    let yOff = base.heightOffset;
+
+    if (preset === "side") {
+      theta = base.baseTheta + Math.PI / 2;
+    } else if (preset === "rear") {
+      theta = base.baseTheta + Math.PI;
+    } else if (preset === "opposite") {
+      theta = base.baseTheta - Math.PI / 2;
+    } else if (preset === "top") {
+      theta = base.baseTheta + Math.PI / 6;
+      r = base.radius * 0.85;
+      yOff = Math.max(base.heightOffset * 2.1, base.radius * 0.55);
+    }
+
+    const nextPos: [number, number, number] = [
+      base.target[0] + r * Math.cos(theta),
+      base.target[1] + yOff,
+      base.target[2] + r * Math.sin(theta),
+    ];
+    api.setCameraLookAt(nextPos, base.target, 0.95);
+  }, []);
+
+  const handleToggleDoors = useCallback(() => {
+    const api = apiRef.current;
+    if (!api || doorNodesRef.current.length === 0) return;
+
+    const nextOpen = !doorsOpen;
+    setDoorsOpen(nextOpen);
+    const angleRad = nextOpen ? 0.95 : 0;
+
+    doorNodesRef.current.forEach((door) => {
+      api.rotate(door.instanceID, [angleRad * door.sign, 0, 0, 1], {
+        duration: 0.9,
+        easing: "easeOutQuad",
+      });
+    });
+  }, [doorsOpen]);
+
+  const handlePaintChange = useCallback(
+    (swatch: (typeof PAINT_SWATCHES)[number]) => {
+      const api = apiRef.current;
+      if (!api || paintMaterialsRef.current.length === 0) return;
+      setActivePaint(swatch.id);
+
+      paintMaterialsRef.current.forEach((entry) => {
+        const clone: SketchfabMaterial = {
+          ...entry.material,
+          channels: {
+            ...entry.material.channels,
+          },
+        };
+
+        if (clone.channels?.AlbedoPBR && entry.origAlbedo) {
+          clone.channels.AlbedoPBR = {
+            ...clone.channels.AlbedoPBR,
+            color: swatch.linearRgb ? [...swatch.linearRgb] : [...entry.origAlbedo],
+          };
+        }
+        if (clone.channels?.DiffuseColor && entry.origDiffuse) {
+          clone.channels.DiffuseColor = {
+            ...clone.channels.DiffuseColor,
+            color: swatch.linearRgb ? [...swatch.linearRgb] : [...entry.origDiffuse],
+          };
+        }
+
+        api.setMaterial(clone);
+      });
+    },
+    []
+  );
+
+  const handleEnterCabin = useCallback(() => {
+    if (!hasInterior) return;
+    const api = apiRef.current;
+    const base = cameraBaseRef.current;
+
+    if (api && base) {
+      setEnteringCabin(true);
+      const cabinApproach: [number, number, number] = [
+        base.target[0] + base.radius * 0.48 * Math.cos(base.baseTheta + 0.35),
+        base.target[1] + Math.max(base.heightOffset * 0.65, 0.25),
+        base.target[2] + base.radius * 0.48 * Math.sin(base.baseTheta + 0.35),
+      ];
+      api.setCameraLookAt(cabinApproach, base.target, 0.52);
+      setTimeout(() => {
+        setEnteringCabin(false);
+        setPan({ x: 0, y: 0 });
+        setInteriorZoomed(false);
+        setMode("interior");
+      }, 480);
+    } else {
+      setPan({ x: 0, y: 0 });
+      setInteriorZoomed(false);
+      setMode("interior");
+    }
+  }, [hasInterior]);
 
   // Interior pan handlers (active only when zoomed in)
   const handleInteriorPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -149,7 +620,7 @@ export function Vehicle360Viewer({
   };
 
   return (
-    <div className="relative mb-10 sm:mb-12">
+    <div className="relative mb-10 sm:mb-12" ref={stageRef}>
       {/* Main Dark Showroom Stage */}
       <div
         className={cn(
@@ -179,9 +650,13 @@ export function Vehicle360Viewer({
               <button
                 type="button"
                 onClick={() => {
-                  setPan({ x: 0, y: 0 });
-                  setInteriorZoomed(false);
-                  setMode("interior");
+                  if (mode === "exterior") {
+                    handleEnterCabin();
+                  } else {
+                    setPan({ x: 0, y: 0 });
+                    setInteriorZoomed(false);
+                    setMode("interior");
+                  }
                 }}
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
@@ -215,47 +690,82 @@ export function Vehicle360Viewer({
           </div>
 
           {/* Context-Aware Action Toolbar */}
-          {mode === "exterior" && embedUrl && (
-            <div className="flex items-center gap-1.5">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 text-white/90 border border-white/15">
-                <MoveHorizontal className="w-3.5 h-3.5 text-[#f9cc10]" aria-hidden="true" />
-                <span>{isEn ? "Real-Time 3D Orbit" : "مجسم 3D تفاعلي حقيقي"}</span>
-              </span>
+          {mode === "exterior" && sketchfabUid && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* Body Paint Picker (only when paint material detected on model) */}
+              {hasPaintControl && (
+                <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+                  <Palette className="w-3 h-3 text-[#f9cc10]" aria-hidden="true" />
+                  <span className="text-[11px] font-semibold text-white/85">
+                    {isEn ? "Paint" : "اللون"}:
+                  </span>
+                  {PAINT_SWATCHES.map((sw) => (
+                    <button
+                      key={sw.id}
+                      type="button"
+                      onClick={() => handlePaintChange(sw)}
+                      title={isEn ? sw.labelEn : sw.labelAr}
+                      aria-label={isEn ? sw.labelEn : sw.labelAr}
+                      className={cn(
+                        "w-3.5 h-3.5 rounded-full border transition-transform cursor-pointer",
+                        activePaint === sw.id
+                          ? "border-white scale-125 ring-2 ring-[#f9cc10]/70"
+                          : "border-white/35 opacity-80 hover:opacity-100"
+                      )}
+                      style={{ background: sw.hex }}
+                    />
+                  ))}
+                </div>
+              )}
 
+              {/* Open Doors button (only when actual door mesh nodes detected) */}
+              {hasOpenableDoors && (
+                <button
+                  type="button"
+                  onClick={handleToggleDoors}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer",
+                    doorsOpen
+                      ? "bg-[#f9cc10] text-[#321537] border-[#f9cc10]"
+                      : "bg-[#823690] text-white border-[#823690] hover:bg-[#9943a9]"
+                  )}
+                >
+                  <DoorOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {doorsOpen
+                      ? isEn
+                        ? "Close Doors"
+                        : "إغلاق الأبواب"
+                      : isEn
+                      ? "Open Doors"
+                      : "فتح الأبواب"}
+                  </span>
+                </button>
+              )}
+
+              {/* Smooth 3D Enter Cabin CTA */}
+              {hasInterior && (
+                <button
+                  type="button"
+                  onClick={handleEnterCabin}
+                  disabled={enteringCabin}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#f9cc10] text-[#321537] hover:bg-[#ffe04b] transition-colors shadow-md cursor-pointer disabled:opacity-70"
+                >
+                  <Armchair className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isEn ? "Enter Cabin" : "دخول المقصورة"}</span>
+                </button>
+              )}
+
+              {/* Reset Camera */}
               <button
                 type="button"
                 onClick={() => {
-                  setModelLoaded(false);
-                  setAutoSpin((v) => !v);
-                }}
-                aria-label={
-                  autoSpin
-                    ? isEn
-                      ? "Pause 3D auto-spin"
-                      : "إيقاف الدوران التلقائي"
-                    : isEn
-                    ? "Start 3D auto-spin"
-                    : "تشغيل الدوران التلقائي"
-                }
-                title={autoSpin ? (isEn ? "Pause Spin" : "إيقاف الدوران") : isEn ? "Auto Spin" : "دوران تلقائي"}
-                className={cn(
-                  "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer",
-                  autoSpin
-                    ? "bg-[#823690] text-white border-[#823690]"
-                    : "bg-white/10 text-white border-white/15 hover:bg-[#f9cc10] hover:text-[#321537]"
-                )}
-              >
-                {autoSpin ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                <span className="hidden sm:inline">
-                  {autoSpin ? (isEn ? "Spinning" : "دوران تلقائي") : isEn ? "Spin" : "تدوير"}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setModelLoaded(false);
-                  setResetTick((t) => t + 1);
+                  if (apiReady) {
+                    moveCameraPreset("hero");
+                  } else {
+                    setModelLoaded(false);
+                    setFallbackResetTick((t) => t + 1);
+                  }
                 }}
                 aria-label={isEn ? "Reset 3D Camera" : "إعادة ضبط زاوية المجسم"}
                 title={isEn ? "Reset View" : "إعادة الضبط"}
@@ -268,7 +778,6 @@ export function Vehicle360Viewer({
 
           {mode === "interior" && (
             <div className="flex items-center gap-1.5">
-              {/* Optional subtle ambient mood swatches (Natural is default clear view) */}
               <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
                 <Sparkles className="w-3 h-3 text-[#f9cc10]" aria-hidden="true" />
                 <span className="text-[11px] font-semibold text-white/85">
@@ -300,7 +809,15 @@ export function Vehicle360Viewer({
                     return !z;
                   });
                 }}
-                title={interiorZoomed ? (isEn ? "Fit Full Cabin" : "عرض كامل") : isEn ? "Zoom In" : "تكبير"}
+                title={
+                  interiorZoomed
+                    ? isEn
+                      ? "Fit Full Cabin"
+                      : "عرض كامل"
+                    : isEn
+                    ? "Zoom In"
+                    : "تكبير"
+                }
                 className={cn(
                   "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors cursor-pointer",
                   interiorZoomed
@@ -308,8 +825,20 @@ export function Vehicle360Viewer({
                     : "bg-white/10 text-white border-white/15 hover:bg-[#f9cc10] hover:text-[#321537]"
                 )}
               >
-                {interiorZoomed ? <ZoomOut className="w-3.5 h-3.5" /> : <ZoomIn className="w-3.5 h-3.5" />}
-                <span>{interiorZoomed ? (isEn ? "1x View" : "عرض كامل") : isEn ? "Zoom" : "تقريب"}</span>
+                {interiorZoomed ? (
+                  <ZoomOut className="w-3.5 h-3.5" />
+                ) : (
+                  <ZoomIn className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {interiorZoomed
+                    ? isEn
+                      ? "1x View"
+                      : "عرض كامل"
+                    : isEn
+                    ? "Zoom"
+                    : "تقريب"}
+                </span>
               </button>
 
               {(interiorZoomed || pan.x !== 0 || pan.y !== 0) && (
@@ -330,76 +859,120 @@ export function Vehicle360Viewer({
         </div>
 
         {/* Viewport: REAL INTERACTIVE 3D WEBGL MODEL */}
-        {mode === "exterior" && (
-          <div className="relative h-[340px] sm:h-[410px] lg:h-[460px] w-full bg-[#120616]">
-            {embedUrl ? (
-              <>
+        <div
+          className={cn(
+            "relative h-[340px] sm:h-[415px] lg:h-[465px] w-full bg-[#120616]",
+            mode !== "exterior" && "hidden"
+          )}
+        >
+          {sketchfabUid ? (
+            <>
+              {useFallbackEmbed && fallbackEmbedUrl ? (
                 <iframe
-                  key={`${sketchfabUid}-${autoSpin}-${resetTick}`}
+                  key={`${sketchfabUid}-fb-${fallbackResetTick}`}
                   title={
                     isEn
                       ? `${vehicleName} Interactive 3D Model`
                       : `مجسم ثلاثي الأبعاد تفاعلي — ${vehicleName}`
                   }
-                  src={embedUrl}
+                  src={fallbackEmbedUrl}
                   allow="autoplay; fullscreen; xr-spatial-tracking"
                   allowFullScreen
                   loading="eager"
                   onLoad={() => setModelLoaded(true)}
                   className="w-full h-full border-0 block"
                 />
+              ) : (
+                <iframe
+                  ref={iframeRef}
+                  title={
+                    isEn
+                      ? `${vehicleName} Interactive 3D Model`
+                      : `مجسم ثلاثي الأبعاد تفاعلي — ${vehicleName}`
+                  }
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  allowFullScreen
+                  className="w-full h-full border-0 block"
+                />
+              )}
 
-                {/* Smooth Studio Loading Overlay until WebGL scene initializes */}
-                <div
-                  className={cn(
-                    "absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#2b1133_0%,#120616_75%)] transition-opacity duration-500",
-                    modelLoaded ? "opacity-0 pointer-events-none" : "opacity-100"
-                  )}
-                >
-                  <div className="relative w-44 h-28 opacity-45">
-                    <Image
-                      src={studioImage}
-                      alt={studioAlt}
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
-                  <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1c0b22]/90 border border-[#f9cc10]/40 text-white text-xs font-semibold shadow-lg">
-                    <span className="w-3.5 h-3.5 rounded-full border-2 border-[#f9cc10] border-t-transparent animate-spin" />
-                    <span>
-                      {isEn
-                        ? "Loading 3D vehicle..."
-                        : "جارٍ تحميل المجسم ثلاثي الأبعاد..."}
-                    </span>
-                  </div>
+              {/* Smooth Studio Loading Overlay until WebGL scene initializes */}
+              <div
+                className={cn(
+                  "absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(ellipse_at_50%_35%,#2b1133_0%,#120616_75%)] transition-opacity duration-500",
+                  modelLoaded ? "opacity-0 pointer-events-none" : "opacity-100"
+                )}
+              >
+                <div className="relative w-44 h-28 opacity-45">
+                  <Image
+                    src={studioImage}
+                    alt={studioAlt}
+                    fill
+                    className="object-contain"
+                  />
                 </div>
-
-                {/* Non-blocking Orbit Hint */}
-                <div className="pointer-events-none absolute bottom-10 sm:bottom-11 start-4 z-20">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#120616]/85 text-white/90 border border-white/15 backdrop-blur-md shadow-md">
-                    <MoveHorizontal className="w-3.5 h-3.5 text-[#f9cc10]" aria-hidden="true" />
-                    <span>
-                      {isEn
-                        ? "Drag to orbit 360° freely • Scroll to zoom"
-                        : "اسحب لتدوير السيارة 360° بحرية • مرّر للتكبير"}
-                    </span>
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#1c0b22]/90 border border-[#f9cc10]/40 text-white text-xs font-semibold shadow-lg">
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-[#f9cc10] border-t-transparent animate-spin" />
+                  <span>
+                    {isEn
+                      ? "Loading 3D vehicle..."
+                      : "جارٍ تحميل المجسم ثلاثي الأبعاد..."}
                   </span>
                 </div>
-              </>
-            ) : (
-              /* Fallback if sketchfabUid is absent */
-              <div className="w-full h-full flex items-center justify-center p-6 pb-12">
-                <Image
-                  src={studioImage}
-                  alt={studioAlt}
-                  width={1200}
-                  height={800}
-                  className="w-full h-full max-h-[300px] object-contain"
-                />
               </div>
-            )}
-          </div>
-        )}
+
+              {/* Zero-Reload Floating 3D Camera Angle Presets + Hint */}
+              <div className="pointer-events-none absolute bottom-10 sm:bottom-11 inset-x-3 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#120616]/85 text-white/90 border border-white/15 backdrop-blur-md shadow-md">
+                  <MoveHorizontal className="w-3.5 h-3.5 text-[#f9cc10]" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? "Drag to orbit 360° • Scroll to zoom"
+                      : "اسحب للتدوير 360° • مرّر للتكبير"}
+                  </span>
+                </span>
+
+                {apiReady && (
+                  <div className="pointer-events-auto inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#120616]/88 border border-white/15 backdrop-blur-md shadow-lg">
+                    {(
+                      [
+                        { id: "hero", ar: "رئيسية", en: "Hero" },
+                        { id: "side", ar: "جانبية 90°", en: "Side" },
+                        { id: "rear", ar: "خلفية 180°", en: "Rear" },
+                        { id: "opposite", ar: "الجانب الآخر", en: "Opposite" },
+                        { id: "top", ar: "منظور علوي", en: "Top 3/4" },
+                      ] as { id: PresetId; ar: string; en: string }[]
+                    ).map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => moveCameraPreset(preset.id)}
+                        className={cn(
+                          "px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer",
+                          activePreset === preset.id
+                            ? "bg-[#f9cc10] text-[#321537]"
+                            : "text-white/85 hover:text-white hover:bg-white/10"
+                        )}
+                      >
+                        {isEn ? preset.en : preset.ar}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="w-full h-full flex items-center justify-center p-6 pb-12">
+              <Image
+                src={studioImage}
+                alt={studioAlt}
+                width={1200}
+                height={800}
+                className="w-full h-full max-h-[300px] object-contain"
+              />
+            </div>
+          )}
+        </div>
 
         {/* Viewport: FULL-FRAME UNCROPPED INTERIOR VIEW */}
         {mode === "interior" && showcase360?.interior && (
@@ -410,7 +983,7 @@ export function Vehicle360Viewer({
             onPointerUp={handleInteriorPointerUp}
             onPointerCancel={handleInteriorPointerUp}
             className={cn(
-              "relative h-[340px] sm:h-[410px] lg:h-[460px] bg-[#0d0510] overflow-hidden select-none touch-none flex items-center justify-center",
+              "relative h-[340px] sm:h-[415px] lg:h-[465px] bg-[#0d0510] overflow-hidden select-none touch-none flex items-center justify-center",
               interiorZoomed
                 ? isPanning
                   ? "cursor-grabbing"
@@ -418,7 +991,6 @@ export function Vehicle360Viewer({
                 : "cursor-default"
             )}
           >
-            {/* Full-Frame 1x Uncropped Interior Photo (zoom & pan only when user zooms in) */}
             <div
               className="relative w-full h-full flex items-center justify-center"
               style={{
@@ -448,7 +1020,6 @@ export function Vehicle360Viewer({
               )}
             </div>
 
-            {/* Minimal Clean Caption Pill */}
             <div className="absolute bottom-11 sm:bottom-12 inset-x-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#16091a]/88 text-white backdrop-blur-sm border border-white/10">
                 {isEn
@@ -464,9 +1035,9 @@ export function Vehicle360Viewer({
           </div>
         )}
 
-        {/* Viewport: PHOTO GALLERY (100% same vehicle photos only) */}
+        {/* Viewport: PHOTO GALLERY */}
         {mode === "gallery" && (
-          <div className="relative h-[340px] sm:h-[410px] lg:h-[460px] flex items-center justify-center pb-11 sm:pb-12">
+          <div className="relative h-[340px] sm:h-[415px] lg:h-[465px] flex items-center justify-center pb-11 sm:pb-12">
             <Image
               src={currentGallery.src}
               alt={currentGallery.alt}
@@ -555,9 +1126,13 @@ export function Vehicle360Viewer({
                 type="button"
                 onClick={() => {
                   if (isInteriorThumb) {
-                    setPan({ x: 0, y: 0 });
-                    setInteriorZoomed(false);
-                    setMode("interior");
+                    if (mode === "exterior") {
+                      handleEnterCabin();
+                    } else {
+                      setPan({ x: 0, y: 0 });
+                      setInteriorZoomed(false);
+                      setMode("interior");
+                    }
                   } else {
                     setGalleryIndex(idx);
                     setMode("gallery");
