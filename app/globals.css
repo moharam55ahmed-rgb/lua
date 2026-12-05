@@ -1907,17 +1907,43 @@
     align-self: stretch;
   }
 
+  .lua-hero-stage {
+    display: flex;
+    flex-direction: column;
+    background: var(--lua-plum);
+    padding-top: var(--lua-header-h);
+  }
+
+  .lua-hero {
+    display: contents;
+  }
+
+  .lua-hero__media {
+    order: 1;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 200px;
+    max-height: 250px;
+    overflow: hidden;
+  }
+
+  .lua-booking {
+    order: 2;
+    margin-top: -26px;
+    position: relative;
+    z-index: 5;
+    color: var(--lua-ink);
+  }
+
   .lua-hero__content {
-    padding-top: 16px;
-    padding-bottom: 48px;
+    order: 3;
+    padding-top: 24px;
+    padding-bottom: 44px;
+    color: var(--lua-white);
   }
 
   .lua-hero__actions .lua-btn {
     flex: 1 1 auto;
-  }
-
-  .lua-booking {
-    margin-top: -22px;
   }
 
   .lua-booking__panel {

@@ -83,7 +83,7 @@ export function HomeClient() {
     type: "general",
   });
 
-  const heroRef = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const bookingRef = useRef<HTMLElement>(null);
   const fleetRef = useRef<HTMLElement>(null);
 
@@ -157,13 +157,13 @@ export function HomeClient() {
 
   return (
     <>
-      {/* ============ HERO ============ */}
-      <section
-        className="lua-hero"
-        id="home"
-        ref={heroRef}
-        aria-labelledby="lua-hero-title"
-      >
+      <div className="lua-hero-stage" ref={heroRef}>
+        {/* ============ HERO ============ */}
+        <section
+          className="lua-hero"
+          id="home"
+          aria-labelledby="lua-hero-title"
+        >
         <motion.div
           className="lua-hero__media will-change-transform"
           style={{ y: heroBgY, scale: heroBgScale }}
@@ -451,6 +451,7 @@ export function HomeClient() {
           </form>
         </div>
       </motion.section>
+      </div>
 
       {/* ============ MANUFACTURER LOGOS ============ */}
       <BrandsSection />
