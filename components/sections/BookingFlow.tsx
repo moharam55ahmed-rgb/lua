@@ -41,6 +41,7 @@ import {
 } from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
+import { DatePickerField } from "@/components/DatePickerField";
 import type { CouponRecord } from "@/types";
 
 const PAYMENT_LOGO_MAP = {
@@ -846,22 +847,21 @@ export function BookingFlow() {
                     />
                     {isEn ? "Pickup Date" : "تاريخ الاستلام"}
                   </label>
-                  <input
+                  <DatePickerField
                     id="bk-pickup-date"
-                    type="date"
-                    min={today}
+                    variant="input"
                     value={pickupDate}
-                    onChange={(e) => {
-                      setPickupDate(e.target.value);
+                    minDate={today}
+                    rangeStart={pickupDate}
+                    rangeEnd={returnDate}
+                    invalid={Boolean(errors.pickupDate)}
+                    onChange={(next) => {
+                      setPickupDate(next);
                       setErrors((p) => ({ ...p, pickupDate: undefined }));
-                      if (returnDate < e.target.value) {
-                        setReturnDate(addDaysISO(e.target.value, 1));
+                      if (next && returnDate < next) {
+                        setReturnDate(addDaysISO(next, 1));
                       }
                     }}
-                    className={cn(
-                      "lua-input-field",
-                      errors.pickupDate && "is-invalid"
-                    )}
                   />
                   {errors.pickupDate && (
                     <p className="mt-1 text-xs text-[#b42318]">
@@ -909,19 +909,18 @@ export function BookingFlow() {
                     />
                     {isEn ? "Return Date" : "تاريخ التسليم"}
                   </label>
-                  <input
+                  <DatePickerField
                     id="bk-return-date"
-                    type="date"
-                    min={pickupDate || today}
+                    variant="input"
                     value={returnDate}
-                    onChange={(e) => {
-                      setReturnDate(e.target.value);
+                    minDate={pickupDate || today}
+                    rangeStart={pickupDate}
+                    rangeEnd={returnDate}
+                    invalid={Boolean(errors.returnDate)}
+                    onChange={(next) => {
+                      setReturnDate(next);
                       setErrors((p) => ({ ...p, returnDate: undefined }));
                     }}
-                    className={cn(
-                      "lua-input-field",
-                      errors.returnDate && "is-invalid"
-                    )}
                   />
                   {errors.returnDate && (
                     <p className="mt-1 text-xs text-[#b42318]">

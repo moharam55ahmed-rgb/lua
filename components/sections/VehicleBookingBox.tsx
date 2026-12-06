@@ -27,6 +27,7 @@ import { PaymentBadges } from "@/components/PaymentBadges";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
+import { DatePickerField } from "@/components/DatePickerField";
 
 interface VehicleBookingBoxProps {
   vehicle: Vehicle;
@@ -249,18 +250,19 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
               <Calendar className="w-4 h-4 text-[#823690]" aria-hidden="true" />
               {isEn ? "Pick-up Date" : "الاستلام"}
             </label>
-            <input
+            <DatePickerField
               id="detail-pickup"
-              type="date"
-              min={today}
+              variant="input"
               value={pickup}
-              onChange={(e) => {
-                setPickup(e.target.value);
-                if (dropoff < e.target.value) {
-                  setDropoff(addDaysISO(e.target.value, 1));
+              minDate={today}
+              rangeStart={pickup}
+              rangeEnd={dropoff}
+              onChange={(next) => {
+                setPickup(next);
+                if (next && dropoff < next) {
+                  setDropoff(addDaysISO(next, 1));
                 }
               }}
-              className="lua-input-field text-sm"
             />
           </div>
           <div>
@@ -271,13 +273,15 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
               <Calendar className="w-4 h-4 text-[#823690]" aria-hidden="true" />
               {isEn ? "Return Date" : "التسليم"}
             </label>
-            <input
+            <DatePickerField
               id="detail-dropoff"
-              type="date"
-              min={pickup || today}
+              variant="input"
+              align="end"
               value={dropoff}
-              onChange={(e) => setDropoff(e.target.value)}
-              className="lua-input-field text-sm"
+              minDate={pickup || today}
+              rangeStart={pickup}
+              rangeEnd={dropoff}
+              onChange={(next) => setDropoff(next)}
             />
           </div>
         </div>

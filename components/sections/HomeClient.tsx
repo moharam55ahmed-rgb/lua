@@ -25,12 +25,14 @@ import {
 import { FLEET_CATEGORIES } from "@/data/site";
 import type { FleetCategoryId, Service, Vehicle } from "@/types";
 import {
+  addDaysISO,
   buildWhatsAppUrl,
   cn,
   formatArabicDate,
   getCategoryLabel,
   todayISO,
 } from "@/lib/utils";
+import { DatePickerField } from "@/components/DatePickerField";
 import { BrandsSection } from "@/components/sections/BrandsSection";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { VehicleModal } from "@/components/VehicleModal";
@@ -374,17 +376,24 @@ export function HomeClient() {
                 {isEn ? "Pickup Date" : "تاريخ الاستلام"}
               </label>
               <div className="lua-field__control">
-                <input
-                  type="date"
+                <DatePickerField
                   id="home-pickup"
-                  name="pickup"
-                  min={minDate}
+                  variant="hero"
                   value={pickup}
-                  onChange={(e) => {
-                    setPickup(e.target.value);
+                  minDate={minDate}
+                  rangeStart={pickup}
+                  rangeEnd={dropoff}
+                  placeholderAr="اختر تاريخ الاستلام"
+                  placeholderEn="Select pickup date"
+                  invalid={Boolean(errors.pickup)}
+                  ariaDescribedBy="home-pickup-error"
+                  onChange={(next) => {
+                    setPickup(next);
                     setErrors((prev) => ({ ...prev, pickup: undefined }));
+                    if (next && (!dropoff || dropoff < next)) {
+                      setDropoff(addDaysISO(next, 1));
+                    }
                   }}
-                  aria-describedby="home-pickup-error"
                 />
               </div>
               {errors.pickup && (
@@ -410,17 +419,21 @@ export function HomeClient() {
                 {isEn ? "Return Date" : "تاريخ التسليم"}
               </label>
               <div className="lua-field__control">
-                <input
-                  type="date"
+                <DatePickerField
                   id="home-dropoff"
-                  name="dropoff"
-                  min={pickup || minDate}
+                  variant="hero"
                   value={dropoff}
-                  onChange={(e) => {
-                    setDropoff(e.target.value);
+                  minDate={pickup || minDate}
+                  rangeStart={pickup}
+                  rangeEnd={dropoff}
+                  placeholderAr="اختر تاريخ التسليم"
+                  placeholderEn="Select return date"
+                  invalid={Boolean(errors.dropoff)}
+                  ariaDescribedBy="home-dropoff-error"
+                  onChange={(next) => {
+                    setDropoff(next);
                     setErrors((prev) => ({ ...prev, dropoff: undefined }));
                   }}
-                  aria-describedby="home-dropoff-error"
                 />
               </div>
               {errors.dropoff && (

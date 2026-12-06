@@ -508,7 +508,7 @@
    ========================================================= */
 .lua-booking {
   position: relative;
-  z-index: 5;
+  z-index: 25;
   margin-top: -72px;
 }
 
@@ -537,7 +537,9 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.lua-field:focus-within {
+.lua-field:focus-within,
+.lua-field:has([aria-expanded="true"]) {
+  z-index: 30;
   border-color: var(--lua-purple);
   box-shadow: 0 0 0 3px rgba(130, 54, 144, 0.12);
 }
@@ -1931,7 +1933,7 @@
     order: 2;
     margin-top: -26px;
     position: relative;
-    z-index: 5;
+    z-index: 25;
     color: var(--lua-ink);
   }
 
