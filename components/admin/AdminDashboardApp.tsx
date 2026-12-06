@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
   Briefcase,
   CalendarCheck,
   Car,
@@ -23,6 +24,7 @@ import {
   ShieldAlert,
   Star,
   Sun,
+  TicketPercent,
   Users,
   X,
 } from "lucide-react";
@@ -33,6 +35,8 @@ import { OverviewPanel, type AdminTabId } from "@/components/admin/OverviewPanel
 import { VehiclesPanel } from "@/components/admin/VehiclesPanel";
 import { VehicleEditorModal } from "@/components/admin/VehicleEditorModal";
 import { BookingsPanel } from "@/components/admin/BookingsPanel";
+import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
+import { CouponsPanel } from "@/components/admin/CouponsPanel";
 import { InquiriesPanel } from "@/components/admin/InquiriesPanel";
 import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
 import { ServicesPanel } from "@/components/admin/ServicesPanel";
@@ -54,6 +58,7 @@ import type {
   BookingRecord,
   Brand,
   CityItem,
+  CouponRecord,
   DashboardStats,
   InquiryRecord,
 } from "@/types";
@@ -68,8 +73,16 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
     subtitle: "أضف السيارات وارفع صورها واربط كل سيارة بمجسم 3D تفاعلي",
   },
   bookings: {
-    title: "طلبات الحجز",
-    subtitle: "مراجعة الحجوزات وتأكيدها والتواصل مع العملاء",
+    title: "طلبات الحجز وتصدير الإكسيل",
+    subtitle: "مراجعة الحجوزات وتصدير شيتات Excel حسب التاريخ والتواصل عبر واتساب",
+  },
+  analytics: {
+    title: "التحليلات والعملاء المتكررين",
+    subtitle: "أكثر السيارات طلباً، تقارير الإيرادات، واكتشاف العملاء المتكررين لمكافأتهم",
+  },
+  coupons: {
+    title: "كوبونات الخصم والولاء",
+    subtitle: "إنشاء أكواد خصم عامة أو مخصصة لعملاء متكررين وإرسالها عبر واتساب",
   },
   inquiries: {
     title: "رسائل التواصل",
@@ -92,8 +105,8 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
     subtitle: "تعديل كل نصوص وصور صفحات من نحن وتواصل معنا بالعربي والإنجليزي",
   },
   payments: {
-    title: "بوابات الدفع والتقسيط",
-    subtitle: "إعداد وتفعيل تابي وتمارا وتاب وميسر ومفاتيح الربط من قاعدة البيانات",
+    title: "الدفع والضريبة والخدمات الإضافية",
+    subtitle: "تعديل نسبة الضريبة والخدمات الإضافية للحجز، وإدارة بوابات الدفع والتقسيط",
   },
   seo: {
     title: "تحسين محركات البحث (SEO)",
@@ -113,6 +126,8 @@ const TAB_PERMISSION_MAP: Record<AdminTabId, AdminPermission> = {
   overview: "dashboard",
   vehicles: "vehicles",
   bookings: "bookings",
+  analytics: "analytics",
+  coupons: "coupons",
   inquiries: "inquiries",
   reviews: "reviews",
   services: "services",
@@ -155,6 +170,15 @@ export function AdminDashboardApp() {
   const [brands, setBrands] = useState<Brand[]>([]);
   const [faqs, setFaqs] = useState<AdminFaqGroupRecord[]>([]);
   const [users, setUsers] = useState<AdminUserRecord[]>([]);
+  const [coupons, setCoupons] = useState<CouponRecord[]>([]);
+  const [prefillCouponCustomer, setPrefillCouponCustomer] = useState<{
+    name: string;
+    phone: string;
+    email?: string | null;
+  } | null>(null);
+  const [paymentsSubTab, setPaymentsSubTab] = useState<"pricing" | "gateways">(
+    "pricing"
+  );
 
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] =
@@ -224,7 +248,7 @@ export function AdminDashboardApp() {
         }
       };
 
-      const [dash, vehs, bks, inqs, revs, srvs, cts, brs, fqs, usrs] =
+      const [dash, vehs, bks, inqs, revs, srvs, cts, brs, fqs, usrs, cpns] =
         await Promise.all([
           safe("dashboard", () => adminApi.getDashboard(), stats),
           safe("vehicles", () => adminApi.getVehicles(), []),
@@ -236,6 +260,7 @@ export function AdminDashboardApp() {
           safe("catalog", () => adminApi.getBrands(), []),
           safe("catalog", () => adminApi.getFaqs(), []),
           safe("users", () => adminApi.getUsers(), []),
+          safe("coupons", () => adminApi.getCoupons(), []),
         ]);
 
       setStats(dash);
@@ -248,6 +273,7 @@ export function AdminDashboardApp() {
       setBrands(brs);
       setFaqs(fqs);
       setUsers(usrs);
+      setCoupons(cpns);
     } catch (err) {
       notify(
         err instanceof Error ? err.message : "تعذر تحديث بيانات لوحة التحكم.",
@@ -322,9 +348,16 @@ export function AdminDashboardApp() {
     { id: "vehicles", label: "الأسطول والـ 3D", icon: Car },
     {
       id: "bookings",
-      label: "الحجوزات",
+      label: "الحجوزات والإكسيل",
       icon: CalendarCheck,
       badge: pendingCount || undefined,
+    },
+    { id: "analytics", label: "التحليلات والعملاء", icon: BarChart3 },
+    {
+      id: "coupons",
+      label: "كوبونات الخصم",
+      icon: TicketPercent,
+      badge: coupons.length || undefined,
     },
     {
       id: "inquiries",
@@ -336,11 +369,19 @@ export function AdminDashboardApp() {
     { id: "services", label: "الخدمات (AR / EN)", icon: Briefcase },
     { id: "catalog", label: "المدن والبراندات والأسئلة", icon: Layers },
     { id: "pages", label: "صفحات: من نحن / تواصل", icon: FileEdit },
-    { id: "payments", label: "بوابات الدفع والتقسيط", icon: CreditCard },
+    { id: "payments", label: "الدفع والضريبة والإضافات", icon: CreditCard },
     { id: "seo", label: "تحسين محركات البحث SEO", icon: Globe },
     { id: "users", label: "المستخدمون والصلاحيات", icon: Users },
     { id: "settings", label: "الهوية والسياسات وحسابي", icon: Settings },
   ];
+
+  const openCouponForCustomer = useCallback(
+    (customer: { name: string; phone: string; email?: string | null }) => {
+      setPrefillCouponCustomer(customer);
+      setActiveTab("coupons");
+    },
+    []
+  );
 
   const navItems = allNavItems.filter(
     (item) => item.id === "settings" || hasPerm(TAB_PERMISSION_MAP[item.id])
@@ -593,6 +634,41 @@ export function AdminDashboardApp() {
                 setBookings((prev) => prev.filter((b) => b.id !== id));
                 void adminApi.getDashboard().then(setStats);
               }}
+              onGrantCoupon={
+                hasPerm("coupons") ? openCouponForCustomer : undefined
+              }
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "analytics" && hasPerm("analytics") && (
+            <AnalyticsPanel
+              onCreateCouponForCustomer={(cust) => {
+                if (hasPerm("coupons")) {
+                  openCouponForCustomer(cust);
+                } else {
+                  notify("لا تملك صلاحية إنشاء الكوبونات.", true);
+                }
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "coupons" && hasPerm("coupons") && (
+            <CouponsPanel
+              coupons={coupons}
+              prefillCustomer={prefillCouponCustomer}
+              onClearPrefill={() => setPrefillCouponCustomer(null)}
+              onSaved={(saved, isNew) => {
+                setCoupons((prev) =>
+                  isNew
+                    ? [saved, ...prev]
+                    : prev.map((c) => (c.id === saved.id ? saved : c))
+                );
+              }}
+              onDeleted={(id) => {
+                setCoupons((prev) => prev.filter((c) => c.id !== id));
+              }}
               onNotify={notify}
             />
           )}
@@ -656,6 +732,14 @@ export function AdminDashboardApp() {
               onPageSaved={() => {
                 void refreshPublicSite();
               }}
+              onOpenPricingSettings={
+                hasPerm("payments")
+                  ? () => {
+                      setPaymentsSubTab("pricing");
+                      setActiveTab("payments");
+                    }
+                  : undefined
+              }
               onNotify={notify}
             />
           )}
@@ -692,6 +776,7 @@ export function AdminDashboardApp() {
 
           {activeTab === "payments" && hasPerm("payments") && (
             <PaymentsPanel
+              initialSubTab={paymentsSubTab}
               onSaved={() => {
                 void refreshPublicSite();
               }}

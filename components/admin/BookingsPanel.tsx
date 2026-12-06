@@ -1,7 +1,17 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Eye, Search, Trash2, X } from "lucide-react";
+import {
+  Calendar,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  Repeat,
+  Search,
+  TicketPercent,
+  Trash2,
+  X,
+} from "lucide-react";
 import { adminApi } from "@/lib/api";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -11,6 +21,11 @@ interface BookingsPanelProps {
   bookings: BookingRecord[];
   onUpdated: (booking: BookingRecord) => void;
   onDeleted: (id: number) => void;
+  onGrantCoupon?: (customer: {
+    name: string;
+    phone: string;
+    email?: string | null;
+  }) => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -29,32 +44,161 @@ const STATUS_STYLE: Record<BookingRecord["status"], string> = {
   cancelled: "bg-red-50 text-red-700 border-red-200",
 };
 
+function normalizePhone(phone?: string | null): string {
+  let digits = (phone || "").replace(/\D+/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("00966") && digits.length >= 14) {
+    digits = digits.slice(5);
+  } else if (digits.startsWith("966") && digits.length >= 12) {
+    digits = digits.slice(3);
+  } else if (digits.startsWith("05") && digits.length === 10) {
+    digits = digits.slice(1);
+  }
+  return digits;
+}
+
+function isoOffsetDays(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export function BookingsPanel({
   bookings,
   onUpdated,
   onDeleted,
+  onGrantCoupon,
   onNotify,
 }: BookingsPanelProps) {
   const [statusFilter, setStatusFilter] = useState<
     BookingRecord["status"] | "all"
   >("all");
   const [query, setQuery] = useState("");
+  const [dateBy, setDateBy] = useState<"pickup_date" | "created_at">("pickup_date");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [exporting, setExporting] = useState<"xls" | "csv" | null>(null);
+
   const [selected, setSelected] = useState<BookingRecord | null>(null);
   const [adminNotes, setAdminNotes] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
+  const repeatMap = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const b of bookings) {
+      const key =
+        normalizePhone(b.customerPhone) ||
+        (b.customerEmail || "").trim().toLowerCase() ||
+        b.customerName;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [bookings]);
+
+  const getCustomerCount = (b: BookingRecord) => {
+    const key =
+      normalizePhone(b.customerPhone) ||
+      (b.customerEmail || "").trim().toLowerCase() ||
+      b.customerName;
+    return repeatMap.get(key) ?? 1;
+  };
+
+  const applyPreset = (preset: "all" | "today" | "week" | "thisMonth" | "lastMonth") => {
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    if (preset === "all") {
+      setFromDate("");
+      setToDate("");
+    } else if (preset === "today") {
+      setFromDate(today);
+      setToDate(today);
+    } else if (preset === "week") {
+      setFromDate(isoOffsetDays(-7));
+      setToDate(today);
+    } else if (preset === "thisMonth") {
+      const start = new Date(now.getFullYear(), now.getMonth(), 1)
+        .toISOString()
+        .slice(0, 10);
+      const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+        .toISOString()
+        .slice(0, 10);
+      setFromDate(start);
+      setToDate(end);
+    } else if (preset === "lastMonth") {
+      const start = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+        .toISOString()
+        .slice(0, 10);
+      const end = new Date(now.getFullYear(), now.getMonth(), 0)
+        .toISOString()
+        .slice(0, 10);
+      setFromDate(start);
+      setToDate(end);
+    }
+  };
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return bookings.filter((b) => {
       if (statusFilter !== "all" && b.status !== statusFilter) return false;
+
+      const targetDate =
+        dateBy === "created_at"
+          ? (b.createdAt ?? "").slice(0, 10)
+          : (b.pickupDate ?? "").slice(0, 10);
+
+      if (fromDate && (!targetDate || targetDate < fromDate)) return false;
+      if (toDate && (!targetDate || targetDate > toDate)) return false;
+
       if (q) {
-        const hay = `${b.reference} ${b.customerName} ${b.customerPhone} ${b.vehicleName} ${b.city}`.toLowerCase();
+        const hay =
+          `${b.reference} ${b.customerName} ${b.customerPhone} ${b.vehicleName} ${b.city} ${b.couponCode ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [bookings, statusFilter, query]);
+  }, [bookings, statusFilter, query, dateBy, fromDate, toDate]);
+
+  const filteredTotal = useMemo(
+    () =>
+      filtered
+        .filter((b) => b.status !== "cancelled")
+        .reduce((sum, b) => sum + b.total, 0),
+    [filtered]
+  );
+
+  const handleExport = async (format: "xls" | "csv") => {
+    setExporting(format);
+    try {
+      const { blob, filename } = await adminApi.exportBookings({
+        from: fromDate || undefined,
+        to: toDate || undefined,
+        date_by: dateBy,
+        status: statusFilter,
+        format,
+      });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      onNotify(
+        format === "xls"
+          ? `تم تصدير شيت الإكسيل (${filtered.length} حجز) بنجاح.`
+          : `تم تصدير ملف CSV بنجاح.`
+      );
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : "تعذر تصدير ملف الحجوزات.",
+        true
+      );
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const handleStatusChange = async (
     bk: BookingRecord,
@@ -96,7 +240,8 @@ export function BookingsPanel({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      {/* Status Tabs + Search */}
       <div className="rounded-2xl bg-white border border-[#321537]/10 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {STATUS_TABS.map((t) => (
@@ -127,9 +272,135 @@ export function BookingsPanel({
         </div>
       </div>
 
+      {/* Date Range Filter & Excel Export Bar */}
+      <div className="rounded-2xl bg-white border border-[#321537]/10 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#321537]">
+              <Calendar className="w-4 h-4 text-[#823690]" />
+              <span>تصفية وتصدير الإكسيل حسب التاريخ:</span>
+            </span>
+
+            {[
+              { id: "all", label: "كل الأوقات" },
+              { id: "today", label: "اليوم" },
+              { id: "week", label: "آخر 7 أيام" },
+              { id: "thisMonth", label: "هذا الشهر" },
+              { id: "lastMonth", label: "الشهر الماضي" },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() =>
+                  applyPreset(
+                    p.id as "all" | "today" | "week" | "thisMonth" | "lastMonth"
+                  )
+                }
+                className="px-2.5 py-1.5 rounded-lg bg-[#f6f3f7] hover:bg-[#ebe4ee] text-[#321537] text-[11px] font-bold cursor-pointer"
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void handleExport("xls")}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs disabled:opacity-60 cursor-pointer"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>
+                {exporting === "xls"
+                  ? "جاري تجهيز الشيت..."
+                  : "تصدير شيت إكسيل (.xls)"}
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={exporting !== null}
+              onClick={() => void handleExport("csv")}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6f3f7] hover:bg-[#ebe4ee] text-[#321537] text-xs font-bold disabled:opacity-60 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-[#321537]/8 text-xs">
+          <div>
+            <label className="block text-[11px] font-bold text-[#6c5c71] mb-1">
+              نوع التاريخ
+            </label>
+            <select
+              value={dateBy}
+              onChange={(e) =>
+                setDateBy(e.target.value as "pickup_date" | "created_at")
+              }
+              className="rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-3 py-1.5 font-semibold"
+            >
+              <option value="pickup_date">تاريخ الاستلام</option>
+              <option value="created_at">تاريخ إنشاء الطلب</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#6c5c71] mb-1">
+              من تاريخ
+            </label>
+            <input
+              type="date"
+              dir="ltr"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              className="rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-3 py-1.5"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold text-[#6c5c71] mb-1">
+              إلى تاريخ
+            </label>
+            <input
+              type="date"
+              dir="ltr"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              className="rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-3 py-1.5"
+            />
+          </div>
+
+          {(fromDate || toDate) && (
+            <button
+              type="button"
+              onClick={() => applyPreset("all")}
+              className="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 font-bold cursor-pointer"
+            >
+              مسح التواريخ
+            </button>
+          )}
+
+          <div className="ms-auto flex items-center gap-3 text-[11px] text-[#6c5c71]">
+            <span>
+              النتائج المطابقة:{" "}
+              <strong className="text-[#321537]">{filtered.length}</strong> حجز
+            </span>
+            <span>
+              الإجمالي النشط:{" "}
+              <strong className="text-[#823690]">
+                {formatCurrency(filteredTotal, "ar")}
+              </strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bookings Table */}
       <div className="rounded-2xl bg-white border border-[#321537]/10 overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-sm border-collapse">
+          <table className="w-full min-w-[880px] text-sm border-collapse">
             <thead>
               <tr className="bg-[#faf8fc] border-b border-[#321537]/10 text-[#321537] text-xs font-bold">
                 <th className="text-start py-3.5 px-4">المرجع</th>
@@ -143,6 +414,8 @@ export function BookingsPanel({
             </thead>
             <tbody className="divide-y divide-[#321537]/8">
               {filtered.map((bk) => {
+                const repeatCount = getCustomerCount(bk);
+                const isRepeat = repeatCount >= 2;
                 const waUrl = buildWhatsAppUrl([
                   `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
                   `يسعدنا تأكيد حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} في ${bk.city} من ${bk.pickupDate} إلى ${bk.dropoffDate}.`,
@@ -153,7 +426,18 @@ export function BookingsPanel({
                       {bk.reference}
                     </td>
                     <td className="py-3.5 px-4">
-                      <p className="font-bold text-[#231327]">{bk.customerName}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="font-bold text-[#231327]">{bk.customerName}</p>
+                        {isRepeat && (
+                          <span
+                            title="عميل مكرر للحجوزات"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#321537] text-[#f9cc10] text-[10px] font-bold"
+                          >
+                            <Repeat className="w-2.5 h-2.5" />
+                            <span>متكرر ×{repeatCount}</span>
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-[#6c5c71]" dir="ltr">
                         {bk.customerPhone}
                       </p>
@@ -171,8 +455,17 @@ export function BookingsPanel({
                         {bk.pickupDate} → {bk.dropoffDate} ({bk.days}d)
                       </p>
                     </td>
-                    <td className="py-3.5 px-4 font-extrabold text-[#823690]">
-                      {formatCurrency(bk.total, "ar")}
+                    <td className="py-3.5 px-4">
+                      <p className="font-extrabold text-[#823690]">
+                        {formatCurrency(bk.total, "ar")}
+                      </p>
+                      {bk.couponCode && (
+                        <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
+                          <TicketPercent className="w-2.5 h-2.5" />
+                          <span dir="ltr">{bk.couponCode}</span>
+                          {bk.discountAmount ? ` (-${bk.discountAmount})` : ""}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4">
                       <select
@@ -205,6 +498,22 @@ export function BookingsPanel({
                         >
                           <Eye className="w-4 h-4" />
                         </button>
+                        {onGrantCoupon && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onGrantCoupon({
+                                name: bk.customerName,
+                                phone: bk.customerPhone,
+                                email: bk.customerEmail,
+                              })
+                            }
+                            title="منح كوبون خصم لهذا العميل"
+                            className="p-2 rounded-lg bg-[#f9cc10]/25 text-[#321537] hover:bg-[#f9cc10]/50 cursor-pointer"
+                          >
+                            <TicketPercent className="w-4 h-4" />
+                          </button>
+                        )}
                         <a
                           href={waUrl}
                           target="_blank"
@@ -301,11 +610,19 @@ export function BookingsPanel({
                 </dd>
               </div>
               <div>
-                <dt className="text-[#6c5c71]">الإجمالي + الضريبة</dt>
+                <dt className="text-[#6c5c71]">
+                  الإجمالي + الضريبة ({selected.vatRate ?? 15}%)
+                </dt>
                 <dd className="font-extrabold text-[#823690]">
                   {formatCurrency(selected.total, "ar")} (شامل الضريبة{" "}
                   {formatCurrency(selected.vat, "ar")})
                 </dd>
+                {selected.couponCode && (
+                  <p className="text-[11px] text-emerald-700 font-bold mt-0.5">
+                    كوبون {selected.couponCode}: خصم{" "}
+                    {formatCurrency(selected.discountAmount ?? 0, "ar")}
+                  </p>
+                )}
               </div>
               <div>
                 <dt className="text-[#6c5c71]">الجوال</dt>
@@ -340,23 +657,45 @@ export function BookingsPanel({
               />
             </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="px-4 py-2 rounded-xl border border-[#321537]/15 text-xs font-semibold cursor-pointer"
-              >
-                إغلاق
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  void handleStatusChange(selected, selected.status, adminNotes)
-                }
-                className="px-5 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold cursor-pointer"
-              >
-                حفظ الملاحظات
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {onGrantCoupon ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onGrantCoupon({
+                      name: selected.customerName,
+                      phone: selected.customerPhone,
+                      email: selected.customerEmail,
+                    });
+                    setSelected(null);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f9cc10]/25 text-[#321537] text-xs font-bold cursor-pointer"
+                >
+                  <TicketPercent className="w-3.5 h-3.5" />
+                  <span>منح كوبون للعميل</span>
+                </button>
+              ) : (
+                <span />
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelected(null)}
+                  className="px-4 py-2 rounded-xl border border-[#321537]/15 text-xs font-semibold cursor-pointer"
+                >
+                  إغلاق
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void handleStatusChange(selected, selected.status, adminNotes)
+                  }
+                  className="px-5 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold cursor-pointer"
+                >
+                  حفظ الملاحظات
+                </button>
+              </div>
             </div>
           </div>
         </div>

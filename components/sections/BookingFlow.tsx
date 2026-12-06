@@ -13,11 +13,14 @@ import {
   ChevronDown,
   Clock,
   CreditCard,
+  Loader2,
   MapPin,
   ShieldCheck,
+  TicketPercent,
   User,
+  X,
 } from "lucide-react";
-import { submitBooking } from "@/lib/api";
+import { submitBooking, validateCoupon } from "@/lib/api";
 import {
   addDaysISO,
   buildWhatsAppUrl,
@@ -38,6 +41,7 @@ import {
 } from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
+import type { CouponRecord } from "@/types";
 
 const PAYMENT_LOGO_MAP = {
   tabby: TabbyLogo,
@@ -142,7 +146,6 @@ const PAYMENT_OPTIONS = [
   },
 ] as const;
 
-type AddonId = (typeof ADDONS)[number]["id"];
 type PaymentId = (typeof PAYMENT_OPTIONS)[number]["id"];
 
 interface BookingErrors {
@@ -160,10 +163,27 @@ interface BookingErrors {
 
 export function BookingFlow() {
   const { locale, isEn } = useLanguage();
-  const { vehicles, vehiclesEn, cities, site, payments } = useSiteData();
+  const { vehicles, vehiclesEn, cities, site, payments, bookingPricing } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const today = todayISO();
+
+  const liveAddons = useMemo(() => {
+    const src =
+      bookingPricing?.addons && bookingPricing.addons.length > 0
+        ? bookingPricing.addons
+        : ADDONS.map((a) => ({
+            id: a.id,
+            label: a.label,
+            labelEn: a.labelEn,
+            desc: a.desc,
+            descEn: a.descEn,
+            price: a.pricePerDay,
+            flat: a.flat,
+            enabled: true,
+          }));
+    return src.filter((a) => a.enabled);
+  }, [bookingPricing]);
 
   const livePaymentOptions = useMemo(() => {
     const enabled = (payments ?? []).filter((g) => g.enabled);
@@ -206,10 +226,16 @@ export function BookingFlow() {
   const [returnTime, setReturnTime] = useState("10:00");
 
   const [vehicleSlug, setVehicleSlug] = useState(initialVehicle);
-  const [selectedAddons, setSelectedAddons] = useState<AddonId[]>(
+  const [selectedAddons, setSelectedAddons] = useState<string[]>(
     initialChauffeur ? ["chauffeur"] : []
   );
   const [paymentMethod, setPaymentMethod] = useState<PaymentId>("tabby");
+
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponRecord | null>(null);
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -246,25 +272,95 @@ export function BookingFlow() {
   const baseRental = vehicle.pricePerDay * days;
 
   const addonsCost = selectedAddons.reduce((sum, id) => {
-    const addon = ADDONS.find((a) => a.id === id);
+    const addon = liveAddons.find((a) => a.id === id);
     if (!addon) return sum;
-    return sum + (addon.flat ? addon.pricePerDay : addon.pricePerDay * days);
+    return sum + (addon.flat ? addon.price : addon.price * days);
   }, 0);
 
-  const differentCityFee = !sameReturn && returnCity !== pickupCity ? 350 : 0;
+  const differentCityFee =
+    !sameReturn && returnCity !== pickupCity
+      ? bookingPricing?.differentCityFee ?? 350
+      : 0;
   const subtotal = baseRental + addonsCost + differentCityFee;
-  const vat = Math.round(subtotal * 0.15);
-  const total = subtotal + vat;
+
+  const discountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.minOrderAmount > 0 && subtotal < appliedCoupon.minOrderAmount) {
+      return 0;
+    }
+    let disc =
+      appliedCoupon.discountType === "percentage"
+        ? Math.round((subtotal * appliedCoupon.discountValue) / 100)
+        : appliedCoupon.discountValue;
+    if (
+      appliedCoupon.discountType === "percentage" &&
+      appliedCoupon.maxDiscountAmount &&
+      appliedCoupon.maxDiscountAmount > 0
+    ) {
+      disc = Math.min(disc, appliedCoupon.maxDiscountAmount);
+    }
+    return Math.max(0, Math.min(disc, subtotal));
+  }, [appliedCoupon, subtotal]);
+
+  const taxableSubtotal = Math.max(0, subtotal - discountAmount);
+  const vatEnabled = bookingPricing?.vatEnabled ?? true;
+  const vatRate = vatEnabled ? bookingPricing?.vatRate ?? 15 : 0;
+  const vatLabel = isEn
+    ? `${bookingPricing?.vatLabelEn || "VAT"} (${vatRate}%)`
+    : `${bookingPricing?.vatLabelAr || "ضريبة القيمة المضافة"} (${vatRate}%)`;
+  const vat = vatEnabled ? Math.round(taxableSubtotal * (vatRate / 100)) : 0;
+  const total = taxableSubtotal + vat;
 
   const selectedPayment =
     livePaymentOptions.find((p) => p.id === paymentMethod) ??
     livePaymentOptions[0] ??
     PAYMENT_OPTIONS[0];
 
-  const toggleAddon = (id: AddonId) => {
+  const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
+  };
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError(
+        isEn ? "Enter a promo code first." : "أدخل كود الخصم أولًا."
+      );
+      return;
+    }
+    setCheckingCoupon(true);
+    setCouponError(null);
+    setCouponMessage(null);
+    try {
+      const res = await validateCoupon({
+        code,
+        subtotal,
+        customer_phone: phone.trim() || undefined,
+        customer_email: email.trim() || undefined,
+      });
+      setAppliedCoupon(res.coupon);
+      setCouponInput(res.coupon.code);
+      setCouponMessage(isEn ? res.messageEn : res.message);
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponError(
+        err instanceof Error
+          ? err.message
+          : isEn
+          ? "Invalid promo code."
+          : "كود الخصم غير صالح."
+      );
+    } finally {
+      setCheckingCoupon(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponMessage(null);
+    setCouponError(null);
   };
 
   const handlePickupCityChange = (nextCity: string) => {
@@ -338,12 +434,12 @@ export function BookingFlow() {
 
     try {
       const addonPayloads = selectedAddons
-        .map((id) => ADDONS.find((a) => a.id === id))
-        .filter((a): a is (typeof ADDONS)[number] => Boolean(a))
+        .map((id) => liveAddons.find((a) => a.id === id))
+        .filter((a): a is (typeof liveAddons)[number] => Boolean(a))
         .map((a) => ({
           id: a.id,
           title: a.label,
-          pricePerDay: a.pricePerDay,
+          pricePerDay: a.price,
           flat: a.flat,
         }));
 
@@ -366,6 +462,9 @@ export function BookingFlow() {
         addons: addonPayloads,
         payment_method: paymentMethod,
         subtotal,
+        coupon_code: appliedCoupon && discountAmount > 0 ? appliedCoupon.code : null,
+        discount_amount: discountAmount,
+        vat_rate: vatRate,
         vat,
         total,
         deposit: vehicle.deposit,
@@ -410,10 +509,23 @@ export function BookingFlow() {
         `• ${isEn ? "Payment Method" : "طريقة الدفع المفضلة"}: ${
           isEn ? selectedPayment.labelEn : selectedPayment.label
         }`,
-        `• ${isEn ? "Estimated Total (incl. VAT)" : "الإجمالي التقديري شامل الضريبة"}: ${formatCurrency(
-          total,
-          locale
-        )}`,
+        ...(discountAmount > 0 && appliedCoupon
+          ? [
+              `• ${isEn ? "Promo Code" : "كود الخصم"}: ${appliedCoupon.code} (-${formatCurrency(
+                discountAmount,
+                locale
+              )})`,
+            ]
+          : []),
+        `• ${
+          vatEnabled
+            ? isEn
+              ? `Estimated Total (incl. ${vatRate}% VAT)`
+              : `الإجمالي التقديري شامل الضريبة (${vatRate}%)`
+            : isEn
+            ? "Estimated Total"
+            : "الإجمالي التقديري"
+        }: ${formatCurrency(total, locale)}`,
         `• ${isEn ? "Name" : "الاسم"}: ${fullName}`,
         `• ${isEn ? "Mobile" : "الجوال"}: ${phone}`,
       ],
@@ -501,9 +613,20 @@ export function BookingFlow() {
               </div>
               <div className="p-3.5 rounded-[10px] bg-[#f6eef8] sm:col-span-2 flex items-center justify-between">
                 <dt className="font-semibold text-[#321537]">
-                  {isEn
-                    ? "Estimated Total (incl. 15% VAT)"
-                    : "الإجمالي التقديري شامل الضريبة (15%)"}
+                  {vatEnabled
+                    ? isEn
+                      ? `Estimated Total (incl. ${vatRate}% VAT)`
+                      : `الإجمالي التقديري شامل الضريبة (${vatRate}%)`
+                    : isEn
+                    ? "Estimated Total"
+                    : "الإجمالي التقديري"}
+                  {discountAmount > 0 && appliedCoupon && (
+                    <span className="block text-xs text-emerald-700 font-bold mt-0.5">
+                      {isEn
+                        ? `Coupon ${appliedCoupon.code}: -${formatCurrency(discountAmount, locale)}`
+                        : `تم خصم ${formatCurrency(discountAmount, locale)} بكوبون ${appliedCoupon.code}`}
+                    </span>
+                  )}
                 </dt>
                 <dd className="text-xl font-bold text-[#823690]">
                   {formatCurrency(total, locale)}
@@ -920,7 +1043,7 @@ export function BookingFlow() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {ADDONS.map((addon) => {
+                {liveAddons.map((addon) => {
                   const checked = selectedAddons.includes(addon.id);
                   return (
                     <label
@@ -944,7 +1067,7 @@ export function BookingFlow() {
                             {isEn ? addon.labelEn : addon.label}
                           </span>
                           <span className="text-xs font-bold text-[#823690] shrink-0">
-                            +{formatCurrency(addon.pricePerDay, locale)}
+                            +{formatCurrency(addon.price, locale)}
                             {addon.flat ? "" : isEn ? "/d" : "/يوم"}
                           </span>
                         </div>
@@ -1308,6 +1431,63 @@ export function BookingFlow() {
               </div>
             </dl>
 
+            {/* Promo / Discount Coupon */}
+            <div className="mb-4 p-3 rounded-[12px] bg-[#f7f6f8] border border-[rgba(50,21,55,0.1)] space-y-2">
+              <label
+                htmlFor="bk-coupon"
+                className="flex items-center gap-1.5 text-xs font-bold text-[#321537]"
+              >
+                <TicketPercent className="w-3.5 h-3.5 text-[#823690]" aria-hidden="true" />
+                <span>{isEn ? "Promo / Loyalty Code" : "كود خصم / كوبون الولاء"}</span>
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="bk-coupon"
+                  type="text"
+                  dir="ltr"
+                  value={couponInput}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    setCouponError(null);
+                  }}
+                  placeholder={isEn ? "e.g. LUA10" : "مثال: LUA10"}
+                  className="flex-1 min-w-0 rounded-lg border border-[rgba(50,21,55,0.16)] bg-white px-3 py-2 text-xs font-mono uppercase"
+                />
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                    className="px-3 py-2 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 cursor-pointer inline-flex items-center gap-1"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    <span>{isEn ? "Remove" : "إزالة"}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={checkingCoupon}
+                    onClick={() => void handleApplyCoupon()}
+                    className="px-3.5 py-2 rounded-lg bg-[#321537] text-[#f9cc10] text-xs font-bold hover:bg-[#491e52] disabled:opacity-60 cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    {checkingCoupon ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : null}
+                    <span>{isEn ? "Apply" : "تطبيق"}</span>
+                  </button>
+                )}
+              </div>
+              {couponMessage && (
+                <p className="text-[11px] font-semibold text-emerald-700">
+                  {couponMessage}
+                </p>
+              )}
+              {couponError && (
+                <p className="text-[11px] font-semibold text-[#b42318]">
+                  {couponError}
+                </p>
+              )}
+            </div>
+
             <dl className="space-y-2.5 text-sm mb-4">
               <div className="flex justify-between">
                 <dt className="text-[#6c5c71]">
@@ -1337,14 +1517,24 @@ export function BookingFlow() {
                   </dd>
                 </div>
               )}
-              <div className="flex justify-between">
-                <dt className="text-[#6c5c71]">
-                  {isEn ? "VAT (15%)" : "ضريبة القيمة المضافة (15%)"}
-                </dt>
-                <dd className="font-semibold text-[#231327]">
-                  {formatCurrency(vat, locale)}
-                </dd>
-              </div>
+              {discountAmount > 0 && appliedCoupon && (
+                <div className="flex justify-between text-emerald-700 font-semibold">
+                  <dt>
+                    {isEn
+                      ? `Discount (${appliedCoupon.code})`
+                      : `خصم الكوبون (${appliedCoupon.code})`}
+                  </dt>
+                  <dd>-{formatCurrency(discountAmount, locale)}</dd>
+                </div>
+              )}
+              {vatEnabled && (
+                <div className="flex justify-between">
+                  <dt className="text-[#6c5c71]">{vatLabel}</dt>
+                  <dd className="font-semibold text-[#231327]">
+                    {formatCurrency(vat, locale)}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between pt-3 border-t border-[rgba(50,21,55,0.1)] text-base font-bold text-[#321537]">
                 <dt>{isEn ? "Estimated Total" : "الإجمالي التقديري"}</dt>
                 <dd className="text-[#823690] text-lg">

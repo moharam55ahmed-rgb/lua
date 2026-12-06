@@ -23,6 +23,8 @@ export type AdminTabId =
   | "overview"
   | "vehicles"
   | "bookings"
+  | "analytics"
+  | "coupons"
   | "inquiries"
   | "reviews"
   | "services"

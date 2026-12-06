@@ -33,6 +33,8 @@ const ROLE_META: Record<
       "dashboard",
       "vehicles",
       "bookings",
+      "analytics",
+      "coupons",
       "inquiries",
       "reviews",
       "services",
@@ -46,11 +48,13 @@ const ROLE_META: Record<
   },
   manager: {
     label: "مدير تشغيل (Operations Manager)",
-    desc: "إدارة الأسطول، الحجوزات، الرسائل، التقييمات، وصفحات الموقع",
+    desc: "إدارة الأسطول، الحجوزات، التحليلات، الكوبونات، الرسائل، وصفحات الموقع",
     perms: [
       "dashboard",
       "vehicles",
       "bookings",
+      "analytics",
+      "coupons",
       "inquiries",
       "reviews",
       "services",
@@ -66,8 +70,8 @@ const ROLE_META: Record<
   },
   bookings_agent: {
     label: "موظف حجوزات (Bookings Agent)",
-    desc: "متابعة طلبات الحجز ورسائل التواصل فقط",
-    perms: ["dashboard", "bookings", "inquiries"],
+    desc: "متابعة طلبات الحجز والتحليلات والكوبونات ورسائل التواصل",
+    perms: ["dashboard", "bookings", "analytics", "coupons", "inquiries"],
   },
   viewer: {
     label: "مشاهد (Viewer)",
@@ -80,6 +84,8 @@ const PERMISSION_LABELS: Array<{ id: AdminPermission; label: string }> = [
   { id: "dashboard", label: "نظرة عامة والإحصائيات" },
   { id: "vehicles", label: "الأسطول والمجسمات 3D" },
   { id: "bookings", label: "طلبات الحجز" },
+  { id: "analytics", label: "التحليلات والعملاء المتكررين" },
+  { id: "coupons", label: "كوبونات الخصم والولاء" },
   { id: "inquiries", label: "رسائل التواصل" },
   { id: "reviews", label: "تقييمات العملاء" },
   { id: "services", label: "الخدمات" },

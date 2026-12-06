@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\Coupon;
 use App\Models\Inquiry;
 use App\Models\Review;
+use App\Models\SiteSetting;
 use App\Models\Vehicle;
 use App\Support\LuaDataTransformer;
 use Illuminate\Http\JsonResponse;
@@ -80,6 +82,49 @@ class PublicApiController extends Controller
         ]);
     }
 
+    public function validateCoupon(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'code' => 'required|string|max:40',
+            'subtotal' => 'required|integer|min:0',
+            'customer_phone' => 'nullable|string|max:60',
+            'customer_email' => 'nullable|string|max:180',
+        ]);
+
+        $code = strtoupper(trim($data['code']));
+        $coupon = Coupon::whereRaw('UPPER(code) = ?', [$code])->first();
+
+        if (! $coupon) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'كود الخصم غير موجود أو غير صحيح.',
+                'messageEn' => 'Promo code not found or invalid.',
+            ], 422);
+        }
+
+        $eval = $coupon->evaluateForBooking(
+            (int) $data['subtotal'],
+            $data['customer_phone'] ?? null,
+            $data['customer_email'] ?? null
+        );
+
+        if (! $eval['valid']) {
+            return response()->json([
+                'valid' => false,
+                'message' => $eval['message'],
+                'messageEn' => $eval['messageEn'],
+            ], 422);
+        }
+
+        return response()->json([
+            'valid' => true,
+            'discountAmount' => $eval['discount'],
+            'coupon' => LuaDataTransformer::transformCoupon($coupon),
+            'message' => $eval['message'],
+            'messageEn' => $eval['messageEn'],
+        ]);
+    }
+
     public function storeBooking(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -94,6 +139,9 @@ class PublicApiController extends Controller
             'addons' => 'nullable|array',
             'payment_method' => 'nullable|string|max:60',
             'subtotal' => 'nullable|integer|min:0',
+            'coupon_code' => 'nullable|string|max:40',
+            'discount_amount' => 'nullable|integer|min:0',
+            'vat_rate' => 'nullable|numeric|min:0|max:100',
             'vat' => 'nullable|integer|min:0',
             'total' => 'nullable|integer|min:0',
             'deposit' => 'nullable|integer|min:0',
@@ -105,6 +153,42 @@ class PublicApiController extends Controller
         ]);
 
         $vehicle = Vehicle::where('slug', $data['vehicle_slug'])->first();
+
+        $subtotal = (int) ($data['subtotal'] ?? 0);
+        $pricing = SiteSetting::where('key', 'booking_pricing')->value('value') ?? [];
+        $vatEnabled = array_key_exists('vatEnabled', $pricing) ? (bool) $pricing['vatEnabled'] : true;
+        $configuredVatRate = $vatEnabled ? (float) ($pricing['vatRate'] ?? 15) : 0.0;
+        $vatRate = array_key_exists('vat_rate', $data) && $data['vat_rate'] !== null
+            ? (float) $data['vat_rate']
+            : $configuredVatRate;
+
+        $couponCode = null;
+        $discountAmount = 0;
+
+        if (! empty($data['coupon_code'])) {
+            $code = strtoupper(trim((string) $data['coupon_code']));
+            $coupon = Coupon::whereRaw('UPPER(code) = ?', [$code])->first();
+            if ($coupon) {
+                $eval = $coupon->evaluateForBooking(
+                    $subtotal,
+                    $data['customer_phone'],
+                    $data['customer_email'] ?? null
+                );
+                if ($eval['valid']) {
+                    $couponCode = $coupon->code;
+                    $discountAmount = $eval['discount'];
+                    $coupon->increment('used_count');
+                }
+            }
+        }
+
+        $taxableSubtotal = max(0, $subtotal - $discountAmount);
+        $vat = $couponCode !== null || ! array_key_exists('vat', $data)
+            ? (int) round($taxableSubtotal * ($vatRate / 100))
+            : (int) $data['vat'];
+        $total = $couponCode !== null || ! array_key_exists('total', $data)
+            ? ($taxableSubtotal + $vat)
+            : (int) $data['total'];
 
         do {
             $ref = 'LUA-' . date('Y') . '-' . strtoupper(Str::random(5));
@@ -123,9 +207,12 @@ class PublicApiController extends Controller
             'with_chauffeur' => (bool) ($data['with_chauffeur'] ?? false),
             'addons' => $data['addons'] ?? [],
             'payment_method' => $data['payment_method'] ?? 'tabby',
-            'subtotal' => $data['subtotal'] ?? 0,
-            'vat' => $data['vat'] ?? 0,
-            'total' => $data['total'] ?? 0,
+            'subtotal' => $subtotal,
+            'coupon_code' => $couponCode,
+            'discount_amount' => $discountAmount,
+            'vat_rate' => $vatRate,
+            'vat' => $vat,
+            'total' => $total,
             'deposit' => $data['deposit'] ?? ($vehicle?->deposit ?? 0),
             'customer_name' => $data['customer_name'],
             'customer_phone' => $data['customer_phone'],

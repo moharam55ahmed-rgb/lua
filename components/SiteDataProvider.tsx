@@ -31,6 +31,7 @@ import { fetchBootstrap } from "@/lib/api";
 import { DEFAULT_SEO, mergeSeoSettings } from "@/lib/seo";
 import type {
   AboutPageCmsData,
+  BookingPricingConfig,
   BootstrapPayload,
   Brand,
   CityItem,
@@ -215,6 +216,58 @@ const DEFAULT_PAYMENTS: PublicPaymentGateway[] = [
   },
 ];
 
+const DEFAULT_BOOKING_PRICING: BookingPricingConfig = {
+  vatEnabled: true,
+  vatRate: 15,
+  vatLabelAr: "ضريبة القيمة المضافة",
+  vatLabelEn: "VAT",
+  differentCityFee: 350,
+  addons: [
+    {
+      id: "chauffeur",
+      label: "سائق محترف",
+      labelEn: "Professional Chauffeur",
+      desc: "سائق بزي رسمي طوال مدة الحجز",
+      descEn: "Uniformed chauffeur throughout your booking",
+      price: 450,
+      flat: false,
+      enabled: true,
+    },
+    {
+      id: "fullInsurance",
+      label: "تغطية تأمينية شاملة",
+      labelEn: "Full Comprehensive Insurance",
+      desc: "حماية إضافية وتقليل نسبة التحمل",
+      descEn: "Extra protection and reduced deductible",
+      price: 120,
+      flat: false,
+      enabled: true,
+    },
+    {
+      id: "airportMeet",
+      label: "استقبال وتوصيل المطار VIP",
+      labelEn: "VIP Airport Meet & Greet",
+      desc: "استقبال من صالة الوصول مع المساعدة في الأمتعة",
+      descEn: "Arrival hall reception with luggage assistance",
+      price: 250,
+      flat: true,
+      enabled: true,
+    },
+    {
+      id: "childSeat",
+      label: "مقعد أطفال آمن",
+      labelEn: "Child Safety Seat",
+      desc: "مقعد أطفال معتمد ومثبت مسبقًا",
+      descEn: "Certified child seat pre-installed",
+      price: 45,
+      flat: false,
+      enabled: true,
+    },
+  ],
+};
+
+export { DEFAULT_BOOKING_PRICING };
+
 const DEFAULT_CMS: CmsContent = {
   hero: {
     eyebrow: "لوا لتأجير السيارات",
@@ -320,6 +373,7 @@ const DEFAULT_BOOTSTRAP: BootstrapPayload = {
   legal: DEFAULT_LEGAL,
   payments: DEFAULT_PAYMENTS,
   seo: DEFAULT_SEO,
+  bookingPricing: DEFAULT_BOOKING_PRICING,
 };
 
 interface SiteDataContextValue {
@@ -337,6 +391,7 @@ interface SiteDataContextValue {
   legal: LegalCmsData;
   payments: PublicPaymentGateway[];
   seo: SeoSettingsData;
+  bookingPricing: BookingPricingConfig;
   apiConnected: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
@@ -345,6 +400,7 @@ interface SiteDataContextValue {
 
 const SiteDataContext = createContext<SiteDataContextValue>({
   ...DEFAULT_BOOTSTRAP,
+  bookingPricing: DEFAULT_BOOKING_PRICING,
   apiConnected: false,
   loading: false,
   refresh: async () => {},
@@ -406,6 +462,15 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
           legal: { ...DEFAULT_LEGAL, ...live.legal },
           payments: live.payments?.length ? live.payments : DEFAULT_PAYMENTS,
           seo: mergeSeoSettings(live.seo),
+          bookingPricing: {
+            ...DEFAULT_BOOKING_PRICING,
+            ...live.bookingPricing,
+            addons:
+              Array.isArray(live.bookingPricing?.addons) &&
+              live.bookingPricing.addons.length > 0
+                ? live.bookingPricing.addons
+                : DEFAULT_BOOKING_PRICING.addons,
+          },
         });
         setApiConnected(true);
       }
@@ -437,6 +502,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SiteDataContextValue>(
     () => ({
       ...data,
+      bookingPricing: data.bookingPricing ?? DEFAULT_BOOKING_PRICING,
       apiConnected,
       loading,
       refresh,

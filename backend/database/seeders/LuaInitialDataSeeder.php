@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Booking;
 use App\Models\Brand;
 use App\Models\City;
+use App\Models\Coupon;
 use App\Models\FaqGroup;
 use App\Models\Inquiry;
 use App\Models\Review;
@@ -431,6 +432,58 @@ class LuaInitialDataSeeder extends Seeder
                     ],
                 ],
             ],
+            'booking_pricing' => [
+                'group' => 'booking_pricing',
+                'value' => [
+                    'vatEnabled' => true,
+                    'vatRate' => 15,
+                    'vatLabelAr' => 'ضريبة القيمة المضافة',
+                    'vatLabelEn' => 'VAT',
+                    'differentCityFee' => 350,
+                    'addons' => [
+                        [
+                            'id' => 'chauffeur',
+                            'label' => 'سائق محترف',
+                            'labelEn' => 'Professional Chauffeur',
+                            'desc' => 'سائق بزي رسمي طوال مدة الحجز',
+                            'descEn' => 'Uniformed chauffeur throughout your booking',
+                            'price' => 450,
+                            'flat' => false,
+                            'enabled' => true,
+                        ],
+                        [
+                            'id' => 'fullInsurance',
+                            'label' => 'تغطية تأمينية شاملة',
+                            'labelEn' => 'Full Comprehensive Insurance',
+                            'desc' => 'حماية إضافية وتقليل نسبة التحمل',
+                            'descEn' => 'Extra protection and reduced deductible',
+                            'price' => 120,
+                            'flat' => false,
+                            'enabled' => true,
+                        ],
+                        [
+                            'id' => 'airportMeet',
+                            'label' => 'استقبال وتوصيل المطار VIP',
+                            'labelEn' => 'VIP Airport Meet & Greet',
+                            'desc' => 'استقبال من صالة الوصول مع المساعدة في الأمتعة',
+                            'descEn' => 'Arrival hall reception with luggage assistance',
+                            'price' => 250,
+                            'flat' => true,
+                            'enabled' => true,
+                        ],
+                        [
+                            'id' => 'childSeat',
+                            'label' => 'مقعد أطفال آمن',
+                            'labelEn' => 'Child Safety Seat',
+                            'desc' => 'مقعد أطفال معتمد ومثبت مسبقًا',
+                            'descEn' => 'Certified child seat pre-installed',
+                            'price' => 45,
+                            'flat' => false,
+                            'enabled' => true,
+                        ],
+                    ],
+                ],
+            ],
         ];
 
         foreach ($settingsPayload as $key => $entry) {
@@ -688,6 +741,118 @@ class LuaInitialDataSeeder extends Seeder
                 'customer_phone' => '+966 54 321 7788',
                 'customer_email' => 'sarah@example.sa',
                 'status' => 'completed',
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-1044',
+                'vehicle_id' => $vehicleIdsBySlug['mercedes-s-class'] ?? null,
+                'vehicle_slug' => 'mercedes-s-class',
+                'vehicle_name' => 'Mercedes S-Class',
+                'city' => 'الرياض',
+                'pickup_location' => 'فرع طريق الملك فهد',
+                'pickup_date' => '2026-11-20',
+                'dropoff_date' => '2026-11-22',
+                'days' => 2,
+                'with_chauffeur' => false,
+                'addons' => [
+                    ['id' => 'airportMeet', 'title' => 'استقبال وتوصيل المطار VIP', 'pricePerDay' => 250, 'flat' => true],
+                ],
+                'payment_method' => 'tap',
+                'subtotal' => 4200,
+                'coupon_code' => 'LUA10',
+                'discount_amount' => 420,
+                'vat_rate' => 15,
+                'vat' => 567,
+                'total' => 4347,
+                'deposit' => 3000,
+                'customer_name' => 'سلطان القحطاني',
+                'customer_phone' => '0551234567',
+                'customer_email' => 'sultan@example.sa',
+                'status' => 'completed',
+                'admin_notes' => 'عميل متكرر — تم تطبيق خصم LUA10.',
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-1045',
+                'vehicle_id' => $vehicleIdsBySlug['bmw-7-series'] ?? null,
+                'vehicle_slug' => 'bmw-7-series',
+                'vehicle_name' => 'BMW 7 Series',
+                'city' => 'الرياض',
+                'pickup_location' => 'مطار الملك خالد الدولي',
+                'pickup_date' => '2026-12-05',
+                'dropoff_date' => '2026-12-07',
+                'days' => 2,
+                'with_chauffeur' => true,
+                'addons' => [
+                    ['id' => 'chauffeur', 'title' => 'سائق محترف', 'pricePerDay' => 450, 'flat' => false],
+                ],
+                'payment_method' => 'tabby',
+                'subtotal' => 4300,
+                'vat_rate' => 15,
+                'vat' => 645,
+                'total' => 4945,
+                'deposit' => 3000,
+                'customer_name' => 'سلطان القحطاني',
+                'customer_phone' => '+966 55 123 4567',
+                'customer_email' => 'sultan@example.sa',
+                'status' => 'confirmed',
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-1046',
+                'vehicle_id' => $vehicleIdsBySlug['gmc-yukon'] ?? null,
+                'vehicle_slug' => 'gmc-yukon',
+                'vehicle_name' => 'GMC Yukon',
+                'city' => 'جدة',
+                'pickup_location' => 'حي الروضة',
+                'pickup_date' => '2026-12-08',
+                'dropoff_date' => '2026-12-10',
+                'days' => 2,
+                'with_chauffeur' => false,
+                'addons' => [
+                    ['id' => 'fullInsurance', 'title' => 'تغطية تأمينية شاملة', 'pricePerDay' => 120, 'flat' => false],
+                ],
+                'payment_method' => 'tamara',
+                'subtotal' => 2540,
+                'vat_rate' => 15,
+                'vat' => 381,
+                'total' => 2921,
+                'deposit' => 2500,
+                'customer_name' => 'سارة المنصور',
+                'customer_phone' => '+966 54 321 7788',
+                'customer_email' => 'sarah@example.sa',
+                'status' => 'confirmed',
+            ]);
+        }
+
+        if (Coupon::count() === 0) {
+            Coupon::create([
+                'code' => 'LUA10',
+                'title' => 'خصم ترحيبي 10% على الحجوزات',
+                'discount_type' => 'percentage',
+                'discount_value' => 10,
+                'max_discount_amount' => 500,
+                'min_order_amount' => 1000,
+                'max_uses' => 100,
+                'used_count' => 1,
+                'is_active' => true,
+                'notes' => 'كوبون عام للتسويق والمناسبات',
+            ]);
+
+            Coupon::create([
+                'code' => 'VIP-SULTAN15',
+                'title' => 'خصم ولاء خاص لسلطان القحطاني (عميل متكرر)',
+                'discount_type' => 'percentage',
+                'discount_value' => 15,
+                'max_discount_amount' => 1000,
+                'min_order_amount' => 0,
+                'max_uses' => 3,
+                'used_count' => 0,
+                'customer_name' => 'سلطان القحطاني',
+                'customer_phone' => '+966 55 123 4567',
+                'customer_email' => 'sultan@example.sa',
+                'is_active' => true,
+                'notes' => 'ممنوح تلقائياً لتكرار الحجز مع لوا',
             ]);
         }
 

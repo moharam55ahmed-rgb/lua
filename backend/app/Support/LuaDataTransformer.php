@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Booking;
 use App\Models\Brand;
 use App\Models\City;
+use App\Models\Coupon;
 use App\Models\FaqGroup;
 use App\Models\Inquiry;
 use App\Models\Review;
@@ -235,6 +236,9 @@ class LuaDataTransformer
             'addons' => $b->addons ?? [],
             'paymentMethod' => $b->payment_method,
             'subtotal' => (int) $b->subtotal,
+            'couponCode' => $b->coupon_code,
+            'discountAmount' => (int) ($b->discount_amount ?? 0),
+            'vatRate' => (float) ($b->vat_rate ?? 15),
             'vat' => (int) $b->vat,
             'total' => (int) $b->total,
             'deposit' => (int) $b->deposit,
@@ -246,6 +250,29 @@ class LuaDataTransformer
             'status' => $b->status,
             'adminNotes' => $b->admin_notes,
             'createdAt' => optional($b->created_at)->toIso8601String(),
+        ];
+    }
+
+    public static function transformCoupon(Coupon $c): array
+    {
+        return [
+            'id' => $c->id,
+            'code' => $c->code,
+            'title' => $c->title,
+            'discountType' => $c->discount_type,
+            'discountValue' => (int) $c->discount_value,
+            'maxDiscountAmount' => $c->max_discount_amount !== null ? (int) $c->max_discount_amount : null,
+            'minOrderAmount' => (int) ($c->min_order_amount ?? 0),
+            'maxUses' => $c->max_uses !== null ? (int) $c->max_uses : null,
+            'usedCount' => (int) ($c->used_count ?? 0),
+            'customerName' => $c->customer_name,
+            'customerPhone' => $c->customer_phone,
+            'customerEmail' => $c->customer_email,
+            'startsAt' => $c->starts_at,
+            'expiresAt' => $c->expires_at,
+            'isActive' => (bool) $c->is_active,
+            'notes' => $c->notes,
+            'createdAt' => optional($c->created_at)->toIso8601String(),
         ];
     }
 
@@ -281,6 +308,7 @@ class LuaDataTransformer
         $contactPage = $settings->get('contact_page')?->value ?? [];
         $servicesPage = $settings->get('services_page')?->value ?? [];
         $seo = $settings->get('seo')?->value ?? [];
+        $bookingPricing = $settings->get('booking_pricing')?->value ?? [];
         $rawPayments = $settings->get('payments')?->value ?? [];
 
         $publicPayments = [];
@@ -381,6 +409,7 @@ class LuaDataTransformer
             'reviews' => $reviews,
             'legal' => $legal,
             'seo' => $seo,
+            'bookingPricing' => $bookingPricing,
         ];
     }
 }

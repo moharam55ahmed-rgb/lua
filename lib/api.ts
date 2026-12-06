@@ -6,11 +6,13 @@ import type {
   AdminUser,
   AdminUserRecord,
   AdminVehicleRecord,
+  AnalyticsPayload,
   BookingAddonRecord,
   BookingRecord,
   BootstrapPayload,
   Brand,
   CityItem,
+  CouponRecord,
   DashboardStats,
   InquiryRecord,
   SketchfabSearchResult,
@@ -156,6 +158,25 @@ export async function fetchVehicle(slug: string): Promise<{
   });
 }
 
+export async function validateCoupon(payload: {
+  code: string;
+  subtotal: number;
+  customer_phone?: string;
+  customer_email?: string;
+}): Promise<{
+  valid: boolean;
+  discountAmount: number;
+  coupon: CouponRecord;
+  message: string;
+  messageEn: string;
+}> {
+  return apiRequest("/coupons/validate", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    timeoutMs: 8000,
+  });
+}
+
 export async function submitBooking(payload: {
   vehicle_slug: string;
   vehicle_name: string;
@@ -168,6 +189,9 @@ export async function submitBooking(payload: {
   addons: BookingAddonRecord[];
   payment_method: string;
   subtotal: number;
+  coupon_code?: string | null;
+  discount_amount?: number;
+  vat_rate?: number;
   vat: number;
   total: number;
   deposit: number;
@@ -534,6 +558,100 @@ export const adminApi = {
       { token }
     );
     return res.items;
+  },
+
+  async exportBookings(params: {
+    from?: string;
+    to?: string;
+    date_by?: "pickup_date" | "created_at";
+    status?: string;
+    format?: "xls" | "csv";
+  }): Promise<{ blob: Blob; filename: string }> {
+    const token = authTokenOrThrow();
+    const qs = new URLSearchParams();
+    if (params.from) qs.set("from", params.from);
+    if (params.to) qs.set("to", params.to);
+    if (params.date_by) qs.set("date_by", params.date_by);
+    if (params.status && params.status !== "all") qs.set("status", params.status);
+    qs.set("format", params.format ?? "xls");
+
+    const res = await fetch(`${API_BASE_URL}/admin/bookings/export?${qs.toString()}`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "*/*",
+      },
+    });
+    if (!res.ok) {
+      throw new ApiError(`HTTP ${res.status}`, res.status);
+    }
+    const cd = res.headers.get("Content-Disposition") || "";
+    const match = /filename="?([^";\n]+)"?/i.exec(cd);
+    const ext = params.format === "csv" ? "csv" : "xls";
+    const filename = match?.[1] || `lua-bookings.${ext}`;
+    const blob = await res.blob();
+    return { blob, filename };
+  },
+
+  // --- Analytics ---
+  async getAnalytics(params?: {
+    from?: string;
+    to?: string;
+    date_by?: "pickup_date" | "created_at";
+  }): Promise<AnalyticsPayload> {
+    const token = authTokenOrThrow();
+    const qs = new URLSearchParams();
+    if (params?.from) qs.set("from", params.from);
+    if (params?.to) qs.set("to", params.to);
+    if (params?.date_by) qs.set("date_by", params.date_by);
+    const query = qs.toString();
+    return apiRequest<AnalyticsPayload>(
+      `/admin/analytics${query ? `?${query}` : ""}`,
+      { token }
+    );
+  },
+
+  // --- Coupons ---
+  async getCoupons(): Promise<CouponRecord[]> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ items: CouponRecord[] }>("/admin/coupons", {
+      token,
+    });
+    return res.items;
+  },
+
+  async createCoupon(payload: Record<string, unknown>): Promise<CouponRecord> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ item: CouponRecord }>("/admin/coupons", {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    });
+    return res.item;
+  },
+
+  async updateCoupon(
+    id: number,
+    payload: Record<string, unknown>
+  ): Promise<CouponRecord> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ item: CouponRecord }>(
+      `/admin/coupons/${id}`,
+      {
+        method: "PUT",
+        token,
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.item;
+  },
+
+  async deleteCoupon(id: number) {
+    const token = authTokenOrThrow();
+    return apiRequest<{ message: string }>(`/admin/coupons/${id}`, {
+      method: "DELETE",
+      token,
+    });
   },
 
   async updateBooking(

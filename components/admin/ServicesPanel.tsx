@@ -19,6 +19,7 @@ interface ServicesPanelProps {
   onSaved: (item: AdminServiceRecord, isNew: boolean) => void;
   onDeleted: (id: number) => void;
   onPageSaved: () => void;
+  onOpenPricingSettings?: () => void;
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
@@ -34,6 +35,7 @@ export function ServicesPanel({
   onSaved,
   onDeleted,
   onPageSaved,
+  onOpenPricingSettings,
   onNotify,
 }: ServicesPanelProps) {
   const [modalOpen, setModalOpen] = useState(false);
@@ -327,6 +329,26 @@ export function ServicesPanel({
 
   return (
     <div className="space-y-5">
+      {onOpenPricingSettings && (
+        <div className="rounded-2xl bg-gradient-to-l from-[#321537] to-[#491e52] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs leading-relaxed">
+            <p className="font-bold text-[#f9cc10] text-sm">
+              تبحث عن «الخدمات الإضافية للحجز» أو «نسبة الضريبة VAT»؟
+            </p>
+            <p className="text-white/85">
+              هذا القسم لإدارة البطاقات التعريفية في صفحة <bdi dir="ltr">/services</bdi>، أما الإضافات المدفوعة في صفحة الحجز (سائق، تأمين شامل، استقبال مطار...) والضريبة فتُدار من قسم «الدفع والضريبة والإضافات».
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenPricingSettings}
+            className="px-4 py-2 rounded-xl bg-[#f9cc10] text-[#321537] text-xs font-bold hover:bg-[#ffd83d] cursor-pointer shrink-0"
+          >
+            فتح إعدادات الضريبة والخدمات الإضافية
+          </button>
+        </div>
+      )}
+
       {/* Services Page Header (AR + EN) */}
       {pageCfg && (
         <form

@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AdminAnalyticsController;
 use App\Http\Controllers\Api\AdminAuthController;
 use App\Http\Controllers\Api\AdminBookingController;
 use App\Http\Controllers\Api\AdminCmsController;
+use App\Http\Controllers\Api\AdminCouponController;
 use App\Http\Controllers\Api\AdminDashboardController;
 use App\Http\Controllers\Api\AdminInquiryController;
 use App\Http\Controllers\Api\AdminReviewController;
@@ -21,6 +23,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/vehicles', [PublicApiController::class, 'vehicles']);
     Route::get('/vehicles/{slug}', [PublicApiController::class, 'vehicle']);
     Route::post('/bookings', [PublicApiController::class, 'storeBooking']);
+    Route::post('/coupons/validate', [PublicApiController::class, 'validateCoupon']);
     Route::post('/inquiries', [PublicApiController::class, 'storeInquiry']);
     Route::post('/vehicles/{slug}/reviews', [PublicApiController::class, 'storeReview']);
 
@@ -48,9 +51,21 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::middleware('perm:bookings')->group(function () {
+            Route::get('/bookings/export', [AdminBookingController::class, 'export']);
             Route::get('/bookings', [AdminBookingController::class, 'index']);
             Route::put('/bookings/{booking}', [AdminBookingController::class, 'update']);
             Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy']);
+        });
+
+        Route::middleware('perm:analytics')->group(function () {
+            Route::get('/analytics', [AdminAnalyticsController::class, 'index']);
+        });
+
+        Route::middleware('perm:coupons')->group(function () {
+            Route::get('/coupons', [AdminCouponController::class, 'index']);
+            Route::post('/coupons', [AdminCouponController::class, 'store']);
+            Route::put('/coupons/{coupon}', [AdminCouponController::class, 'update']);
+            Route::delete('/coupons/{coupon}', [AdminCouponController::class, 'destroy']);
         });
 
         Route::middleware('perm:inquiries')->group(function () {

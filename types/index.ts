@@ -450,12 +450,35 @@ export interface BootstrapPayload {
   legal: LegalCmsData;
   payments: PublicPaymentGateway[];
   seo: SeoSettingsData;
+  bookingPricing?: BookingPricingConfig;
+}
+
+export interface BookingAddonConfig {
+  id: string;
+  label: string;
+  labelEn: string;
+  desc: string;
+  descEn: string;
+  price: number;
+  flat: boolean;
+  enabled: boolean;
+}
+
+export interface BookingPricingConfig {
+  vatEnabled: boolean;
+  vatRate: number;
+  vatLabelAr: string;
+  vatLabelEn: string;
+  differentCityFee: number;
+  addons: BookingAddonConfig[];
 }
 
 export type AdminPermission =
   | "dashboard"
   | "vehicles"
   | "bookings"
+  | "analytics"
+  | "coupons"
   | "inquiries"
   | "reviews"
   | "services"
@@ -562,6 +585,9 @@ export interface BookingRecord {
   addons: BookingAddonRecord[];
   paymentMethod: string;
   subtotal: number;
+  couponCode?: string | null;
+  discountAmount?: number;
+  vatRate?: number;
   vat: number;
   total: number;
   deposit: number;
@@ -595,4 +621,99 @@ export interface SketchfabSearchResult {
   faceCount: number;
   likeCount: number;
   embedUrl: string;
+}
+
+export interface CouponRecord {
+  id: number;
+  code: string;
+  title?: string | null;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  maxDiscountAmount?: number | null;
+  minOrderAmount: number;
+  maxUses?: number | null;
+  usedCount: number;
+  customerName?: string | null;
+  customerPhone?: string | null;
+  customerEmail?: string | null;
+  startsAt?: string | null;
+  expiresAt?: string | null;
+  isActive: boolean;
+  notes?: string | null;
+  createdAt?: string;
+}
+
+export interface AnalyticsVehicleItem {
+  vehicleSlug: string;
+  vehicleName: string;
+  bookingsCount: number;
+  confirmedCount: number;
+  totalDays: number;
+  totalRevenue: number;
+  sharePercent: number;
+}
+
+export interface AnalyticsCustomerItem {
+  key: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  bookingsCount: number;
+  confirmedCount: number;
+  totalSpent: number;
+  lastBookingDate: string;
+  favoriteVehicle: string;
+  isRepeat: boolean;
+  couponsCount: number;
+}
+
+export interface AnalyticsPayload {
+  range: {
+    from: string | null;
+    to: string | null;
+    dateBy: "pickup_date" | "created_at";
+  };
+  summary: {
+    totalBookings: number;
+    activeBookings: number;
+    pendingBookings: number;
+    cancelledBookings: number;
+    confirmedRevenue: number;
+    pipelineRevenue: number;
+    avgBookingValue: number;
+    totalDaysBooked: number;
+    conversionRate: number;
+    totalUniqueCustomers: number;
+    repeatCustomersCount: number;
+    totalDiscountGiven: number;
+    couponsUsedCount: number;
+  };
+  topVehicles: AnalyticsVehicleItem[];
+  byCity: Array<{
+    city: string;
+    bookingsCount: number;
+    totalRevenue: number;
+  }>;
+  byStatus: {
+    pending: number;
+    confirmed: number;
+    completed: number;
+    cancelled: number;
+  };
+  byPaymentMethod: Array<{
+    method: string;
+    count: number;
+    totalRevenue: number;
+  }>;
+  addonsPopularity: Array<{
+    id: string;
+    title: string;
+    count: number;
+  }>;
+  monthlyTrend: Array<{
+    month: string;
+    bookingsCount: number;
+    revenue: number;
+  }>;
+  customers: AnalyticsCustomerItem[];
 }
