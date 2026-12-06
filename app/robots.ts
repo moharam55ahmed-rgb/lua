@@ -1,12 +1,26 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/data/site";
+import { getServerSeoData } from "@/lib/seo";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const { seo, siteUrl } = await getServerSeoData();
+  const baseUrl = siteUrl.replace(/\/$/, "");
+
+  if (!seo.global.allowIndexing) {
+    return {
+      rules: {
+        userAgent: "*",
+        disallow: "/",
+      },
+      sitemap: `${baseUrl}/sitemap.xml`,
+    };
+  }
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
+      disallow: ["/admin", "/api/"],
     },
-    sitemap: `${SITE.url}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

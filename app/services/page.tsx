@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { ServicesContent } from "@/components/sections/ServicesContent";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "خدماتنا",
-  description:
-    "اكتشف خدمات لوا لتأجير السيارات: خدمة المطار، سيارة مع سائق، التأجير القصير والطويل الأجل، وتوصيل السيارة إلى موقعك في السعودية.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("services", "/services");
+}
 
 export default function ServicesPage() {
   return <ServicesContent />;

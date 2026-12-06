@@ -27,6 +27,7 @@ class User extends Authenticatable
         'catalog',
         'pages',
         'payments',
+        'seo',
         'settings',
         'users',
     ];
@@ -42,6 +43,7 @@ class User extends Authenticatable
             'services',
             'catalog',
             'pages',
+            'seo',
         ],
         'editor' => [
             'dashboard',
@@ -50,6 +52,7 @@ class User extends Authenticatable
             'catalog',
             'pages',
             'reviews',
+            'seo',
         ],
         'bookings_agent' => [
             'dashboard',

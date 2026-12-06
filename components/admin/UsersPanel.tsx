@@ -39,6 +39,7 @@ const ROLE_META: Record<
       "catalog",
       "pages",
       "payments",
+      "seo",
       "settings",
       "users",
     ],
@@ -55,12 +56,13 @@ const ROLE_META: Record<
       "services",
       "catalog",
       "pages",
+      "seo",
     ],
   },
   editor: {
     label: "محرر محتوى (Content Editor)",
     desc: "تعديل السيارات، الخدمات، المدن والبراندات، وصفحات الموقع",
-    perms: ["dashboard", "vehicles", "services", "catalog", "pages", "reviews"],
+    perms: ["dashboard", "vehicles", "services", "catalog", "pages", "reviews", "seo"],
   },
   bookings_agent: {
     label: "موظف حجوزات (Bookings Agent)",
@@ -84,6 +86,7 @@ const PERMISSION_LABELS: Array<{ id: AdminPermission; label: string }> = [
   { id: "catalog", label: "المدن والبراندات والأسئلة" },
   { id: "pages", label: "صفحات الموقع (من نحن / تواصل)" },
   { id: "payments", label: "بوابات الدفع والتقسيط" },
+  { id: "seo", label: "تحسين محركات البحث (SEO)" },
   { id: "settings", label: "الهوية والسياسات القانونية" },
   { id: "users", label: "إدارة المستخدمين والصلاحيات" },
 ];

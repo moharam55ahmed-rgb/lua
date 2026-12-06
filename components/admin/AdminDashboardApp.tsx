@@ -10,6 +10,7 @@ import {
   CreditCard,
   ExternalLink,
   FileEdit,
+  Globe,
   Inbox,
   Layers,
   LayoutDashboard,
@@ -38,6 +39,7 @@ import { ServicesPanel } from "@/components/admin/ServicesPanel";
 import { CatalogCmsPanel } from "@/components/admin/CatalogCmsPanel";
 import { PagesCmsPanel } from "@/components/admin/PagesCmsPanel";
 import { PaymentsPanel } from "@/components/admin/PaymentsPanel";
+import { SeoPanel } from "@/components/admin/SeoPanel";
 import { UsersPanel } from "@/components/admin/UsersPanel";
 import { SiteSettingsPanel } from "@/components/admin/SiteSettingsPanel";
 import "./admin-dark.css";
@@ -93,6 +95,10 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
     title: "بوابات الدفع والتقسيط",
     subtitle: "إعداد وتفعيل تابي وتمارا وتاب وميسر ومفاتيح الربط من قاعدة البيانات",
   },
+  seo: {
+    title: "تحسين محركات البحث (SEO)",
+    subtitle: "إدارة العناوين والأوصاف والكلمات المفتاحية وأكواد جوجل و Sitemap و Schema",
+  },
   users: {
     title: "المستخدمون والصلاحيات",
     subtitle: "إضافة مديرين وموظفين وتحديد صلاحية كل قسم بدقة",
@@ -113,6 +119,7 @@ const TAB_PERMISSION_MAP: Record<AdminTabId, AdminPermission> = {
   catalog: "catalog",
   pages: "pages",
   payments: "payments",
+  seo: "seo",
   users: "users",
   settings: "settings",
 };
@@ -330,6 +337,7 @@ export function AdminDashboardApp() {
     { id: "catalog", label: "المدن والبراندات والأسئلة", icon: Layers },
     { id: "pages", label: "صفحات: من نحن / تواصل", icon: FileEdit },
     { id: "payments", label: "بوابات الدفع والتقسيط", icon: CreditCard },
+    { id: "seo", label: "تحسين محركات البحث SEO", icon: Globe },
     { id: "users", label: "المستخدمون والصلاحيات", icon: Users },
     { id: "settings", label: "الهوية والسياسات وحسابي", icon: Settings },
   ];
@@ -684,6 +692,15 @@ export function AdminDashboardApp() {
 
           {activeTab === "payments" && hasPerm("payments") && (
             <PaymentsPanel
+              onSaved={() => {
+                void refreshPublicSite();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "seo" && hasPerm("seo") && (
+            <SeoPanel
               onSaved={() => {
                 void refreshPublicSite();
               }}

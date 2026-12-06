@@ -5,14 +5,16 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { buildFaqJsonLd } from "@/lib/seo";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
 
 export function FaqPageContent() {
   const { isEn } = useLanguage();
-  const { site } = useSiteData();
+  const { site, faq, faqEn } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
+  const faqJsonLd = buildFaqJsonLd(isEn ? faqEn : faq);
   const waUrl = buildWhatsAppUrl(
     [
       isEn
@@ -24,6 +26,10 @@ export function FaqPageContent() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <PageHero
         eyebrow="الأسئلة الشائعة"
         eyebrowEn="Frequently Asked Questions"

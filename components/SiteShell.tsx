@@ -7,6 +7,7 @@ import { Footer } from "@/components/Footer";
 import { Preloader } from "@/components/Preloader";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { SeoHeadManager } from "@/components/SeoHeadManager";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -18,6 +19,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <SeoHeadManager />
       <Preloader />
       <ScrollProgress />
       <a className="lua-skip" href="#main">

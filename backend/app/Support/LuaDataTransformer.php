@@ -66,6 +66,7 @@ class LuaDataTransformer
             'features' => $v->features ?? [],
             'gallery' => $galleryAr,
             'showcase360' => $v->showcase360 ?: null,
+            'seo' => $v->seo ?: null,
         ];
 
         $enPayload = [
@@ -279,6 +280,7 @@ class LuaDataTransformer
         $aboutPage = $settings->get('about_page')?->value ?? [];
         $contactPage = $settings->get('contact_page')?->value ?? [];
         $servicesPage = $settings->get('services_page')?->value ?? [];
+        $seo = $settings->get('seo')?->value ?? [];
         $rawPayments = $settings->get('payments')?->value ?? [];
 
         $publicPayments = [];
@@ -378,6 +380,7 @@ class LuaDataTransformer
             'faqEn' => $faqEn,
             'reviews' => $reviews,
             'legal' => $legal,
+            'seo' => $seo,
         ];
     }
 }

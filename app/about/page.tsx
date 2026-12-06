@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { AboutContent } from "@/components/sections/AboutContent";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "من نحن",
-  description:
-    "تعرّف على لوا لتأجير السيارات — رؤيتنا، رسالتنا، قيمنا في الجودة والشفافية والابتكار، وتغطيتنا لأبرز مدن المملكة العربية السعودية.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("about", "/about");
+}
 
 export default function AboutPage() {
   return <AboutContent />;

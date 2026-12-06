@@ -90,7 +90,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/faqs/{faq}', [AdminCmsController::class, 'faqDestroy']);
         });
 
-        Route::middleware('perm:settings,pages,payments,services')->group(function () {
+        Route::middleware('perm:settings,pages,payments,services,seo')->group(function () {
             Route::get('/settings', [AdminCmsController::class, 'getSettings']);
             Route::put('/settings', [AdminCmsController::class, 'updateSettings']);
         });

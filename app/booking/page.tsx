@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHero } from "@/components/PageHero";
 import { BookingFlow } from "@/components/sections/BookingFlow";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "حجز سيارة",
-  description:
-    "احجز سيارتك الفاخرة أو العائلية من لوا لتأجير السيارات — متاح التقسيط عبر تابي وتمارا والدفع الإلكتروني عبر تاب وميسر.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("booking", "/booking");
+}
 
 export default function BookingPage() {
   return (

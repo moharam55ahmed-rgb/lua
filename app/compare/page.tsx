@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CompareContent } from "@/components/sections/CompareContent";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "مقارنة السيارات",
-  description:
-    "قارن بين سيارات أسطول لوا لتأجير السيارات من حيث الأسعار، المواصفات، السعة، والتقييمات لاختيار السيارة الأنسب لرحلتك.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("compare", "/compare");
+}
 
 export default function ComparePage() {
   return (

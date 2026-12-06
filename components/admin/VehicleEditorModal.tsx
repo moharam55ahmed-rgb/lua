@@ -5,6 +5,7 @@ import {
   Box,
   Check,
   Car,
+  Globe,
   Image as ImageIcon,
   Languages,
   Loader2,
@@ -31,7 +32,7 @@ interface VehicleEditorModalProps {
   onSaved: (record: AdminVehicleRecord, isNew: boolean) => void;
 }
 
-type EditorTab = "basic" | "specs" | "gallery" | "3d";
+type EditorTab = "basic" | "specs" | "gallery" | "3d" | "seo";
 
 interface GalleryDraft {
   src: string;
@@ -110,6 +111,15 @@ export function VehicleEditorModal({
   const [sfError, setSfError] = useState<string | null>(null);
   const [sfResults, setSfResults] = useState<SketchfabSearchResult[]>([]);
 
+  // Per-Vehicle SEO
+  const [seoTitleAr, setSeoTitleAr] = useState("");
+  const [seoTitleEn, setSeoTitleEn] = useState("");
+  const [seoDescAr, setSeoDescAr] = useState("");
+  const [seoDescEn, setSeoDescEn] = useState("");
+  const [seoKeywords, setSeoKeywords] = useState("");
+  const [seoOgImage, setSeoOgImage] = useState("");
+  const [seoNoIndex, setSeoNoIndex] = useState(false);
+
   useEffect(() => {
     if (!open) return;
     setTab("basic");
@@ -172,6 +182,14 @@ export function VehicleEditorModal({
 
       setSketchfabUid(v.showcase360?.sketchfabUid || "");
       setSfQuery(`${v.make} ${v.model}`.trim());
+
+      setSeoTitleAr(v.seo?.metaTitleAr || "");
+      setSeoTitleEn(v.seo?.metaTitleEn || "");
+      setSeoDescAr(v.seo?.metaDescriptionAr || "");
+      setSeoDescEn(v.seo?.metaDescriptionEn || "");
+      setSeoKeywords(v.seo?.keywords || "");
+      setSeoOgImage(v.seo?.ogImage || "");
+      setSeoNoIndex(Boolean(v.seo?.noIndex));
     } else {
       setName("");
       setMake("");
@@ -215,6 +233,13 @@ export function VehicleEditorModal({
       setGallery([]);
       setSketchfabUid("");
       setSfQuery("");
+      setSeoTitleAr("");
+      setSeoTitleEn("");
+      setSeoDescAr("");
+      setSeoDescEn("");
+      setSeoKeywords("");
+      setSeoOgImage("");
+      setSeoNoIndex(false);
     }
   }, [open, editing]);
 
@@ -419,6 +444,24 @@ export function VehicleEditorModal({
         front34: image.trim(),
         ...(interiorImage.trim() ? { interior: interiorImage.trim() } : {}),
       },
+      seo:
+        seoTitleAr ||
+        seoTitleEn ||
+        seoDescAr ||
+        seoDescEn ||
+        seoKeywords ||
+        seoOgImage ||
+        seoNoIndex
+          ? {
+              metaTitleAr: seoTitleAr.trim() || undefined,
+              metaTitleEn: seoTitleEn.trim() || undefined,
+              metaDescriptionAr: seoDescAr.trim() || undefined,
+              metaDescriptionEn: seoDescEn.trim() || undefined,
+              keywords: seoKeywords.trim() || undefined,
+              ogImage: seoOgImage.trim() || undefined,
+              noIndex: seoNoIndex,
+            }
+          : null,
     };
 
     try {
@@ -440,6 +483,7 @@ export function VehicleEditorModal({
     { id: "specs", label: "المواصفات والمميزات", icon: Settings2 },
     { id: "gallery", label: "الصور والمعرض", icon: ImageIcon },
     { id: "3d", label: "المجسم 3D التفاعلي", icon: Box },
+    { id: "seo", label: "السيو (SEO)", icon: Globe },
   ];
 
   const cleanUidMatch = sketchfabUid.trim().match(/([a-f0-9]{32})/i);
@@ -1184,6 +1228,109 @@ export function VehicleEditorModal({
                   </div>
                 </div>
               )}
+            </div>
+          )}
+
+          {tab === "seo" && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-1">
+                <p className="text-xs font-bold text-[#823690]">
+                  معاينة نتيجة البحث لهذه السيارة في جوجل
+                </p>
+                <p className="text-[11px] text-emerald-700 font-mono" dir="ltr">
+                  https://luacar.sa/fleet/{editing?.vehicle.slug || "new-car"}
+                </p>
+                <p className="text-base font-bold text-[#1a0dab]">
+                  {seoTitleAr ||
+                    `${name || "اسم السيارة"} | لوا لتأجير السيارات`}
+                </p>
+                <p className="text-xs text-[#4d5156]">
+                  {seoDescAr ||
+                    `${tagline || "استأجر هذه السيارة الفاخرة من لوا"} — ابتداءً من ${pricePerDay} ر.س يوميًا.`}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    عنوان السيو Meta Title (عربي — اختياري)
+                  </label>
+                  <input
+                    type="text"
+                    value={seoTitleAr}
+                    onChange={(e) => setSeoTitleAr(e.target.value)}
+                    placeholder={`اتركه فارغًا للتوليد التلقائي من ${name || "اسم السيارة"}`}
+                    className="w-full rounded-xl border border-[#321537]/15 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    Meta Title (EN — Optional)
+                  </label>
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={seoTitleEn}
+                    onChange={(e) => setSeoTitleEn(e.target.value)}
+                    className="w-full rounded-xl border border-[#321537]/15 px-3 py-2 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    وصف السيو Meta Description (عربي)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={seoDescAr}
+                    onChange={(e) => setSeoDescAr(e.target.value)}
+                    className="w-full rounded-xl border border-[#321537]/15 p-2.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    Meta Description (EN)
+                  </label>
+                  <textarea
+                    rows={3}
+                    dir="ltr"
+                    value={seoDescEn}
+                    onChange={(e) => setSeoDescEn(e.target.value)}
+                    className="w-full rounded-xl border border-[#321537]/15 p-2.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    الكلمات المفتاحية (Keywords)
+                  </label>
+                  <input
+                    type="text"
+                    value={seoKeywords}
+                    onChange={(e) => setSeoKeywords(e.target.value)}
+                    placeholder="ايجار مرسيدس الرياض, سيارة فاخرة مع سائق"
+                    className="w-full rounded-xl border border-[#321537]/15 px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl bg-[#faf8fc] border border-[#321537]/10 cursor-pointer self-end">
+                  <input
+                    type="checkbox"
+                    checked={seoNoIndex}
+                    onChange={(e) => setSeoNoIndex(e.target.checked)}
+                    className="w-4 h-4 accent-[#823690]"
+                  />
+                  <span className="text-xs font-bold text-[#321537]">
+                    إخفاء السيارة من محركات البحث (NoIndex)
+                  </span>
+                </label>
+              </div>
+
+              <ImageUploadField
+                label="صورة المشاركة المخصصة لهذه السيارة (OG Image)"
+                value={seoOgImage}
+                onChange={setSeoOgImage}
+                folder="cars"
+                compact
+              />
             </div>
           )}
 

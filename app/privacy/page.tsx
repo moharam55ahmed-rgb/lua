@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { LegalPageContent } from "@/components/sections/LegalPageContent";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "سياسة الخصوصية",
-  description:
-    "سياسة الخصوصية وحماية البيانات الشخصية لدى شركة لوا لتأجير السيارات وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("privacy", "/privacy");
+}
 
 export default function PrivacyPage() {
   return <LegalPageContent kind="privacy" />;

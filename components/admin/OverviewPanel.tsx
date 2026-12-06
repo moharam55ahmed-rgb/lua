@@ -29,6 +29,7 @@ export type AdminTabId =
   | "catalog"
   | "pages"
   | "payments"
+  | "seo"
   | "users"
   | "settings";
 

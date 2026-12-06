@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import type { Vehicle, VehicleEnTranslation, VehicleRatingBundle } from "@/types";
 import { fetchVehicle } from "@/lib/api";
+import { buildVehicleJsonLd } from "@/lib/seo";
 import { PageHero } from "@/components/PageHero";
 import { Vehicle360Viewer } from "@/components/sections/Vehicle360Viewer";
 import { VehicleBookingBox } from "@/components/sections/VehicleBookingBox";
@@ -51,7 +52,7 @@ export function VehicleDetailContent({
 }: VehicleDetailContentProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
-  const { site, vehicles, vehiclesEn, getVehicleReviews } = useSiteData();
+  const { site, vehicles, vehiclesEn, seo, getVehicleReviews } = useSiteData();
 
   const [fetched, setFetched] = useState<{
     vehicle: Vehicle | null;
@@ -146,6 +147,12 @@ export function VehicleDetailContent({
     caption: isEn && en?.captions[i] ? en.captions[i] : img.caption,
   }));
 
+  const vehicleJsonLd = buildVehicleJsonLd(
+    vehicle,
+    reviewBundle,
+    seo.global.siteUrl || site.url
+  );
+
   const quickHighlights = [
     {
       label: isEn ? "Type" : "النوع",
@@ -235,6 +242,10 @@ export function VehicleDetailContent({
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(vehicleJsonLd) }}
+      />
       <PageHero
         eyebrow={getCategoryLabel(vehicle.category, "ar")}
         eyebrowEn={getCategoryLabel(vehicle.category, "en")}

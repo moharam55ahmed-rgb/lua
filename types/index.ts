@@ -54,6 +54,17 @@ export interface VehicleShowcase360 {
   interior?: string;
 }
 
+export interface VehicleSeoData {
+  metaTitleAr?: string;
+  metaTitleEn?: string;
+  metaDescriptionAr?: string;
+  metaDescriptionEn?: string;
+  keywords?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+  noIndex?: boolean;
+}
+
 export interface Vehicle {
   id?: number;
   slug: string;
@@ -79,6 +90,7 @@ export interface Vehicle {
   chauffeurAvailable: boolean;
   frames360?: string[];
   showcase360?: VehicleShowcase360;
+  seo?: VehicleSeoData | null;
   sortOrder?: number;
   isActive?: boolean;
 }
@@ -374,6 +386,55 @@ export interface VehicleRatingBundle {
   reviews: VehicleReview[];
 }
 
+export type SeoPageKey =
+  | "home"
+  | "fleet"
+  | "about"
+  | "services"
+  | "booking"
+  | "compare"
+  | "faq"
+  | "contact"
+  | "privacy"
+  | "terms";
+
+export interface SeoPageEntry {
+  titleAr: string;
+  titleEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  keywords: string;
+  ogImage: string;
+  noIndex: boolean;
+}
+
+export interface SeoGlobalConfig {
+  siteUrl: string;
+  titleTemplate: string;
+  defaultTitle: string;
+  defaultTitleEn: string;
+  defaultDescription: string;
+  defaultDescriptionEn: string;
+  defaultKeywords: string[];
+  ogImage: string;
+  twitterHandle: string;
+  allowIndexing: boolean;
+  googleVerification: string;
+  bingVerification: string;
+  ga4Id: string;
+  gtmId: string;
+  metaPixelId: string;
+  snapPixelId: string;
+  tiktokPixelId: string;
+  priceRange: string;
+  openingHours: string;
+}
+
+export interface SeoSettingsData {
+  global: SeoGlobalConfig;
+  pages: Record<SeoPageKey, SeoPageEntry>;
+}
+
 export interface BootstrapPayload {
   site: SiteConfig;
   cms: CmsContent;
@@ -388,6 +449,7 @@ export interface BootstrapPayload {
   reviews: Record<string, VehicleRatingBundle>;
   legal: LegalCmsData;
   payments: PublicPaymentGateway[];
+  seo: SeoSettingsData;
 }
 
 export type AdminPermission =
@@ -400,6 +462,7 @@ export type AdminPermission =
   | "catalog"
   | "pages"
   | "payments"
+  | "seo"
   | "settings"
   | "users";
 

@@ -34,6 +34,7 @@ class Vehicle extends Model
         'features_en',
         'gallery',
         'showcase360',
+        'seo',
         'sort_order',
         'is_active',
     ];
@@ -55,6 +56,7 @@ class Vehicle extends Model
             'features_en' => 'array',
             'gallery' => 'array',
             'showcase360' => 'array',
+            'seo' => 'array',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];

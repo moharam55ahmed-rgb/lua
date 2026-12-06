@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { HomeClient } from "@/components/sections/HomeClient";
-import { SITE } from "@/data/site";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: `${SITE.name} — رحلتك تستحق الأفضل`,
-  description: SITE.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("home", "/");
+}
 
 export default function HomePage() {
   return <HomeClient />;

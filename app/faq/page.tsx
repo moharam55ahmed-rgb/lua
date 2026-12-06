@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { FaqPageContent } from "@/components/sections/FaqPageContent";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "الأسئلة الشائعة",
-  description:
-    "إجابات واضحة على أكثر الأسئلة شيوعًا حول الحجز، الدفع والتقسيط عبر تابي وتمارا وتاب وميسر، مبلغ الضمان، وخدمة المطار في لوا.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata("faq", "/faq");
+}
 
 export default function FaqPage() {
   return <FaqPageContent />;

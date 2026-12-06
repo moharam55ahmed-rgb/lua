@@ -28,6 +28,7 @@ import {
   VEHICLE_EN,
 } from "@/data/translations";
 import { fetchBootstrap } from "@/lib/api";
+import { DEFAULT_SEO, mergeSeoSettings } from "@/lib/seo";
 import type {
   AboutPageCmsData,
   BootstrapPayload,
@@ -38,6 +39,7 @@ import type {
   FaqGroup,
   LegalCmsData,
   PublicPaymentGateway,
+  SeoSettingsData,
   Service,
   ServiceEnTranslation,
   ServicesPageCmsData,
@@ -317,6 +319,7 @@ const DEFAULT_BOOTSTRAP: BootstrapPayload = {
   reviews: VEHICLE_REVIEWS,
   legal: DEFAULT_LEGAL,
   payments: DEFAULT_PAYMENTS,
+  seo: DEFAULT_SEO,
 };
 
 interface SiteDataContextValue {
@@ -333,6 +336,7 @@ interface SiteDataContextValue {
   reviews: Record<string, VehicleRatingBundle>;
   legal: LegalCmsData;
   payments: PublicPaymentGateway[];
+  seo: SeoSettingsData;
   apiConnected: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
@@ -401,6 +405,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
           reviews: live.reviews ?? DEFAULT_BOOTSTRAP.reviews,
           legal: { ...DEFAULT_LEGAL, ...live.legal },
           payments: live.payments?.length ? live.payments : DEFAULT_PAYMENTS,
+          seo: mergeSeoSettings(live.seo),
         });
         setApiConnected(true);
       }

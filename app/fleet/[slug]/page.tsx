@@ -5,6 +5,7 @@ import {
   getVehicleBySlug,
 } from "@/data/vehicles";
 import { API_BASE_URL } from "@/lib/api";
+import { getServerSeoData } from "@/lib/seo";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { VehicleDetailContent } from "@/components/sections/VehicleDetailContent";
 import type { Vehicle } from "@/types";
@@ -60,20 +61,46 @@ async function resolveServerVehicle(slug: string): Promise<{
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { vehicle } = await resolveServerVehicle(slug);
+  const [{ vehicle }, { seo, siteUrl }] = await Promise.all([
+    resolveServerVehicle(slug),
+    getServerSeoData(),
+  ]);
+
   if (!vehicle) {
     return { title: "تفاصيل السيارة | لوا لتأجير السيارات" };
   }
 
+  const vSeo = vehicle.seo;
+  const title =
+    vSeo?.metaTitleAr || `${vehicle.name} — ${CATEGORY_LABELS[vehicle.category]}`;
+  const description =
+    vSeo?.metaDescriptionAr ||
+    `${vehicle.tagline} استأجر ${vehicle.name} من لوا لتأجير السيارات ابتداءً من ${vehicle.pricePerDay} ر.س يوميًا.`;
+  const ogImage = vSeo?.ogImage || vehicle.image;
+  const canonical =
+    vSeo?.canonicalUrl || `${siteUrl.replace(/\/$/, "")}/fleet/${vehicle.slug}`;
+  const allowIndex = seo.global.allowIndexing && !vSeo?.noIndex;
+  const keywords = vSeo?.keywords
+    ? vSeo.keywords
+        .split(/[,،]/)
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : undefined;
+
   return {
-    title: `${vehicle.name} — ${CATEGORY_LABELS[vehicle.category]}`,
-    description: `${vehicle.tagline} استأجر ${vehicle.name} من لوا لتأجير السيارات ابتداءً من ${vehicle.pricePerDay} ر.س يوميًا.`,
+    title,
+    description,
+    keywords,
+    alternates: { canonical },
     openGraph: {
       title: `${vehicle.name} | لوا لتأجير السيارات`,
-      description: vehicle.tagline,
-      images: [
-        { url: vehicle.image, width: 1536, height: 1024, alt: vehicle.alt },
-      ],
+      description,
+      url: canonical,
+      images: [{ url: ogImage, width: 1536, height: 1024, alt: vehicle.alt }],
+    },
+    robots: {
+      index: allowIndex,
+      follow: allowIndex,
     },
   };
 }

@@ -116,6 +116,7 @@ class AdminVehicleController extends Controller
             'features_en' => 'nullable|array',
             'gallery' => 'nullable|array',
             'showcase360' => 'nullable|array',
+            'seo' => 'nullable|array',
             'sort_order' => 'nullable|integer',
             'is_active' => 'nullable|boolean',
         ]);
@@ -173,6 +174,7 @@ class AdminVehicleController extends Controller
             'features_en' => $data['features_en'] ?? ($data['features'] ?? []),
             'gallery' => $gallery,
             'showcase360' => $showcase,
+            'seo' => $data['seo'] ?? null,
             'sort_order' => $data['sort_order'] ?? null,
             'is_active' => (bool) ($data['is_active'] ?? true),
         ];
