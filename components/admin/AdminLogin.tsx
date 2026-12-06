@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { adminApi, checkApiHealth } from "@/lib/api";
+import { useSiteData } from "@/components/SiteDataProvider";
 import type { AdminUser } from "@/types";
 
 interface AdminLoginProps {
@@ -21,6 +22,7 @@ interface AdminLoginProps {
 }
 
 export function AdminLogin({ onSuccess }: AdminLoginProps) {
+  const { site } = useSiteData();
   const [email, setEmail] = useState("admin@luacar.sa");
   const [password, setPassword] = useState("Lua@2026!");
   const [showPass, setShowPass] = useState(false);
@@ -68,8 +70,12 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       <div className="relative w-full max-w-[460px] rounded-[24px] bg-white/95 backdrop-blur-xl shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] border border-white/40 p-7 sm:p-9">
         <div className="flex items-center justify-between gap-3 mb-7">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#321537] text-[#f9cc10] grid place-items-center font-black text-xl shadow-md">
-              L
+            <div className="w-12 h-12 rounded-2xl bg-[#321537] p-2 flex items-center justify-center shadow-md shrink-0">
+              <img
+                src={site.assets.logoSymbol || "/images/brand/logo-symbol.webp"}
+                alt={site.name}
+                className="w-full h-full object-contain"
+              />
             </div>
             <div>
               <h1 className="text-xl font-bold text-[#321537]">

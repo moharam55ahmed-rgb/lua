@@ -142,7 +142,7 @@ const TAB_PERMISSION_MAP: Record<AdminTabId, AdminPermission> = {
 const THEME_STORAGE_KEY = "lua_admin_theme";
 
 export function AdminDashboardApp() {
-  const { refresh: refreshPublicSite } = useSiteData();
+  const { site, refresh: refreshPublicSite } = useSiteData();
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [user, setUser] = useState<AdminUser | null>(null);
@@ -309,16 +309,26 @@ export function AdminDashboardApp() {
     setUser(null);
   };
 
+  const openCouponForCustomer = useCallback(
+    (customer: { name: string; phone: string; email?: string | null }) => {
+      setPrefillCouponCustomer(customer);
+      setActiveTab("coupons");
+    },
+    []
+  );
+
   if (checkingAuth) {
     return (
       <div
         dir="rtl"
         className="min-h-screen bg-[#1d0c21] text-white grid place-items-center"
       >
-        <div className="text-center space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-[#f9cc10] text-[#321537] font-black text-xl grid place-items-center animate-pulse">
-            L
-          </div>
+        <div className="text-center space-y-4">
+          <img
+            src={site.assets.logoHorizontal || "/images/brand/logo-horizontal.webp"}
+            alt={site.name}
+            className="h-14 w-auto mx-auto object-contain animate-pulse"
+          />
           <p className="text-sm text-white/80">جاري التحقق من جلسة المدير...</p>
         </div>
       </div>
@@ -375,14 +385,6 @@ export function AdminDashboardApp() {
     { id: "settings", label: "الهوية والسياسات وحسابي", icon: Settings },
   ];
 
-  const openCouponForCustomer = useCallback(
-    (customer: { name: string; phone: string; email?: string | null }) => {
-      setPrefillCouponCustomer(customer);
-      setActiveTab("coupons");
-    },
-    []
-  );
-
   const navItems = allNavItems.filter(
     (item) => item.id === "settings" || hasPerm(TAB_PERMISSION_MAP[item.id])
   );
@@ -431,8 +433,12 @@ export function AdminDashboardApp() {
         <div className="p-5 space-y-5 overflow-y-auto">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#f9cc10] text-[#321537] font-black text-lg grid place-items-center shrink-0">
-                L
+              <div className="w-11 h-11 rounded-xl bg-white/10 border border-[#f9cc10]/30 p-1.5 flex items-center justify-center shrink-0">
+                <img
+                  src={site.assets.logoSymbol || "/images/brand/logo-symbol.webp"}
+                  alt={site.name}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <p className="font-bold text-sm text-white">لوا لتأجير السيارات</p>
