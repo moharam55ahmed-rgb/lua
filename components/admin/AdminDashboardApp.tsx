@@ -73,7 +73,7 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
     subtitle: "أضف السيارات وارفع صورها واربط كل سيارة بمجسم 3D تفاعلي",
   },
   bookings: {
-    title: "طلبات الحجز وتصدير الإكسيل",
+    title: "طلبات الحجز",
     subtitle: "مراجعة الحجوزات وتصدير شيتات Excel حسب التاريخ والتواصل عبر واتساب",
   },
   analytics: {
@@ -358,7 +358,7 @@ export function AdminDashboardApp() {
     { id: "vehicles", label: "الأسطول والـ 3D", icon: Car },
     {
       id: "bookings",
-      label: "الحجوزات والإكسيل",
+      label: "الحجوزات",
       icon: CalendarCheck,
       badge: pendingCount || undefined,
     },

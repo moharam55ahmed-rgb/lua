@@ -63,6 +63,9 @@ class AdminVehicleController extends Controller
         } else {
             unset($payload['slug']);
         }
+        if ($payload['sort_order'] === null) {
+            unset($payload['sort_order']);
+        }
 
         $vehicle->update($payload);
         $vehicle->refresh()->load('reviews');

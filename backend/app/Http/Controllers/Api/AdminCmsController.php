@@ -69,6 +69,9 @@ class AdminCmsController extends Controller
     {
         $data = $this->validateService($request);
         unset($data['slug']);
+        if ($data['sort_order'] === null) {
+            unset($data['sort_order']);
+        }
         $service->update($data);
 
         return response()->json(['item' => LuaDataTransformer::transformService($service->fresh())]);
@@ -144,6 +147,9 @@ class AdminCmsController extends Controller
     {
         $data = $this->validateCity($request);
         unset($data['slug']);
+        if ($data['sort_order'] === null) {
+            unset($data['sort_order']);
+        }
         $city->update($data);
 
         return response()->json(['item' => LuaDataTransformer::transformCity($city->fresh())]);
