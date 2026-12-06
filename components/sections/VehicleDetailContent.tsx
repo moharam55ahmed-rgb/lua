@@ -153,92 +153,116 @@ export function VehicleDetailContent({
     seo.global.siteUrl || site.url
   );
 
+  const bodyText = (isEn && en ? en.body : vehicle.body).trim();
+  const transmissionText = (
+    isEn && en ? en.transmission : vehicle.specs.transmission
+  ).trim();
+  const fuelText = (isEn && en ? en.fuel : vehicle.specs.fuel).trim();
+  const engineText = (isEn && en ? en.engine : vehicle.specs.engine).trim();
+  const powerText = (isEn && en ? en.power : vehicle.specs.power).trim();
+  const driveText = (isEn && en ? en.drive : vehicle.specs.drive).trim();
+
   const quickHighlights = [
     {
       label: isEn ? "Type" : "النوع",
-      value: `${getCategoryLabel(vehicle.category, locale)} • ${
-        isEn && en ? en.body : vehicle.body
-      }`,
+      value: bodyText
+        ? `${getCategoryLabel(vehicle.category, locale)} • ${bodyText}`
+        : getCategoryLabel(vehicle.category, locale),
     },
-    {
-      label: isEn ? "Transmission" : "ناقل الحركة",
-      value: isEn && en ? en.transmission : vehicle.specs.transmission,
-    },
-    {
-      label: isEn ? "Seats" : "المقاعد",
-      value: isEn
-        ? `${vehicle.specs.seats} Passengers`
-        : `${vehicle.specs.seats} ركاب`,
-    },
-    {
-      label: isEn ? "Luggage" : "الحقائب",
-      value: isEn
-        ? `${vehicle.specs.luggage} Large Bags`
-        : `${vehicle.specs.luggage} حقائب كبيرة`,
-    },
+    ...(transmissionText
+      ? [{ label: isEn ? "Transmission" : "ناقل الحركة", value: transmissionText }]
+      : []),
+    ...(vehicle.specs.seats > 0
+      ? [
+          {
+            label: isEn ? "Seats" : "المقاعد",
+            value: isEn
+              ? `${vehicle.specs.seats} Passengers`
+              : `${vehicle.specs.seats} ركاب`,
+          },
+        ]
+      : []),
+    ...(vehicle.specs.luggage > 0
+      ? [
+          {
+            label: isEn ? "Luggage" : "الحقائب",
+            value: isEn
+              ? `${vehicle.specs.luggage} Large Bags`
+              : `${vehicle.specs.luggage} حقائب كبيرة`,
+          },
+        ]
+      : []),
   ];
 
   const specItems = [
-    {
-      icon: Calendar,
-      label: isEn ? "Model Year" : "الموديل",
-      value: String(vehicle.specs.year),
-    },
-    {
-      icon: Users,
-      label: isEn ? "Seats" : "المقاعد",
-      value: isEn
-        ? `${vehicle.specs.seats} Passengers`
-        : `${vehicle.specs.seats} ركاب`,
-    },
-    {
-      icon: DoorOpen,
-      label: isEn ? "Doors" : "الأبواب",
-      value: isEn
-        ? `${vehicle.specs.doors} Doors`
-        : `${vehicle.specs.doors} أبواب`,
-    },
-    {
-      icon: Briefcase,
-      label: isEn ? "Luggage" : "الحقائب",
-      value: isEn
-        ? `${vehicle.specs.luggage} Bags`
-        : `${vehicle.specs.luggage} حقائب`,
-    },
-    {
-      icon: Cog,
-      label: isEn ? "Transmission" : "ناقل الحركة",
-      value: isEn && en ? en.transmission : vehicle.specs.transmission,
-    },
-    {
-      icon: Fuel,
-      label: isEn ? "Fuel" : "الوقود",
-      value: isEn && en ? en.fuel : vehicle.specs.fuel,
-    },
-    {
-      icon: Gauge,
-      label: isEn ? "Engine" : "المحرك",
-      value: isEn && en ? en.engine : vehicle.specs.engine,
-    },
-    {
-      icon: Zap,
-      label: isEn ? "Power" : "القوة",
-      value: isEn && en ? en.power : vehicle.specs.power,
-    },
-    {
-      icon: Compass,
-      label: isEn ? "Drivetrain" : "نظام الدفع",
-      value: isEn && en ? en.drive : vehicle.specs.drive,
-    },
-    {
-      icon: Car,
-      label: isEn ? "Body Type" : "نوع الهيكل",
-      value: isEn && en ? en.body : vehicle.body,
-    },
+    ...(vehicle.specs.year > 0
+      ? [
+          {
+            icon: Calendar,
+            label: isEn ? "Model Year" : "الموديل",
+            value: String(vehicle.specs.year),
+          },
+        ]
+      : []),
+    ...(vehicle.specs.seats > 0
+      ? [
+          {
+            icon: Users,
+            label: isEn ? "Seats" : "المقاعد",
+            value: isEn
+              ? `${vehicle.specs.seats} Passengers`
+              : `${vehicle.specs.seats} ركاب`,
+          },
+        ]
+      : []),
+    ...(vehicle.specs.doors > 0
+      ? [
+          {
+            icon: DoorOpen,
+            label: isEn ? "Doors" : "الأبواب",
+            value: isEn
+              ? `${vehicle.specs.doors} Doors`
+              : `${vehicle.specs.doors} أبواب`,
+          },
+        ]
+      : []),
+    ...(vehicle.specs.luggage > 0
+      ? [
+          {
+            icon: Briefcase,
+            label: isEn ? "Luggage" : "الحقائب",
+            value: isEn
+              ? `${vehicle.specs.luggage} Bags`
+              : `${vehicle.specs.luggage} حقائب`,
+          },
+        ]
+      : []),
+    ...(transmissionText
+      ? [{ icon: Cog, label: isEn ? "Transmission" : "ناقل الحركة", value: transmissionText }]
+      : []),
+    ...(fuelText
+      ? [{ icon: Fuel, label: isEn ? "Fuel" : "الوقود", value: fuelText }]
+      : []),
+    ...(engineText
+      ? [{ icon: Gauge, label: isEn ? "Engine" : "المحرك", value: engineText }]
+      : []),
+    ...(powerText
+      ? [{ icon: Zap, label: isEn ? "Power" : "القوة", value: powerText }]
+      : []),
+    ...(driveText
+      ? [{ icon: Compass, label: isEn ? "Drivetrain" : "نظام الدفع", value: driveText }]
+      : []),
+    ...(bodyText
+      ? [{ icon: Car, label: isEn ? "Body Type" : "نوع الهيكل", value: bodyText }]
+      : []),
   ];
 
-  const description = isEn && en ? en.description : vehicle.description;
-  const features = isEn && en ? en.features : vehicle.features;
+  const description = (isEn && en ? en.description : vehicle.description).filter(
+    (p) => p.trim() !== ""
+  );
+  const features = (isEn && en ? en.features : vehicle.features).filter(
+    (f) => f.trim() !== ""
+  );
 
   return (
     <>
@@ -387,64 +411,70 @@ export function VehicleDetailContent({
               </div>
 
               {/* Description */}
-              <div>
-                <h2 className="text-xl font-bold text-[#321537] mb-3">
-                  {isEn ? "Description" : "نظرة عامة على السيارة"}
-                </h2>
-                <div className="space-y-3 text-[#6c5c71] leading-[1.9] text-[15.5px]">
-                  {description.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
+              {description.length > 0 && (
+                <div>
+                  <h2 className="text-xl font-bold text-[#321537] mb-3">
+                    {isEn ? "Description" : "نظرة عامة على السيارة"}
+                  </h2>
+                  <div className="space-y-3 text-[#6c5c71] leading-[1.9] text-[15.5px]">
+                    {description.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Key Features */}
-              <div>
-                <h2 className="text-xl font-bold text-[#321537] mb-4">
-                  {isEn ? "Key Features" : "التجهيزات والمزايا"}
-                </h2>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {features.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-2.5 p-3 rounded-[10px] bg-[#f7f6f8]/70 border border-[rgba(50,21,55,0.08)] text-sm text-[#231327]"
-                    >
-                      <CheckCircle2
-                        className="w-[18px] h-[18px] text-[#823690] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Full Technical Specifications */}
-              <div>
-                <h2 className="text-xl font-bold text-[#321537] mb-4">
-                  {isEn ? "Technical Specifications" : "المواصفات الفنية الكاملة"}
-                </h2>
-                <dl className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-                  {specItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <div
-                        key={item.label}
-                        className="p-3.5 rounded-[12px] bg-[#f7f6f8] border border-[rgba(50,21,55,0.08)]"
+              {features.length > 0 && (
+                <div>
+                  <h2 className="text-xl font-bold text-[#321537] mb-4">
+                    {isEn ? "Key Features" : "التجهيزات والمزايا"}
+                  </h2>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2.5 p-3 rounded-[10px] bg-[#f7f6f8]/70 border border-[rgba(50,21,55,0.08)] text-sm text-[#231327]"
                       >
-                        <Icon
-                          className="w-5 h-5 text-[#823690] mb-2"
+                        <CheckCircle2
+                          className="w-[18px] h-[18px] text-[#823690] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
-                        <dt className="text-xs text-[#6c5c71]">{item.label}</dt>
-                        <dd className="text-sm font-bold text-[#231327] mt-0.5">
-                          {item.value}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </div>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Full Technical Specifications */}
+              {specItems.length > 0 && (
+                <div>
+                  <h2 className="text-xl font-bold text-[#321537] mb-4">
+                    {isEn ? "Technical Specifications" : "المواصفات الفنية الكاملة"}
+                  </h2>
+                  <dl className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                    {specItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <div
+                          key={item.label}
+                          className="p-3.5 rounded-[12px] bg-[#f7f6f8] border border-[rgba(50,21,55,0.08)]"
+                        >
+                          <Icon
+                            className="w-5 h-5 text-[#823690] mb-2"
+                            aria-hidden="true"
+                          />
+                          <dt className="text-xs text-[#6c5c71]">{item.label}</dt>
+                          <dd className="text-sm font-bold text-[#231327] mt-0.5">
+                            {item.value}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              )}
 
               {/* Payment Gateways */}
               <PaymentBadges />
@@ -459,30 +489,36 @@ export function VehicleDetailContent({
                   {isEn ? "Rental Terms & Info" : "معلومات وشروط التأجير"}
                 </h2>
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                  <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
-                    <dt className="text-[#6c5c71]">
-                      {isEn ? "Daily Mileage Limit" : "الحد اليومي للكيلومترات"}
-                    </dt>
-                    <dd className="font-semibold text-[#231327]">
-                      {vehicle.dailyKm} {isEn ? "km / day" : "كم / يوم"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
-                    <dt className="text-[#6c5c71]">
-                      {isEn ? "Refundable Deposit" : "مبلغ الضمان المسترد"}
-                    </dt>
-                    <dd className="font-semibold text-[#231327]">
-                      {formatCurrency(vehicle.deposit, locale)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
-                    <dt className="text-[#6c5c71]">
-                      {isEn ? "Minimum Age" : "الحد الأدنى للعمر"}
-                    </dt>
-                    <dd className="font-semibold text-[#231327]">
-                      {vehicle.minAge} {isEn ? "years" : "عامًا"}
-                    </dd>
-                  </div>
+                  {vehicle.dailyKm > 0 && (
+                    <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
+                      <dt className="text-[#6c5c71]">
+                        {isEn ? "Daily Mileage Limit" : "الحد اليومي للكيلومترات"}
+                      </dt>
+                      <dd className="font-semibold text-[#231327]">
+                        {vehicle.dailyKm} {isEn ? "km / day" : "كم / يوم"}
+                      </dd>
+                    </div>
+                  )}
+                  {vehicle.deposit > 0 && (
+                    <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
+                      <dt className="text-[#6c5c71]">
+                        {isEn ? "Refundable Deposit" : "مبلغ الضمان المسترد"}
+                      </dt>
+                      <dd className="font-semibold text-[#231327]">
+                        {formatCurrency(vehicle.deposit, locale)}
+                      </dd>
+                    </div>
+                  )}
+                  {vehicle.minAge > 0 && (
+                    <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
+                      <dt className="text-[#6c5c71]">
+                        {isEn ? "Minimum Age" : "الحد الأدنى للعمر"}
+                      </dt>
+                      <dd className="font-semibold text-[#231327]">
+                        {vehicle.minAge} {isEn ? "years" : "عامًا"}
+                      </dd>
+                    </div>
+                  )}
                   <div className="flex justify-between py-2 border-b border-[rgba(50,21,55,0.08)]">
                     <dt className="text-[#6c5c71]">
                       {isEn ? "Insurance" : "التأمين"}

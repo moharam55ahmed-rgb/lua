@@ -201,32 +201,32 @@ export function VehicleEditorModal({
       setChauffeurAvailable(true);
       setIsActive(true);
       setPricePerDay(950);
-      setPricePerWeek(5700);
-      setPricePerMonth(20900);
-      setDeposit(2000);
-      setDailyKm(250);
-      setMinAge(23);
-      setTagline("فخامة وأداء متوازن لرحلاتك اليومية والتنفيذية.");
-      setTaglineEn("Refined luxury and balanced performance for every journey.");
-      setDescText("سيارة حديثة ومجهزة بأحدث أنظمة الراحة والأمان لتجربة قيادة استثنائية في مدن المملكة.");
-      setDescTextEn("A modern vehicle equipped with comfort and safety technology for an effortless journey.");
+      setPricePerWeek(0);
+      setPricePerMonth(0);
+      setDeposit(0);
+      setDailyKm(0);
+      setMinAge(0);
+      setTagline("");
+      setTaglineEn("");
+      setDescText("");
+      setDescTextEn("");
 
-      setYear(2025);
-      setSeats(5);
-      setDoors(4);
-      setLuggage(3);
-      setTransmission("أوتوماتيك 8 سرعات");
-      setTransmissionEn("8-Speed Automatic");
-      setFuel("بنزين");
-      setFuelEn("Petrol");
-      setEngine("2.0 لتر تيربو");
-      setEngineEn("2.0L Turbo");
-      setPower("255 حصان");
-      setPowerEn("255 HP");
-      setDrive("دفع كلي / خلفي");
-      setDriveEn("AWD / RWD");
-      setFeaturesText("شاشة ترفيه تدعم Apple CarPlay\nكاميرا محيطية 360 درجة\nمقاعد جلدية فاخرة");
-      setFeaturesTextEn("Apple CarPlay display\n360-degree camera\nPremium leather seats");
+      setYear(0);
+      setSeats(0);
+      setDoors(0);
+      setLuggage(0);
+      setTransmission("");
+      setTransmissionEn("");
+      setFuel("");
+      setFuelEn("");
+      setEngine("");
+      setEngineEn("");
+      setPower("");
+      setPowerEn("");
+      setDrive("");
+      setDriveEn("");
+      setFeaturesText("");
+      setFeaturesTextEn("");
 
       setImage("");
       setInteriorImage("");
@@ -710,7 +710,7 @@ export function VehicleEditorModal({
                   </label>
                   <input
                     type="number"
-                    min={50}
+                    min={0}
                     value={dailyKm}
                     onChange={(e) => setDailyKm(Number(e.target.value))}
                     className="w-full rounded-lg border border-[#321537]/15 bg-white px-3 py-2 text-sm"
@@ -722,8 +722,8 @@ export function VehicleEditorModal({
                   </label>
                   <input
                     type="number"
-                    min={18}
-                    max={40}
+                    min={0}
+                    max={60}
                     value={minAge}
                     onChange={(e) => setMinAge(Number(e.target.value))}
                     className="w-full rounded-lg border border-[#321537]/15 bg-white px-3 py-2 text-sm"
@@ -776,13 +776,13 @@ export function VehicleEditorModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#321537] mb-1">
-                    العنوان الترويجي المختصر (عربي) *
+                    العنوان الترويجي المختصر (عربي — اختياري)
                   </label>
                   <input
                     type="text"
-                    required
                     value={tagline}
                     onChange={(e) => setTagline(e.target.value)}
+                    placeholder="اتركه فارغاً إذا لم ترغب في إظهاره"
                     className="w-full rounded-xl border border-[#321537]/15 px-3.5 py-2.5 text-sm"
                   />
                 </div>
@@ -827,6 +827,9 @@ export function VehicleEditorModal({
 
           {tab === "specs" && (
             <div className="space-y-5">
+              <div className="rounded-xl bg-[#f6f3f7] border border-[#321537]/10 px-4 py-2.5 text-xs text-[#321537] font-medium">
+                أي حقل تتركه فارغاً أو قيمته <bdi dir="ltr">0</bdi> لن يظهر للعميل في صفحة السيارة أو جدول المقارنة — تظهر فقط البيانات التي تملؤها.
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#321537] mb-1">

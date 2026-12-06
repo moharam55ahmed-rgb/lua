@@ -78,27 +78,30 @@ export function CompareContent() {
 
   interface SpecRow {
     label: string;
-    getValue: (v: Vehicle) => string;
+    getValue: (v: Vehicle) => string | null;
   }
 
   const rows: SpecRow[] = [
     {
       label: isEn ? "Daily Rate" : "السعر اليومي",
-      getValue: (v) => formatCurrency(v.pricePerDay, locale),
+      getValue: (v) =>
+        v.pricePerDay > 0 ? formatCurrency(v.pricePerDay, locale) : null,
     },
     {
       label: isEn ? "Weekly Rate" : "السعر الأسبوعي",
-      getValue: (v) => formatCurrency(v.pricePerWeek, locale),
+      getValue: (v) =>
+        v.pricePerWeek > 0 ? formatCurrency(v.pricePerWeek, locale) : null,
     },
     {
       label: isEn ? "Monthly Rate" : "السعر الشهري",
-      getValue: (v) => formatCurrency(v.pricePerMonth, locale),
+      getValue: (v) =>
+        v.pricePerMonth > 0 ? formatCurrency(v.pricePerMonth, locale) : null,
     },
     {
       label: isEn ? "Customer Rating" : "تقييم العملاء",
       getValue: (v) => {
         const r = getVehicleReviews(v.slug);
-        return `${r.rating.toFixed(1)} ★ (${r.count})`;
+        return r.count > 0 ? `${r.rating.toFixed(1)} ★ (${r.count})` : null;
       },
     },
     {
@@ -107,60 +110,93 @@ export function CompareContent() {
     },
     {
       label: isEn ? "Body Type" : "نوع الهيكل",
-      getValue: (v) => (isEn ? vehiclesEn[v.slug]?.body ?? v.body : v.body),
+      getValue: (v) => {
+        const val = (isEn ? vehiclesEn[v.slug]?.body ?? v.body : v.body).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Model Year" : "سنة الصنع",
-      getValue: (v) => String(v.specs.year),
+      getValue: (v) => (v.specs.year > 0 ? String(v.specs.year) : null),
     },
     {
       label: isEn ? "Seats" : "عدد المقاعد",
       getValue: (v) =>
-        isEn ? `${v.specs.seats} Seats` : `${v.specs.seats} مقاعد`,
+        v.specs.seats > 0
+          ? isEn
+            ? `${v.specs.seats} Seats`
+            : `${v.specs.seats} مقاعد`
+          : null,
     },
     {
       label: isEn ? "Luggage Capacity" : "سعة الحقائب",
       getValue: (v) =>
-        isEn ? `${v.specs.luggage} Bags` : `${v.specs.luggage} حقائب`,
+        v.specs.luggage > 0
+          ? isEn
+            ? `${v.specs.luggage} Bags`
+            : `${v.specs.luggage} حقائب`
+          : null,
     },
     {
       label: isEn ? "Engine" : "المحرك",
-      getValue: (v) =>
-        isEn ? vehiclesEn[v.slug]?.engine ?? v.specs.engine : v.specs.engine,
+      getValue: (v) => {
+        const val = (
+          isEn ? vehiclesEn[v.slug]?.engine ?? v.specs.engine : v.specs.engine
+        ).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Horsepower" : "القوة الحصانية",
-      getValue: (v) =>
-        isEn ? vehiclesEn[v.slug]?.power ?? v.specs.power : v.specs.power,
+      getValue: (v) => {
+        const val = (
+          isEn ? vehiclesEn[v.slug]?.power ?? v.specs.power : v.specs.power
+        ).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Transmission" : "ناقل الحركة",
-      getValue: (v) =>
-        isEn
-          ? vehiclesEn[v.slug]?.transmission ?? v.specs.transmission
-          : v.specs.transmission,
+      getValue: (v) => {
+        const val = (
+          isEn
+            ? vehiclesEn[v.slug]?.transmission ?? v.specs.transmission
+            : v.specs.transmission
+        ).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Drivetrain" : "نظام الدفع",
-      getValue: (v) =>
-        isEn ? vehiclesEn[v.slug]?.drive ?? v.specs.drive : v.specs.drive,
+      getValue: (v) => {
+        const val = (
+          isEn ? vehiclesEn[v.slug]?.drive ?? v.specs.drive : v.specs.drive
+        ).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Fuel Type" : "نوع الوقود",
-      getValue: (v) =>
-        isEn ? vehiclesEn[v.slug]?.fuel ?? v.specs.fuel : v.specs.fuel,
+      getValue: (v) => {
+        const val = (
+          isEn ? vehiclesEn[v.slug]?.fuel ?? v.specs.fuel : v.specs.fuel
+        ).trim();
+        return val || null;
+      },
     },
     {
       label: isEn ? "Daily Mileage" : "الكيلومترات اليومية",
-      getValue: (v) => `${v.dailyKm} ${isEn ? "km" : "كم"}`,
+      getValue: (v) =>
+        v.dailyKm > 0 ? `${v.dailyKm} ${isEn ? "km" : "كم"}` : null,
     },
     {
       label: isEn ? "Refundable Deposit" : "مبلغ الضمان",
-      getValue: (v) => formatCurrency(v.deposit, locale),
+      getValue: (v) => (v.deposit > 0 ? formatCurrency(v.deposit, locale) : null),
     },
     {
       label: isEn ? "Minimum Age" : "الحد الأدنى للعمر",
-      getValue: (v) => `${v.minAge} ${isEn ? "years" : "عامًا"}`,
+      getValue: (v) =>
+        v.minAge > 0 ? `${v.minAge} ${isEn ? "years" : "عامًا"}` : null,
     },
     {
       label: isEn ? "Chauffeur Service" : "خدمة سائق محترف",
@@ -175,12 +211,23 @@ export function CompareContent() {
     },
   ];
 
+  const populatedRows = rows.filter((row) =>
+    selectedVehicles.some((v) => row.getValue(v) !== null)
+  );
+
   const displayedRows = onlyDifferences
-    ? rows.filter((row) => {
-        const vals = selectedVehicles.map((v) => row.getValue(v));
+    ? populatedRows.filter((row) => {
+        const vals = selectedVehicles.map((v) => row.getValue(v) ?? "—");
         return new Set(vals).size > 1;
       })
-    : rows;
+    : populatedRows;
+
+  const hasAnyFeatures = selectedVehicles.some((v) => {
+    const feats = isEn
+      ? vehiclesEn[v.slug]?.features ?? v.features
+      : v.features;
+    return feats.some((f) => f.trim() !== "");
+  });
 
   return (
     <>
@@ -326,8 +373,105 @@ export function CompareContent() {
             })}
           </div>
 
-          {/* Side-by-Side Comparison Matrix */}
-          <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_18px_50px_-34px_rgba(50,21,55,0.25)]">
+          {/* Mobile Comparison Cards (Zero horizontal scroll) */}
+          <div className="md:hidden space-y-3">
+            {displayedRows.map((row) => (
+              <div
+                key={row.label}
+                className="rounded-[14px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_10px_30px_-24px_rgba(50,21,55,0.22)]"
+              >
+                <div className="bg-[#321537] text-white px-4 py-2.5 text-xs font-bold">
+                  {row.label}
+                </div>
+                <div className="divide-y divide-[rgba(50,21,55,0.08)]">
+                  {selectedVehicles.map((v, idx) => (
+                    <div
+                      key={`${idx}-${v.slug}`}
+                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                    >
+                      <span className="font-bold text-[#321537]" dir="ltr">
+                        {v.name}
+                      </span>
+                      <span className="font-semibold text-[#231327] text-end">
+                        {row.getValue(v) ?? "—"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {hasAnyFeatures && (
+              <div className="rounded-[14px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_10px_30px_-24px_rgba(50,21,55,0.22)]">
+                <div className="bg-[#321537] text-white px-4 py-2.5 text-xs font-bold">
+                  {isEn ? "Key Features" : "أبرز التجهيزات"}
+                </div>
+                <div className="divide-y divide-[rgba(50,21,55,0.08)]">
+                  {selectedVehicles.map((v, idx) => {
+                    const feats = (
+                      isEn ? vehiclesEn[v.slug]?.features ?? v.features : v.features
+                    ).filter((f) => f.trim() !== "");
+                    return (
+                      <div key={`${idx}-${v.slug}`} className="px-4 py-3 space-y-1.5">
+                        <p className="font-bold text-xs text-[#321537]" dir="ltr">
+                          {v.name}
+                        </p>
+                        {feats.length > 0 ? (
+                          <ul className="space-y-1 text-xs text-[#6c5c71]">
+                            {feats.map((f) => (
+                              <li key={f} className="flex items-start gap-1.5">
+                                <Check
+                                  className="w-3.5 h-3.5 text-[#823690] shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
+                                <span>{f}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-xs text-[#6c5c71]">—</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-[14px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_10px_30px_-24px_rgba(50,21,55,0.22)]">
+              <div className="bg-[#321537] text-white px-4 py-2.5 text-xs font-bold">
+                {isEn ? "Tabby & Tamara Installments" : "تقسيط تابي وتمارا"}
+              </div>
+              <div className="divide-y divide-[rgba(50,21,55,0.08)]">
+                {selectedVehicles.map((v, idx) => (
+                  <div
+                    key={`${idx}-${v.slug}`}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs"
+                  >
+                    <span className="font-bold text-[#321537]" dir="ltr">
+                      {v.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      {isEn ? "Supported (0%)" : "متاح (4 دفعات)"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {displayedRows.length === 0 && (
+              <div className="rounded-[14px] bg-white border border-[rgba(50,21,55,0.1)] py-8 px-4 text-center text-xs text-[#6c5c71]">
+                <Minus className="w-5 h-5 mx-auto mb-1 opacity-50" />
+                {isEn
+                  ? "All selected vehicles share identical specifications in the filtered rows."
+                  : "السيارات المختارة متطابقة في المواصفات المعروضة."}
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Side-by-Side Comparison Matrix */}
+          <div className="hidden md:block rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] overflow-hidden shadow-[0_18px_50px_-34px_rgba(50,21,55,0.25)]">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] text-sm border-collapse">
                 <thead>
@@ -359,41 +503,49 @@ export function CompareContent() {
                           key={`${idx}-${v.slug}`}
                           className="py-3.5 px-5 text-[#231327] font-medium"
                         >
-                          {row.getValue(v)}
+                          {row.getValue(v) ?? "—"}
                         </td>
                       ))}
                     </tr>
                   ))}
 
                   {/* Key Features Row */}
-                  <tr>
-                    <td className="py-4 px-5 font-semibold text-[#321537] bg-[#f7f6f8]/60 align-top">
-                      {isEn ? "Key Features" : "أبرز التجهيزات"}
-                    </td>
-                    {selectedVehicles.map((v, idx) => {
-                      const feats = isEn
-                        ? vehiclesEn[v.slug]?.features ?? v.features
-                        : v.features;
-                      return (
-                        <td
-                          key={`${idx}-${v.slug}`}
-                          className="py-4 px-5 align-top"
-                        >
-                          <ul className="space-y-1.5 text-xs text-[#6c5c71]">
-                            {feats.map((f) => (
-                              <li key={f} className="flex items-start gap-1.5">
-                                <Check
-                                  className="w-3.5 h-3.5 text-[#823690] shrink-0 mt-0.5"
-                                  aria-hidden="true"
-                                />
-                                <span>{f}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                      );
-                    })}
-                  </tr>
+                  {hasAnyFeatures && (
+                    <tr>
+                      <td className="py-4 px-5 font-semibold text-[#321537] bg-[#f7f6f8]/60 align-top">
+                        {isEn ? "Key Features" : "أبرز التجهيزات"}
+                      </td>
+                      {selectedVehicles.map((v, idx) => {
+                        const feats = (
+                          isEn
+                            ? vehiclesEn[v.slug]?.features ?? v.features
+                            : v.features
+                        ).filter((f) => f.trim() !== "");
+                        return (
+                          <td
+                            key={`${idx}-${v.slug}`}
+                            className="py-4 px-5 align-top"
+                          >
+                            {feats.length > 0 ? (
+                              <ul className="space-y-1.5 text-xs text-[#6c5c71]">
+                                {feats.map((f) => (
+                                  <li key={f} className="flex items-start gap-1.5">
+                                    <Check
+                                      className="w-3.5 h-3.5 text-[#823690] shrink-0 mt-0.5"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{f}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <span className="text-xs text-[#6c5c71]">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  )}
 
                   {/* Chauffeur Check Row */}
                   <tr>
