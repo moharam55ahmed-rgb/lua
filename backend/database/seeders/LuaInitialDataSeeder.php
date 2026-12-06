@@ -1,0 +1,419 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Booking;
+use App\Models\Brand;
+use App\Models\City;
+use App\Models\FaqGroup;
+use App\Models\Inquiry;
+use App\Models\Review;
+use App\Models\Service;
+use App\Models\SiteSetting;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class LuaInitialDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $jsonPath = database_path('seeders/data/initial-data.json');
+        $raw = json_decode((string) file_get_contents($jsonPath), true, 512, JSON_THROW_ON_ERROR);
+
+        // 1. Default Admin Account
+        User::updateOrCreate(
+            ['email' => 'admin@luacar.sa'],
+            [
+                'name' => 'مدير لوا',
+                'password' => Hash::make('Lua@2026!'),
+                'role' => 'admin',
+            ]
+        );
+
+        // 2. Site Settings Groups (identity, hero, about, values, contact, social, footer, legal)
+        $site = $raw['SITE'];
+        $coreValues = $raw['CORE_VALUES'];
+
+        $settingsPayload = [
+            'identity' => [
+                'group' => 'identity',
+                'value' => [
+                    'name' => $site['name'],
+                    'englishName' => $site['englishName'],
+                    'tagline' => $site['tagline'],
+                    'taglineEn' => $site['taglineEn'],
+                    'description' => $site['description'],
+                    'descriptionEn' => $site['descriptionEn'],
+                    'url' => $site['url'],
+                    'linktree' => $site['linktree'],
+                    'assets' => $site['assets'],
+                ],
+            ],
+            'hero' => [
+                'group' => 'hero',
+                'value' => [
+                    'eyebrow' => 'لوا لتأجير السيارات',
+                    'eyebrowEn' => 'LUA Car Rental',
+                    'titleLine1' => 'رحلتك تستحق',
+                    'titleLine2' => 'الأفضل.',
+                    'titleLine1En' => 'Your journey deserves',
+                    'titleLine2En' => 'the finest.',
+                    'subtitle' => "تجربة تأجير تجمع الفخامة والراحة،\nأينما كانت وجهتك.",
+                    'subtitleEn' => "A rental experience uniting luxury and comfort,\nwherever your destination leads.",
+                    'pills' => [
+                        'تقسيط تابي وتمارا بدون فوائد',
+                        'استقبال مطارات 24/7',
+                        'توصيل السيارة لموقعك',
+                    ],
+                    'pillsEn' => [
+                        'Tabby & Tamara 0% Installments',
+                        '24/7 Airport Reception',
+                        'Doorstep Car Delivery',
+                    ],
+                ],
+            ],
+            'about' => [
+                'group' => 'about',
+                'value' => [
+                    'eyebrow' => 'من نحن',
+                    'eyebrowEn' => 'About Us',
+                    'titleLine1' => 'فخامة في الاختيار.',
+                    'titleLine2' => 'راحة في كل التفاصيل.',
+                    'titleLine1En' => 'Luxury in every choice.',
+                    'titleLine2En' => 'Comfort in every detail.',
+                    'text' => 'لوا لتأجير السيارات شركة متخصصة في تقديم حلول تأجير السيارات للأفراد والشركات والجهات الحكومية في المملكة العربية السعودية، بأسطول متنوع من السيارات الفاخرة والعائلية مع التركيز على الجودة والاحترافية وسهولة تجربة العميل.',
+                    'textEn' => 'LUA Car Rental specializes in luxury and family car rental solutions for individuals, corporations, and government entities across the Kingdom of Saudi Arabia—delivering a diverse modern fleet with unmatched professionalism and ease.',
+                    'visionTitle' => 'رؤيتنا',
+                    'visionTitleEn' => 'Our Vision',
+                    'visionText' => 'أن نكون الخيار الأول لتأجير السيارات الفاخرة والعائلية وحلول التنقل الاحترافية في المملكة العربية السعودية، عبر الجمع بين جودة الخدمة وسلاسة التجربة الرقمية والميدانية.',
+                    'visionTextEn' => 'To be the premier choice for luxury and family car rentals and executive mobility in Saudi Arabia, uniting service excellence with effortless digital and on-ground experiences.',
+                    'missionTitle' => 'رسالتنا',
+                    'missionTitleEn' => 'Our Mission',
+                    'missionText' => 'تمكين عملائنا من الأفراد والشركات والجهات الحكومية من الاستمتاع برحلات مريحة وآمنة، من خلال أسطول متجدد من أبرز العلامات التجارية العالمية، وفريق متخصص يعتني بأدق التفاصيل.',
+                    'missionTextEn' => 'Empowering individuals, corporations, and government entities with comfortable, dependable journeys through an ever-refreshed fleet of leading global automotive brands.',
+                ],
+            ],
+            'values' => [
+                'group' => 'values',
+                'value' => $coreValues,
+            ],
+            'contact' => [
+                'group' => 'contact',
+                'value' => $site['contact'],
+            ],
+            'social' => [
+                'group' => 'social',
+                'value' => $site['social'],
+            ],
+            'footer' => [
+                'group' => 'footer',
+                'value' => [
+                    'aboutText' => 'نقدّم تجربة تأجير سيارات فاخرة وعائلية بمعايير استثنائية للأفراد والشركات والجهات الحكومية في أنحاء المملكة.',
+                    'aboutTextEn' => 'Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia.',
+                    'ctaBadge' => 'حجز فوري ومباشر',
+                    'ctaBadgeEn' => 'Instant Reservation',
+                    'ctaTitle' => 'رحلتك القادمة تبدأ مع لوا.',
+                    'ctaTitleEn' => 'Your next journey starts with LUA.',
+                    'ctaSubtitle' => 'سيارات فاخرة تصلك أينما كنت مع خيارات تقسيط تابي وتمارا.',
+                    'ctaSubtitleEn' => 'Luxury vehicles delivered to your doorstep with Tabby & Tamara installments.',
+                ],
+            ],
+            'legal' => [
+                'group' => 'legal',
+                'value' => [
+                    'termsUpdated' => $raw['TERMS_UPDATED'],
+                    'termsUpdatedEn' => 'November 2026',
+                    'terms' => $raw['TERMS_SECTIONS'],
+                    'termsEn' => $raw['TERMS_SECTIONS_EN'],
+                    'privacyUpdated' => $raw['PRIVACY_UPDATED'],
+                    'privacyUpdatedEn' => 'November 2026',
+                    'privacy' => $raw['PRIVACY_SECTIONS'],
+                    'privacyEn' => $raw['PRIVACY_SECTIONS_EN'],
+                ],
+            ],
+        ];
+
+        foreach ($settingsPayload as $key => $entry) {
+            SiteSetting::updateOrCreate(
+                ['key' => $key],
+                ['group' => $entry['group'], 'value' => $entry['value']]
+            );
+        }
+
+        // 3. Vehicles & Reviews
+        $vehicleEnMap = $raw['VEHICLE_EN'] ?? [];
+        $reviewsMap = $raw['VEHICLE_REVIEWS'] ?? [];
+        $vehicleIdsBySlug = [];
+
+        foreach ($raw['VEHICLES'] as $idx => $v) {
+            $slug = $v['slug'];
+            $en = $vehicleEnMap[$slug] ?? [];
+            $specs = $v['specs'];
+            $specs['transmissionEn'] = $en['transmission'] ?? $specs['transmission'];
+            $specs['fuelEn'] = $en['fuel'] ?? $specs['fuel'];
+            $specs['engineEn'] = $en['engine'] ?? $specs['engine'];
+            $specs['powerEn'] = $en['power'] ?? $specs['power'];
+            $specs['driveEn'] = $en['drive'] ?? $specs['drive'];
+
+            $gallery = [];
+            $enCaptions = $en['captions'] ?? [];
+            foreach (($v['gallery'] ?? []) as $gIdx => $img) {
+                $gallery[] = [
+                    'src' => $img['src'],
+                    'alt' => $img['alt'],
+                    'caption' => $img['caption'],
+                    'captionEn' => $enCaptions[$gIdx] ?? $img['caption'],
+                    'kind' => $img['kind'] ?? 'studio',
+                ];
+            }
+
+            $vehicle = Vehicle::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'name' => $v['name'],
+                    'make' => $v['make'],
+                    'model' => $v['model'],
+                    'category' => $v['category'],
+                    'body' => $v['body'],
+                    'body_en' => $en['body'] ?? $v['body'],
+                    'image' => $v['image'],
+                    'alt' => $v['alt'] ?? $v['name'],
+                    'tagline' => $v['tagline'],
+                    'tagline_en' => $en['tagline'] ?? $v['tagline'],
+                    'description' => $v['description'],
+                    'description_en' => $en['description'] ?? $v['description'],
+                    'price_per_day' => $v['pricePerDay'],
+                    'price_per_week' => $v['pricePerWeek'],
+                    'price_per_month' => $v['pricePerMonth'],
+                    'deposit' => $v['deposit'],
+                    'daily_km' => $v['dailyKm'],
+                    'min_age' => $v['minAge'],
+                    'availability' => $v['availability'],
+                    'chauffeur_available' => (bool) ($v['chauffeurAvailable'] ?? true),
+                    'specs' => $specs,
+                    'features' => $v['features'],
+                    'features_en' => $en['features'] ?? $v['features'],
+                    'gallery' => $gallery,
+                    'showcase360' => $v['showcase360'] ?? null,
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]
+            );
+
+            $vehicleIdsBySlug[$slug] = $vehicle->id;
+
+            // Seed reviews only if none exist yet for this vehicle
+            if ($vehicle->reviews()->count() === 0 && isset($reviewsMap[$slug]['reviews'])) {
+                foreach ($reviewsMap[$slug]['reviews'] as $rev) {
+                    Review::create([
+                        'vehicle_id' => $vehicle->id,
+                        'author' => $rev['author'],
+                        'author_en' => $rev['authorEn'],
+                        'city' => $rev['city'],
+                        'city_en' => $rev['cityEn'],
+                        'rating' => $rev['rating'],
+                        'comment' => $rev['comment'],
+                        'comment_en' => $rev['commentEn'],
+                        'date_label' => $rev['date'] ?? 'حديثًا',
+                        'date_label_en' => $rev['dateEn'] ?? 'Recently',
+                        'verified' => (bool) ($rev['verified'] ?? true),
+                        'is_approved' => true,
+                    ]);
+                }
+            }
+        }
+
+        // 4. Services
+        $servicesEnMap = $raw['SERVICES_EN'] ?? [];
+        foreach ($raw['SERVICES'] as $idx => $srv) {
+            $slug = $srv['id'];
+            $en = $servicesEnMap[$slug] ?? [];
+            Service::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'title' => $srv['title'],
+                    'title_en' => $en['title'] ?? $srv['title'],
+                    'summary' => $srv['summary'],
+                    'summary_en' => $en['summary'] ?? $srv['summary'],
+                    'details' => $srv['details'],
+                    'details_en' => $en['details'] ?? $srv['details'],
+                    'includes' => $srv['includes'],
+                    'includes_en' => $en['includes'] ?? $srv['includes'],
+                    'steps' => $srv['steps'],
+                    'steps_en' => $en['steps'] ?? $srv['steps'],
+                    'image' => $srv['image'],
+                    'alt' => $srv['alt'] ?? $srv['title'],
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 5. Cities
+        foreach ($raw['CITIES'] as $idx => $c) {
+            City::updateOrCreate(
+                ['slug' => $c['id']],
+                [
+                    'name' => $c['name'],
+                    'name_en' => $c['nameEn'],
+                    'region' => $c['region'],
+                    'region_en' => $c['regionEn'],
+                    'locations' => $c['locations'],
+                    'locations_en' => $c['locationsEn'],
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 6. Brands
+        if (Brand::count() === 0) {
+            foreach ($raw['BRANDS'] as $idx => $b) {
+                Brand::create([
+                    'name' => $b['name'],
+                    'logo' => $b['logo'],
+                    'height' => $b['height'] ?? 28,
+                    'width' => $b['width'] ?? 64,
+                    'intrinsic_height' => $b['intrinsicHeight'] ?? 64,
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]);
+            }
+        }
+
+        // 7. FAQ Groups
+        $faqEnById = [];
+        foreach (($raw['FAQ_GROUPS_EN'] ?? []) as $fg) {
+            $faqEnById[$fg['id']] = $fg;
+        }
+        foreach ($raw['FAQ_GROUPS'] as $idx => $group) {
+            $slug = $group['id'];
+            $enGroup = $faqEnById[$slug] ?? [];
+            $items = [];
+            foreach ($group['items'] as $itemIdx => $item) {
+                $enItem = $enGroup['items'][$itemIdx] ?? [];
+                $items[] = [
+                    'q' => $item['q'],
+                    'qEn' => $enItem['q'] ?? $item['q'],
+                    'a' => $item['a'],
+                    'aEn' => $enItem['a'] ?? $item['a'],
+                ];
+            }
+            FaqGroup::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'title' => $group['title'],
+                    'title_en' => $enGroup['title'] ?? $group['title'],
+                    'items' => $items,
+                    'sort_order' => $idx + 1,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 8. Sample Bookings & Inquiries for Dashboard Initial State
+        if (Booking::count() === 0) {
+            Booking::create([
+                'reference' => 'LUA-2026-1041',
+                'vehicle_id' => $vehicleIdsBySlug['mercedes-s-class'] ?? null,
+                'vehicle_slug' => 'mercedes-s-class',
+                'vehicle_name' => 'Mercedes S-Class',
+                'city' => 'الرياض',
+                'pickup_location' => 'مطار الملك خالد الدولي',
+                'pickup_date' => '2026-12-10',
+                'dropoff_date' => '2026-12-13',
+                'days' => 3,
+                'with_chauffeur' => true,
+                'addons' => [
+                    ['id' => 'full-insurance', 'title' => 'تغطية تأمينية شاملة', 'pricePerDay' => 95],
+                ],
+                'payment_method' => 'tabby',
+                'subtotal' => 7185,
+                'vat' => 1078,
+                'total' => 8263,
+                'deposit' => 3000,
+                'customer_name' => 'سلطان القحطاني',
+                'customer_phone' => '+966 55 123 4567',
+                'customer_email' => 'sultan@example.sa',
+                'flight_number' => 'SV 1024',
+                'notes' => 'استقبال عند صالة القدوم الدولية',
+                'status' => 'confirmed',
+                'admin_notes' => 'تم تعيين السائق وتأكيد جاهزية السيارة.',
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-1042',
+                'vehicle_id' => $vehicleIdsBySlug['gmc-yukon'] ?? null,
+                'vehicle_slug' => 'gmc-yukon',
+                'vehicle_name' => 'GMC Yukon',
+                'city' => 'العلا',
+                'pickup_location' => 'مطار العلا الدولي',
+                'pickup_date' => '2026-12-14',
+                'dropoff_date' => '2026-12-18',
+                'days' => 4,
+                'with_chauffeur' => false,
+                'addons' => [
+                    ['id' => 'child-seat', 'title' => 'مقعد أطفال أمان', 'pricePerDay' => 55],
+                ],
+                'payment_method' => 'tamara',
+                'subtotal' => 4820,
+                'vat' => 723,
+                'total' => 5543,
+                'deposit' => 2500,
+                'customer_name' => 'فهد الشمري',
+                'customer_phone' => '+966 50 987 6543',
+                'customer_email' => 'fahad@example.sa',
+                'notes' => 'رحلة عائلية — يرجى تجهيز مقعد الأطفال.',
+                'status' => 'pending',
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-1043',
+                'vehicle_id' => $vehicleIdsBySlug['bmw-5-series'] ?? null,
+                'vehicle_slug' => 'bmw-5-series',
+                'vehicle_name' => 'BMW 5 Series',
+                'city' => 'جدة',
+                'pickup_location' => 'مطار الملك عبدالعزيز الدولي (الصالة الجديدة)',
+                'pickup_date' => '2026-12-01',
+                'dropoff_date' => '2026-12-04',
+                'days' => 3,
+                'with_chauffeur' => false,
+                'addons' => [],
+                'payment_method' => 'moyasar',
+                'subtotal' => 2850,
+                'vat' => 428,
+                'total' => 3278,
+                'deposit' => 2000,
+                'customer_name' => 'سارة المنصور',
+                'customer_phone' => '+966 54 321 7788',
+                'customer_email' => 'sarah@example.sa',
+                'status' => 'completed',
+            ]);
+        }
+
+        if (Inquiry::count() === 0) {
+            Inquiry::create([
+                'type' => 'corporate',
+                'name' => 'شركة الرواد للتطوير العقاري',
+                'phone' => '+966 55 889 1122',
+                'email' => 'fleet@alrowad.sa',
+                'subject' => 'طلب عقد تأجير شهري لـ 5 سيارات أعمال',
+                'message' => 'نرغب في الحصول على عرض سعر لعقد شهري يشمل 3 سيارات Mercedes E200 وسيارتين GMC Yukon في الرياض.',
+                'status' => 'new',
+            ]);
+
+            Inquiry::create([
+                'type' => 'general',
+                'name' => 'عبدالعزيز الدوسري',
+                'phone' => '+966 50 443 2211',
+                'email' => 'abdulaziz@example.sa',
+                'subject' => 'استفسار عن خدمة المطار مع سائق',
+                'message' => 'هل تتوفر خدمة استقبال من مطار الدمام وتوصيل للخبر لسيارة BMW 7 Series يوم الجمعة القادم؟',
+                'vehicle_slug' => 'bmw-7-series',
+                'status' => 'read',
+            ]);
+        }
+    }
+}

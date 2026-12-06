@@ -2,14 +2,11 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { SITE } from "@/data/site";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteDataProvider } from "@/components/SiteDataProvider";
+import { SiteShell } from "@/components/SiteShell";
 import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { CompareProvider } from "@/components/CompareProvider";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { Preloader } from "@/components/Preloader";
-import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -65,19 +62,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ar" dir="rtl">
       <body>
         <LanguageProvider>
-          <CompareProvider>
-            <MotionProvider>
-              <Preloader />
-              <ScrollProgress />
-              <a className="lua-skip" href="#main">
-                انتقل إلى المحتوى
-              </a>
-              <Header />
-              <main id="main">{children}</main>
-              <Footer />
-              <FloatingWhatsApp />
-            </MotionProvider>
-          </CompareProvider>
+          <SiteDataProvider>
+            <CompareProvider>
+              <MotionProvider>
+                <SiteShell>{children}</SiteShell>
+              </MotionProvider>
+            </CompareProvider>
+          </SiteDataProvider>
         </LanguageProvider>
       </body>
     </html>

@@ -6,9 +6,11 @@ import { ArrowUp } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function FloatingWhatsApp() {
   const { isEn } = useLanguage();
+  const { site } = useSiteData();
   const { scrollYProgress } = useScroll();
   const [showTop, setShowTop] = useState(false);
 
@@ -19,11 +21,14 @@ export function FloatingWhatsApp() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const waUrl = buildWhatsAppUrl([
-    isEn
-      ? "Hello LUA Car Rental Team, I would like to inquire about booking a car."
-      : "مرحبًا فريق لوا لتأجير السيارات، أرغب في الاستفسار عن حجز سيارة.",
-  ]);
+  const waUrl = buildWhatsAppUrl(
+    [
+      isEn
+        ? "Hello LUA Car Rental Team, I would like to inquire about booking a car."
+        : "مرحبًا فريق لوا لتأجير السيارات، أرغب في الاستفسار عن حجز سيارة.",
+    ],
+    site.contact.whatsapp
+  );
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });

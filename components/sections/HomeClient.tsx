@@ -22,11 +22,7 @@ import {
   Tag,
   UserCheck,
 } from "lucide-react";
-import { CITIES, FLEET_CATEGORIES, SITE } from "@/data/site";
-import { VEHICLES } from "@/data/vehicles";
-import { SERVICES } from "@/data/services";
-import { SERVICES_EN, VEHICLE_EN } from "@/data/translations";
-import { getVehicleReviews } from "@/data/reviews";
+import { FLEET_CATEGORIES } from "@/data/site";
 import type { FleetCategoryId, Service, Vehicle } from "@/types";
 import {
   buildWhatsAppUrl,
@@ -44,6 +40,7 @@ import { WhatsAppIcon } from "@/components/BrandIcons";
 import { Reveal } from "@/components/MotionProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const SERVICE_ICONS = {
   airport: Plane,
@@ -61,6 +58,17 @@ interface SearchSummary {
 export function HomeClient() {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
+  const {
+    site,
+    cms,
+    vehicles,
+    vehiclesEn,
+    services,
+    servicesEn,
+    cities,
+    getVehicleReviews,
+  } = useSiteData();
+  const hero = cms.hero;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   const [city, setCity] = useState("");
@@ -98,8 +106,8 @@ export function HomeClient() {
 
   const filteredVehicles =
     activeCategory === "all"
-      ? VEHICLES
-      : VEHICLES.filter((v) => v.category === activeCategory);
+      ? vehicles
+      : vehicles.filter((v) => v.category === activeCategory);
 
   const openContact = (ctx: ContactContext) => {
     setSelectedVehicle(null);
@@ -152,7 +160,8 @@ export function HomeClient() {
   const heroWhatsAppUrl = buildWhatsAppUrl(
     isEn
       ? ["Hello LUA Car Rental Team, I would like to inquire about renting a car."]
-      : ["مرحبًا فريق لوا لتأجير السيارات، أرغب في الاستفسار عن تأجير سيارة."]
+      : ["مرحبًا فريق لوا لتأجير السيارات، أرغب في الاستفسار عن تأجير سيارة."],
+    site.contact.whatsapp
   );
 
   return (
@@ -169,7 +178,7 @@ export function HomeClient() {
           style={{ y: heroBgY, scale: heroBgScale }}
         >
           <Image
-            src={SITE.assets.hero}
+            src={site.assets.hero}
             alt={
               isEn
                 ? "Two black luxury Mercedes vehicles in front of the Riyadh skyline at sunset"
@@ -192,7 +201,7 @@ export function HomeClient() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
             >
-              {isEn ? SITE.englishName : SITE.name}
+              {isEn ? hero.eyebrowEn || site.englishName : hero.eyebrow || site.name}
             </motion.p>
             <motion.h1
               className="lua-hero__title"
@@ -207,18 +216,18 @@ export function HomeClient() {
             >
               {isEn ? (
                 <>
-                  <span className="lua-line">Your journey deserves</span>
-                  <span className="lua-line">the finest.</span>
+                  <span className="lua-line">{hero.titleLine1En}</span>
+                  <span className="lua-line">{hero.titleLine2En}</span>
                 </>
               ) : (
                 <>
-                  <span className="lua-line">رحلتك تستحق</span>
-                  <span className="lua-line">الأفضل.</span>
+                  <span className="lua-line">{hero.titleLine1}</span>
+                  <span className="lua-line">{hero.titleLine2}</span>
                 </>
               )}
             </motion.h1>
             <motion.p
-              className="lua-hero__text"
+              className="lua-hero__text whitespace-pre-line"
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
@@ -227,19 +236,7 @@ export function HomeClient() {
                 ease: [0.2, 0.7, 0.2, 1],
               }}
             >
-              {isEn ? (
-                <>
-                  A rental experience uniting luxury and comfort,
-                  <br />
-                  wherever your destination leads.
-                </>
-              ) : (
-                <>
-                  تجربة تأجير تجمع الفخامة والراحة،
-                  <br />
-                  أينما كانت وجهتك.
-                </>
-              )}
+              {isEn ? hero.subtitleEn : hero.subtitle}
             </motion.p>
             <motion.div
               className="lua-hero__actions"
@@ -280,11 +277,7 @@ export function HomeClient() {
                 ease: [0.2, 0.7, 0.2, 1],
               }}
             >
-              {[
-                isEn ? "Tabby & Tamara 0% Installments" : "تقسيط تابي وتمارا بدون فوائد",
-                isEn ? "24/7 Airport Reception" : "استقبال مطارات 24/7",
-                isEn ? "Doorstep Car Delivery" : "توصيل السيارة لموقعك",
-              ].map((pill) => (
+              {(isEn ? hero.pillsEn : hero.pills).map((pill) => (
                 <li
                   key={pill}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-xs"
@@ -347,7 +340,7 @@ export function HomeClient() {
                   <option value="" disabled>
                     {isEn ? "Select city" : "اختر المدينة"}
                   </option>
-                  {CITIES.map((c) => (
+                  {cities.map((c) => (
                     <option key={c.id} value={c.name}>
                       {isEn ? c.nameEn : c.name}
                     </option>
@@ -499,7 +492,7 @@ export function HomeClient() {
                 <p className="font-semibold text-[#321537]">
                   {isEn
                     ? `Your search: Pickup in ${
-                        CITIES.find((c) => c.name === searchSummary.city)
+                        cities.find((c) => c.name === searchSummary.city)
                           ?.nameEn ?? searchSummary.city
                       }, from ${formatArabicDate(
                         searchSummary.pickup,
@@ -524,13 +517,16 @@ export function HomeClient() {
                   <span>{isEn ? "Complete Booking" : "إكمال الحجز"}</span>
                 </Link>
                 <a
-                  href={buildWhatsAppUrl([
-                    isEn
-                      ? "Hello LUA Team, I want to check availability:"
-                      : "مرحبًا فريق لوا، أرغب في الاستفسار عن التوفر:",
-                    `${isEn ? "City" : "المدينة"}: ${searchSummary.city}`,
-                    `${isEn ? "From" : "من"}: ${searchSummary.pickup} -> ${searchSummary.dropoff}`,
-                  ])}
+                  href={buildWhatsAppUrl(
+                    [
+                      isEn
+                        ? "Hello LUA Team, I want to check availability:"
+                        : "مرحبًا فريق لوا، أرغب في الاستفسار عن التوفر:",
+                      `${isEn ? "City" : "المدينة"}: ${searchSummary.city}`,
+                      `${isEn ? "From" : "من"}: ${searchSummary.pickup} -> ${searchSummary.dropoff}`,
+                    ],
+                    site.contact.whatsapp
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="lua-btn lua-btn--sm lua-btn--whatsapp"
@@ -579,7 +575,7 @@ export function HomeClient() {
 
           <div className="lua-fleet__grid" role="tabpanel">
             {filteredVehicles.map((vehicle, idx) => {
-              const en = VEHICLE_EN[vehicle.slug];
+              const en = vehiclesEn[vehicle.slug];
               const ratingBundle = getVehicleReviews(vehicle.slug);
               const compared = isSelected(vehicle.slug);
               return (
@@ -709,9 +705,10 @@ export function HomeClient() {
           </div>
 
           <div className="lua-services__grid">
-            {SERVICES.map((service, idx) => {
-              const Icon = SERVICE_ICONS[service.id];
-              const en = SERVICES_EN[service.id];
+            {services.map((service, idx) => {
+              const Icon =
+                SERVICE_ICONS[service.id as keyof typeof SERVICE_ICONS] ?? Car;
+              const en = servicesEn[service.id];
               const title = isEn && en ? en.title : service.title;
               const summary = isEn && en ? en.summary : service.summary;
               return (
@@ -784,7 +781,7 @@ export function HomeClient() {
         onInquire={(s) =>
           openContact({
             type: "service",
-            serviceTitle: isEn ? SERVICES_EN[s.id]?.title ?? s.title : s.title,
+            serviceTitle: isEn ? servicesEn[s.id]?.title ?? s.title : s.title,
           })
         }
       />

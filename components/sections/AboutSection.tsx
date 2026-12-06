@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Gem, Lightbulb, ShieldCheck } from "lucide-react";
-import { CORE_VALUES, SITE } from "@/data/site";
 import { Reveal } from "@/components/MotionProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const VALUE_ICONS = {
   quality: Gem,
@@ -16,13 +16,15 @@ const VALUE_ICONS = {
 
 export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean }) {
   const { isEn } = useLanguage();
+  const { site, cms } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
+  const about = cms.about;
 
   return (
     <section className="lua-about" id="about" aria-labelledby="lua-about-title">
       <div className="lua-about__media">
         <Image
-          src={SITE.assets.about}
+          src={site.assets.about}
           alt={
             isEn
               ? "Chauffeur handing car keys to a passenger in the back seat of a luxury sedan"
@@ -44,7 +46,7 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
         whileHover={{ scale: 1.07 }}
       >
         <Image
-          src={SITE.assets.logoSymbol}
+          src={site.assets.logoSymbol}
           alt=""
           width={120}
           height={125}
@@ -54,29 +56,28 @@ export function AboutSection({ showMoreLink = false }: { showMoreLink?: boolean 
 
       <div className="lua-container lua-about__inner">
         <Reveal className="lua-about__content">
-          <p className="lua-eyebrow">{isEn ? "About Us" : "من نحن"}</p>
+          <p className="lua-eyebrow">{isEn ? about.eyebrowEn : about.eyebrow}</p>
           <h2 className="lua-section__title" id="lua-about-title">
             {isEn ? (
               <>
-                <span className="lua-line">Luxury in every choice.</span>
-                <span className="lua-line">Comfort in every detail.</span>
+                <span className="lua-line">{about.titleLine1En}</span>
+                <span className="lua-line">{about.titleLine2En}</span>
               </>
             ) : (
               <>
-                <span className="lua-line">فخامة في الاختيار.</span>
-                <span className="lua-line">راحة في كل التفاصيل.</span>
+                <span className="lua-line">{about.titleLine1}</span>
+                <span className="lua-line">{about.titleLine2}</span>
               </>
             )}
           </h2>
           <p className="lua-about__text">
-            {isEn
-              ? "LUA Car Rental specializes in luxury and family car rental solutions for individuals, corporations, and government entities across the Kingdom of Saudi Arabia—delivering a diverse modern fleet with unmatched professionalism and ease."
-              : "لوا لتأجير السيارات شركة متخصصة في تقديم حلول تأجير السيارات للأفراد والشركات والجهات الحكومية في المملكة العربية السعودية، بأسطول متنوع من السيارات الفاخرة والعائلية مع التركيز على الجودة والاحترافية وسهولة تجربة العميل."}
+            {isEn ? about.textEn : about.text}
           </p>
 
           <ul className="lua-values">
-            {CORE_VALUES.map((val, idx) => {
-              const Icon = VALUE_ICONS[val.id];
+            {cms.values.map((val, idx) => {
+              const Icon =
+                VALUE_ICONS[val.id as keyof typeof VALUE_ICONS] ?? ShieldCheck;
               return (
                 <motion.li
                   key={val.id}

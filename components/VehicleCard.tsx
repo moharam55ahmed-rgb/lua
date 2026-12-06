@@ -17,8 +17,6 @@ import {
   Users,
 } from "lucide-react";
 import type { Vehicle } from "@/types";
-import { VEHICLE_EN } from "@/data/translations";
-import { getVehicleReviews } from "@/data/reviews";
 import {
   AVAILABILITY_META,
   cn,
@@ -27,6 +25,7 @@ import {
 } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -35,10 +34,11 @@ interface VehicleCardProps {
 export function VehicleCard({ vehicle }: VehicleCardProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
+  const { vehiclesEn, getVehicleReviews } = useSiteData();
   const compared = isSelected(vehicle.slug);
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const avail = AVAILABILITY_META[vehicle.availability];
-  const en = VEHICLE_EN[vehicle.slug];
+  const en = vehiclesEn[vehicle.slug];
   const ratingBundle = getVehicleReviews(vehicle.slug);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
 

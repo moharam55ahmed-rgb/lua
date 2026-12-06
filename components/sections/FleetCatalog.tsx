@@ -10,19 +10,19 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
-import { VEHICLES } from "@/data/vehicles";
-import { BRANDS, FLEET_CATEGORIES } from "@/data/site";
-import { VEHICLE_EN } from "@/data/translations";
+import { FLEET_CATEGORIES } from "@/data/site";
 import type { Availability, FleetCategoryId } from "@/types";
 import { VehicleCard } from "@/components/VehicleCard";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 type SortKey = "default" | "price-asc" | "price-desc" | "seats-desc";
 
 export function FleetCatalog() {
   const { isEn } = useLanguage();
   const { slugs } = useCompare();
+  const { vehicles, vehiclesEn, brands } = useSiteData();
   const [category, setCategory] = useState<FleetCategoryId | "all">("all");
   const [make, setMake] = useState<string>("all");
   const [availability, setAvailability] = useState<Availability | "all">("all");
@@ -31,12 +31,12 @@ export function FleetCatalog() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = VEHICLES.filter((v) => {
+    const list = vehicles.filter((v) => {
       if (category !== "all" && v.category !== category) return false;
       if (make !== "all" && v.make !== make) return false;
       if (availability !== "all" && v.availability !== availability) return false;
       if (q) {
-        const en = VEHICLE_EN[v.slug];
+        const en = vehiclesEn[v.slug];
         const hay = `${v.name} ${v.make} ${v.model} ${v.body} ${v.tagline} ${en?.body ?? ""} ${en?.tagline ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -53,7 +53,7 @@ export function FleetCatalog() {
       return [...list].sort((a, b) => b.specs.seats - a.specs.seats);
     }
     return list;
-  }, [category, make, availability, sortBy, query]);
+  }, [vehicles, vehiclesEn, category, make, availability, sortBy, query]);
 
   const hasFilters =
     category !== "all" ||
@@ -140,7 +140,7 @@ export function FleetCatalog() {
               <option value="all">
                 {isEn ? "All Brands" : "جميع العلامات التجارية"}
               </option>
-              {BRANDS.map((b) => (
+              {brands.map((b) => (
                 <option key={b.name} value={b.name}>
                   {b.name}
                 </option>
@@ -223,13 +223,13 @@ export function FleetCatalog() {
               {isEn ? (
                 <>
                   Showing <strong className="text-[#321537]">{filtered.length}</strong>{" "}
-                  of <strong className="text-[#321537]">{VEHICLES.length}</strong>{" "}
+                  of <strong className="text-[#321537]">{vehicles.length}</strong>{" "}
                   vehicles
                 </>
               ) : (
                 <>
                   عرض <strong className="text-[#321537]">{filtered.length}</strong> من
-                  أصل <strong className="text-[#321537]">{VEHICLES.length}</strong>{" "}
+                  أصل <strong className="text-[#321537]">{vehicles.length}</strong>{" "}
                   سيارة
                 </>
               )}

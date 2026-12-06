@@ -15,13 +15,11 @@ import {
   Scale,
   Star,
 } from "lucide-react";
-import { VEHICLES } from "@/data/vehicles";
-import { VEHICLE_EN } from "@/data/translations";
-import { getVehicleReviews } from "@/data/reviews";
 import { cn, formatCurrency, getCategoryLabel } from "@/lib/utils";
 import { PageHero } from "@/components/PageHero";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 import type { Vehicle } from "@/types";
 
 const DEFAULT_SLUGS = ["mercedes-s-class", "bmw-7-series", "gmc-yukon"];
@@ -29,6 +27,7 @@ const DEFAULT_SLUGS = ["mercedes-s-class", "bmw-7-series", "gmc-yukon"];
 export function CompareContent() {
   const { locale, isEn } = useLanguage();
   const { slugs: savedSlugs } = useCompare();
+  const { vehicles, vehiclesEn, getVehicleReviews } = useSiteData();
   const params = useSearchParams();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
@@ -38,7 +37,7 @@ export function CompareContent() {
       ? carsParam
           .split(",")
           .map((s) => s.trim())
-          .filter((s) => VEHICLES.some((v) => v.slug === s))
+          .filter((s) => vehicles.some((v) => v.slug === s))
       : [];
 
     const seed =
@@ -51,21 +50,24 @@ export function CompareContent() {
     const filled = [...seed];
     for (const fallback of DEFAULT_SLUGS) {
       if (filled.length >= 3) break;
-      if (!filled.includes(fallback)) filled.push(fallback);
+      if (!filled.includes(fallback) && vehicles.some((v) => v.slug === fallback)) {
+        filled.push(fallback);
+      }
     }
     while (filled.length < 3) {
-      const next = VEHICLES.find((v) => !filled.includes(v.slug));
+      const next = vehicles.find((v) => !filled.includes(v.slug));
       if (!next) break;
       filled.push(next.slug);
     }
     return filled.slice(0, 3);
-  }, [params, savedSlugs]);
+  }, [params, savedSlugs, vehicles]);
 
   const [slots, setSlots] = useState<string[]>(initialSlots);
   const [onlyDifferences, setOnlyDifferences] = useState(false);
 
   const selectedVehicles = slots
-    .map((slug) => VEHICLES.find((v) => v.slug === slug) ?? VEHICLES[0])
+    .map((slug) => vehicles.find((v) => v.slug === slug) ?? vehicles[0])
+    .filter(Boolean)
     .slice(0, 3);
 
   const minDaily = Math.min(...selectedVehicles.map((v) => v.pricePerDay));
@@ -105,7 +107,7 @@ export function CompareContent() {
     },
     {
       label: isEn ? "Body Type" : "نوع الهيكل",
-      getValue: (v) => (isEn ? VEHICLE_EN[v.slug]?.body ?? v.body : v.body),
+      getValue: (v) => (isEn ? vehiclesEn[v.slug]?.body ?? v.body : v.body),
     },
     {
       label: isEn ? "Model Year" : "سنة الصنع",
@@ -124,29 +126,29 @@ export function CompareContent() {
     {
       label: isEn ? "Engine" : "المحرك",
       getValue: (v) =>
-        isEn ? VEHICLE_EN[v.slug]?.engine ?? v.specs.engine : v.specs.engine,
+        isEn ? vehiclesEn[v.slug]?.engine ?? v.specs.engine : v.specs.engine,
     },
     {
       label: isEn ? "Horsepower" : "القوة الحصانية",
       getValue: (v) =>
-        isEn ? VEHICLE_EN[v.slug]?.power ?? v.specs.power : v.specs.power,
+        isEn ? vehiclesEn[v.slug]?.power ?? v.specs.power : v.specs.power,
     },
     {
       label: isEn ? "Transmission" : "ناقل الحركة",
       getValue: (v) =>
         isEn
-          ? VEHICLE_EN[v.slug]?.transmission ?? v.specs.transmission
+          ? vehiclesEn[v.slug]?.transmission ?? v.specs.transmission
           : v.specs.transmission,
     },
     {
       label: isEn ? "Drivetrain" : "نظام الدفع",
       getValue: (v) =>
-        isEn ? VEHICLE_EN[v.slug]?.drive ?? v.specs.drive : v.specs.drive,
+        isEn ? vehiclesEn[v.slug]?.drive ?? v.specs.drive : v.specs.drive,
     },
     {
       label: isEn ? "Fuel Type" : "نوع الوقود",
       getValue: (v) =>
-        isEn ? VEHICLE_EN[v.slug]?.fuel ?? v.specs.fuel : v.specs.fuel,
+        isEn ? vehiclesEn[v.slug]?.fuel ?? v.specs.fuel : v.specs.fuel,
     },
     {
       label: isEn ? "Daily Mileage" : "الكيلومترات اليومية",
@@ -259,7 +261,7 @@ export function CompareContent() {
                       onChange={(e) => updateSlot(index, e.target.value)}
                       className="lua-input-field pe-10 font-bold text-sm appearance-none cursor-pointer"
                     >
-                      {VEHICLES.map((opt) => (
+                      {vehicles.map((opt) => (
                         <option key={opt.slug} value={opt.slug}>
                           {opt.name} — {formatCurrency(opt.pricePerDay, locale)}
                         </option>
@@ -370,7 +372,7 @@ export function CompareContent() {
                     </td>
                     {selectedVehicles.map((v, idx) => {
                       const feats = isEn
-                        ? VEHICLE_EN[v.slug]?.features ?? v.features
+                        ? vehiclesEn[v.slug]?.features ?? v.features
                         : v.features;
                       return (
                         <td

@@ -6,13 +6,13 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Info, X } from "lucide-react";
 import type { Vehicle } from "@/types";
-import { VEHICLE_EN } from "@/data/translations";
 import {
   buildWhatsAppUrl,
   formatCurrency,
   getCategoryLabel,
 } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 interface VehicleModalProps {
@@ -23,6 +23,7 @@ interface VehicleModalProps {
 
 export function VehicleModal({ vehicle, onClose }: VehicleModalProps) {
   const { locale, isEn } = useLanguage();
+  const { site, vehiclesEn } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export function VehicleModal({ vehicle, onClose }: VehicleModalProps) {
     };
   }, [vehicle, onClose]);
 
-  const en = vehicle ? VEHICLE_EN[vehicle.slug] : undefined;
+  const en = vehicle ? vehiclesEn[vehicle.slug] : undefined;
   const waUrl = vehicle
     ? buildWhatsAppUrl(
         isEn
@@ -49,7 +50,8 @@ export function VehicleModal({ vehicle, onClose }: VehicleModalProps) {
           : [
               "مرحبًا فريق لوا لتأجير السيارات،",
               `أرغب في الاستفسار عن سيارة ${vehicle.name}.`,
-            ]
+            ],
+        site.contact.whatsapp
       )
     : "#";
 

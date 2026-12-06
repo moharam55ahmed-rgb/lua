@@ -1,15 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { BRANDS } from "@/data/site";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function BrandsSection() {
   const { isEn } = useLanguage();
+  const { brands } = useSiteData();
 
   const renderTrack = (prefix: string) => (
     <div className="lua-marquee__group" aria-hidden={prefix === "b"}>
-      {BRANDS.map((brand) => {
+      {brands.map((brand) => {
         const isSvg = brand.logo.endsWith(".svg");
         return (
           <div

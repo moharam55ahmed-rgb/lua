@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Calendar } from "lucide-react";
-import { NAV_ITEMS, SITE } from "@/data/site";
-import { SERVICES } from "@/data/services";
-import { SERVICES_EN } from "@/data/translations";
+import { ArrowLeft, ArrowRight, Calendar, Globe } from "lucide-react";
+import { NAV_ITEMS } from "@/data/site";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 import {
   InstagramIcon,
   LinkedInIcon,
@@ -34,12 +33,16 @@ const SOCIAL_ICONS = {
 
 export function Footer() {
   const { isEn } = useLanguage();
+  const { site, cms, services, servicesEn } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
-  const waUrl = buildWhatsAppUrl([
-    isEn
-      ? "Hello LUA Car Rental Team, I would like to book a vehicle."
-      : "مرحبًا فريق لوا لتأجير السيارات، أرغب في حجز سيارة.",
-  ]);
+  const waUrl = buildWhatsAppUrl(
+    [
+      isEn
+        ? "Hello LUA Car Rental Team, I would like to book a vehicle."
+        : "مرحبًا فريق لوا لتأجير السيارات، أرغب في حجز سيارة.",
+    ],
+    site.contact.whatsapp
+  );
 
   return (
     <footer className="lua-footer">
@@ -54,24 +57,22 @@ export function Footer() {
               href="/"
               className="inline-block max-lg:mx-auto"
               aria-label={
-                isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"
+                isEn ? `${site.englishName} — Home` : `${site.name} — الرئيسية`
               }
             >
               <Image
-                src={SITE.assets.logoHorizontal}
-                alt={isEn ? "LUA Car Rental Logo" : "شعار لوا لتأجير السيارات"}
+                src={site.assets.logoHorizontal}
+                alt={isEn ? `${site.englishName} Logo` : `شعار ${site.name}`}
                 width={150}
                 height={50}
                 className="h-[50px] w-auto mb-3.5 max-lg:mx-auto"
               />
             </Link>
             <p className="text-white font-semibold text-[15px] mb-1.5">
-              {isEn ? SITE.taglineEn : SITE.tagline}
+              {isEn ? site.taglineEn : site.tagline}
             </p>
             <p className="text-[13.5px] leading-[1.75] text-white/65 mb-4 max-w-[320px] max-lg:mx-auto">
-              {isEn
-                ? "Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia."
-                : "نقدّم تجربة تأجير سيارات فاخرة وعائلية بمعايير استثنائية للأفراد والشركات والجهات الحكومية في أنحاء المملكة."}
+              {isEn ? cms.footer.aboutTextEn : cms.footer.aboutText}
             </p>
             <div className="flex items-center gap-1.5 flex-nowrap max-lg:justify-center max-w-full">
               <TabbyLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
@@ -86,11 +87,11 @@ export function Footer() {
               {isEn ? "Our Services" : "خدماتنا"}
             </h2>
             <ul className="lua-footer__links">
-              {SERVICES.map((service) => (
+              {services.map((service) => (
                 <li key={service.id}>
                   <Link href={`/services#${service.id}`}>
                     {isEn
-                      ? SERVICES_EN[service.id]?.title ?? service.title
+                      ? servicesEn[service.id]?.title ?? service.title
                       : service.title}
                   </Link>
                 </li>
@@ -126,17 +127,13 @@ export function Footer() {
           <div className="lua-footer__cta-card">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#f9cc10]/15 text-[#f9cc10] border border-[#f9cc10]/30 mb-3">
               <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isEn ? "Instant Reservation" : "حجز فوري ومباشر"}</span>
+              <span>{isEn ? cms.footer.ctaBadgeEn : cms.footer.ctaBadge}</span>
             </span>
             <p className="text-[22px] sm:text-[25px] font-bold text-white leading-[1.35] mb-2">
-              {isEn
-                ? "Your next journey starts with LUA."
-                : "رحلتك القادمة تبدأ مع لوا."}
+              {isEn ? cms.footer.ctaTitleEn : cms.footer.ctaTitle}
             </p>
             <p className="text-xs text-white/65 leading-relaxed mb-5 max-w-sm max-lg:mx-auto">
-              {isEn
-                ? "Luxury vehicles delivered to your doorstep with Tabby & Tamara installments."
-                : "سيارات فاخرة تصلك أينما كنت مع خيارات تقسيط تابي وتمارا."}
+              {isEn ? cms.footer.ctaSubtitleEn : cms.footer.ctaSubtitle}
             </p>
             <div className="flex items-center justify-center gap-2.5 w-full">
               <Link
@@ -166,7 +163,7 @@ export function Footer() {
           <p className="lua-footer__copy">
             {isEn ? (
               <>
-                All rights reserved © 2026 {SITE.englishName} — Designed &amp;
+                All rights reserved © 2026 {site.englishName} — Designed &amp;
                 Developed by{" "}
                 <a
                   href="https://qeematech.net"
@@ -179,7 +176,7 @@ export function Footer() {
               </>
             ) : (
               <>
-                جميع الحقوق محفوظة © 2026 {SITE.name} — تصميم وتطوير{" "}
+                جميع الحقوق محفوظة © 2026 {site.name} — تصميم وتطوير{" "}
                 <a
                   href="https://qeematech.net"
                   target="_blank"
@@ -217,8 +214,9 @@ export function Footer() {
               isEn ? "Follow LUA on social media" : "تابع لوا على منصات التواصل"
             }
           >
-            {SITE.social.map((item) => {
-              const Icon = SOCIAL_ICONS[item.id];
+            {site.social.map((item) => {
+              const Icon =
+                SOCIAL_ICONS[item.id as keyof typeof SOCIAL_ICONS] ?? Globe;
               return (
                 <li key={item.id}>
                   <a

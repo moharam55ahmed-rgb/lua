@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { CheckCircle2, MessageSquarePlus, Star } from "lucide-react";
 import type { VehicleReview } from "@/types";
-import { getVehicleReviews } from "@/data/reviews";
+import { submitReview } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 interface VehicleReviewsProps {
   slug: string;
@@ -14,6 +15,7 @@ interface VehicleReviewsProps {
 
 export function VehicleReviews({ slug, vehicleName }: VehicleReviewsProps) {
   const { isEn } = useLanguage();
+  const { getVehicleReviews } = useSiteData();
   const bundle = getVehicleReviews(slug);
 
   const [userReviews, setUserReviews] = useState<VehicleReview[]>([]);
@@ -22,25 +24,26 @@ export function VehicleReviews({ slug, vehicleName }: VehicleReviewsProps) {
   const [city, setCity] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const allReviews = [...userReviews, ...bundle.reviews];
   const totalCount = bundle.count + userReviews.length;
 
   const avgRating =
-    userReviews.length > 0
+    totalCount > 0
       ? (
           (bundle.rating * bundle.count +
             userReviews.reduce((s, r) => s + r.rating, 0)) /
           totalCount
         ).toFixed(1)
-      : bundle.rating.toFixed(1);
+      : "4.9";
 
-  const handleAddReview = (e: React.FormEvent) => {
+  const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (author.trim().length < 2 || comment.trim().length < 6) return;
 
-    const entry: VehicleReview = {
+    const fallbackEntry: VehicleReview = {
       id: `user-${Date.now()}`,
       author: author.trim(),
       authorEn: author.trim(),
@@ -51,10 +54,28 @@ export function VehicleReviews({ slug, vehicleName }: VehicleReviewsProps) {
       dateEn: "Just now",
       comment: comment.trim(),
       commentEn: comment.trim(),
-      verified: true,
+      verified: false,
     };
 
-    setUserReviews((prev) => [entry, ...prev]);
+    setSubmitting(true);
+    let savedEntry = fallbackEntry;
+    try {
+      const res = await submitReview(slug, {
+        author: author.trim(),
+        city: city.trim() || "الرياض",
+        rating,
+        comment: comment.trim(),
+      });
+      if (res?.review) {
+        savedEntry = res.review;
+      }
+    } catch {
+      // Keep local optimistic review when API is offline
+    } finally {
+      setSubmitting(false);
+    }
+
+    setUserReviews((prev) => [savedEntry, ...prev]);
     setAuthor("");
     setCity("");
     setRating(5);
@@ -176,8 +197,18 @@ export function VehicleReviews({ slug, vehicleName }: VehicleReviewsProps) {
           />
 
           <div className="flex gap-2.5">
-            <button type="submit" className="lua-btn lua-btn--primary lua-btn--sm">
-              {isEn ? "Submit Review" : "نشر التقييم"}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="lua-btn lua-btn--primary lua-btn--sm disabled:opacity-60"
+            >
+              {submitting
+                ? isEn
+                  ? "Publishing..."
+                  : "جاري النشر..."
+                : isEn
+                ? "Submit Review"
+                : "نشر التقييم"}
             </button>
             <button
               type="button"

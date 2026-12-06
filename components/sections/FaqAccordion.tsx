@@ -3,18 +3,18 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Search } from "lucide-react";
-import { FAQ_GROUPS } from "@/data/faq";
-import { FAQ_GROUPS_EN } from "@/data/translations";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function FaqAccordion() {
   const { isEn } = useLanguage();
+  const { faq, faqEn } = useSiteData();
   const [query, setQuery] = useState("");
   const [activeGroup, setActiveGroup] = useState<string>("all");
   const [openKey, setOpenKey] = useState<string>("booking-0");
 
-  const groupsSource = isEn ? FAQ_GROUPS_EN : FAQ_GROUPS;
+  const groupsSource = isEn ? faqEn : faq;
 
   const filteredGroups = useMemo(() => {
     const q = query.trim().toLowerCase();

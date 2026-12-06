@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Briefcase,
@@ -19,9 +20,8 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import type { Vehicle } from "@/types";
-import { VEHICLE_EN } from "@/data/translations";
-import { getVehicleReviews } from "@/data/reviews";
+import type { Vehicle, VehicleEnTranslation, VehicleRatingBundle } from "@/types";
+import { fetchVehicle } from "@/lib/api";
 import { PageHero } from "@/components/PageHero";
 import { Vehicle360Viewer } from "@/components/sections/Vehicle360Viewer";
 import { VehicleBookingBox } from "@/components/sections/VehicleBookingBox";
@@ -36,23 +36,110 @@ import {
 } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 interface VehicleDetailContentProps {
-  vehicle: Vehicle;
-  related: Vehicle[];
+  slug: string;
+  initialVehicle: Vehicle | null;
+  initialRelated: Vehicle[];
 }
 
 export function VehicleDetailContent({
-  vehicle,
-  related,
+  slug,
+  initialVehicle,
+  initialRelated,
 }: VehicleDetailContentProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
+  const { site, vehicles, vehiclesEn, getVehicleReviews } = useSiteData();
+
+  const [fetched, setFetched] = useState<{
+    vehicle: Vehicle | null;
+    en?: VehicleEnTranslation;
+    reviewBundle?: VehicleRatingBundle;
+    related?: Vehicle[];
+    tried: boolean;
+  }>({ vehicle: null, tried: false });
+
+  const liveVehicle = useMemo(
+    () => vehicles.find((v) => v.slug === slug) ?? null,
+    [vehicles, slug]
+  );
+
+  const vehicle = liveVehicle ?? fetched.vehicle ?? initialVehicle;
+
+  useEffect(() => {
+    if (liveVehicle || initialVehicle || fetched.tried) return;
+    let active = true;
+    fetchVehicle(slug)
+      .then((res) => {
+        if (!active) return;
+        setFetched({
+          vehicle: res.vehicle,
+          en: res.en,
+          reviewBundle: res.reviewBundle,
+          related: res.related,
+          tried: true,
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setFetched((prev) => ({ ...prev, tried: true }));
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, liveVehicle, initialVehicle, fetched.tried]);
+
+  const related = useMemo(() => {
+    if (!vehicle) return fetched.related ?? initialRelated;
+    if (vehicles.length > 1) {
+      const sameCat = vehicles.filter(
+        (v) => v.slug !== vehicle.slug && v.category === vehicle.category
+      );
+      const others = vehicles.filter(
+        (v) => v.slug !== vehicle.slug && v.category !== vehicle.category
+      );
+      return [...sameCat, ...others].slice(0, 3);
+    }
+    return fetched.related ?? initialRelated;
+  }, [vehicles, vehicle, fetched.related, initialRelated]);
+
+  if (!vehicle) {
+    return (
+      <section className="lua-section pt-28 pb-24">
+        <div className="lua-container text-center max-w-lg mx-auto">
+          <p className="text-xl font-bold text-[#321537] mb-2">
+            {fetched.tried
+              ? isEn
+                ? "Vehicle not found"
+                : "السيارة غير موجودة"
+              : isEn
+              ? "Loading vehicle details..."
+              : "جاري تحميل بيانات السيارة..."}
+          </p>
+          <p className="text-sm text-[#6c5c71] mb-6">
+            {fetched.tried
+              ? isEn
+                ? "This vehicle may have been removed or is temporarily unavailable."
+                : "قد تكون هذه السيارة غير متاحة حاليًا في الأسطول."
+              : isEn
+              ? "Please wait a moment..."
+              : "يرجى الانتظار لحظة..."}
+          </p>
+          <Link href="/fleet" className="lua-btn lua-btn--primary">
+            {isEn ? "Browse Full Fleet" : "تصفح الأسطول الكامل"}
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   const compared = isSelected(vehicle.slug);
 
   const avail = AVAILABILITY_META[vehicle.availability];
-  const en = VEHICLE_EN[vehicle.slug];
-  const reviewBundle = getVehicleReviews(vehicle.slug);
+  const en = vehiclesEn[vehicle.slug] ?? fetched.en;
+  const reviewBundle = fetched.reviewBundle ?? getVehicleReviews(vehicle.slug);
 
   const galleryImages = vehicle.gallery.map((img, i) => ({
     ...img,
@@ -159,7 +246,7 @@ export function VehicleDetailContent({
           { label: "أسطولنا", labelEn: "Our Fleet", href: "/fleet" },
           { label: vehicle.name, labelEn: vehicle.name },
         ]}
-        backgroundImage="/images/site/hero.webp"
+        backgroundImage={site.assets.hero}
       />
 
       <section className="lua-section pt-8 sm:pt-10">

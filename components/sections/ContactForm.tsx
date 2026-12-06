@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react";
-import { CITIES } from "@/data/site";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
+import { submitInquiry } from "@/lib/api";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const INQUIRY_TYPES = [
   { value: "general", label: "استفسار عام", labelEn: "General Inquiry" },
@@ -34,6 +35,7 @@ const INQUIRY_TYPES = [
 
 export function ContactForm() {
   const { isEn } = useLanguage();
+  const { site, cities } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const initialType =
@@ -42,7 +44,7 @@ export function ContactForm() {
   const initialTopic = params.get("topic") || "";
 
   const [type, setType] = useState(initialType);
-  const [city, setCity] = useState(CITIES[0].name);
+  const [city, setCity] = useState(cities[0]?.name ?? "الرياض");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -50,9 +52,10 @@ export function ContactForm() {
     initialTopic ? `أرغب في الاستفسار عن: ${initialTopic}` : ""
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, string> = {};
     if (name.trim().length < 2)
@@ -74,20 +77,39 @@ export function ContactForm() {
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
-    setSubmitted(true);
+
+    setSubmitting(true);
+    try {
+      await submitInquiry({
+        type,
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        subject: initialTopic || `${typeObj.label} — ${city}`,
+        message: `[${city}] ${message.trim()}`,
+      });
+    } catch {
+      // Allow WhatsApp continuation even if Laravel API is offline
+    } finally {
+      setSubmitting(false);
+      setSubmitted(true);
+    }
   };
 
   const typeObj = INQUIRY_TYPES.find((t) => t.value === type) ?? INQUIRY_TYPES[0];
   const typeLabel = isEn ? typeObj.labelEn : typeObj.label;
 
-  const waUrl = buildWhatsAppUrl([
-    isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
-    `• ${isEn ? "Topic" : "نوع التواصل"}: ${typeLabel}`,
-    `• ${isEn ? "City" : "المدينة"}: ${city}`,
-    name ? `• ${isEn ? "Name" : "الاسم"}: ${name}` : "",
-    phone ? `• ${isEn ? "Mobile" : "الجوال"}: ${phone}` : "",
-    message ? `• ${isEn ? "Message" : "الرسالة"}: ${message}` : "",
-  ]);
+  const waUrl = buildWhatsAppUrl(
+    [
+      isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
+      `• ${isEn ? "Topic" : "نوع التواصل"}: ${typeLabel}`,
+      `• ${isEn ? "City" : "المدينة"}: ${city}`,
+      name ? `• ${isEn ? "Name" : "الاسم"}: ${name}` : "",
+      phone ? `• ${isEn ? "Mobile" : "الجوال"}: ${phone}` : "",
+      message ? `• ${isEn ? "Message" : "الرسالة"}: ${message}` : "",
+    ],
+    site.contact.whatsapp
+  );
 
   if (submitted) {
     return (
@@ -187,7 +209,7 @@ export function ContactForm() {
               onChange={(e) => setCity(e.target.value)}
               className="lua-input-field pe-10 appearance-none cursor-pointer"
             >
-              {CITIES.map((c) => (
+              {cities.map((c) => (
                 <option key={c.id} value={c.name}>
                   {isEn ? c.nameEn : c.name}
                 </option>
@@ -317,8 +339,20 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-wrap gap-3 pt-2">
-        <button type="submit" className="lua-btn lua-btn--primary">
-          <span>{isEn ? "Send Message" : "إرسال الرسالة"}</span>
+        <button
+          type="submit"
+          disabled={submitting}
+          className="lua-btn lua-btn--primary disabled:opacity-60"
+        >
+          <span>
+            {submitting
+              ? isEn
+                ? "Sending..."
+                : "جاري الإرسال..."
+              : isEn
+              ? "Send Message"
+              : "إرسال الرسالة"}
+          </span>
           <Arrow
             className="w-[18px] h-[18px] lua-btn__arrow"
             aria-hidden="true"

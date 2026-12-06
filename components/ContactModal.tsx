@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Phone, Mail, X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
-import { SITE } from "@/data/site";
 import { buildWhatsAppUrl } from "@/lib/utils";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export type ContactRequestType =
   | "general"
@@ -38,6 +38,7 @@ interface ContactModalProps {
 }
 
 export function ContactModal({ open, context, onClose }: ContactModalProps) {
+  const { site } = useSiteData();
   const [type, setType] = useState<ContactRequestType>(context.type);
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
@@ -70,14 +71,17 @@ export function ContactModal({ open, context, onClose }: ContactModalProps) {
   if (context.dropoff)
     summaryRows.push({ label: "تاريخ التسليم", value: context.dropoff });
 
-  const waUrl = buildWhatsAppUrl([
-    "مرحبًا فريق لوا لتأجير السيارات،",
-    "أرغب في الاستفسار عن التالي:",
-    `• نوع الطلب: ${REQUEST_LABELS[type]}`,
-    ...summaryRows.map((r) => `• ${r.label}: ${r.value}`),
-    name.trim() ? `• الاسم: ${name.trim()}` : "",
-    notes.trim() ? `• تفاصيل إضافية: ${notes.trim()}` : "",
-  ]);
+  const waUrl = buildWhatsAppUrl(
+    [
+      "مرحبًا فريق لوا لتأجير السيارات،",
+      "أرغب في الاستفسار عن التالي:",
+      `• نوع الطلب: ${REQUEST_LABELS[type]}`,
+      ...summaryRows.map((r) => `• ${r.label}: ${r.value}`),
+      name.trim() ? `• الاسم: ${name.trim()}` : "",
+      notes.trim() ? `• تفاصيل إضافية: ${notes.trim()}` : "",
+    ],
+    site.contact.whatsapp
+  );
 
   return (
     <AnimatePresence>
@@ -210,12 +214,12 @@ export function ContactModal({ open, context, onClose }: ContactModalProps) {
               <WhatsAppIcon className="w-[19px] h-[19px]" />
               <span>متابعة عبر واتساب</span>
             </a>
-            <a href={SITE.contact.phoneHref} className="lua-btn lua-btn--ghost">
+            <a href={site.contact.phoneHref} className="lua-btn lua-btn--ghost">
               <Phone className="w-4 h-4" aria-hidden="true" />
               <span>اتصل بنا</span>
             </a>
             <a
-              href={`mailto:${SITE.contact.email}`}
+              href={`mailto:${site.contact.email}`}
               className="lua-btn lua-btn--ghost"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />

@@ -59,9 +59,13 @@ export function diffDays(startIso: string, endIso: string): number {
   return Math.max(1, diff);
 }
 
-export function buildWhatsAppUrl(lines: string[]): string {
+export function buildWhatsAppUrl(
+  lines: string[],
+  whatsappPhone?: string
+): string {
   const text = lines.filter(Boolean).join("\n");
-  return `https://api.whatsapp.com/send?phone=${SITE.contact.whatsapp}&text=${encodeURIComponent(
+  const phone = (whatsappPhone || SITE.contact.whatsapp).replace(/[^\d]/g, "");
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(
     text
   )}`;
 }

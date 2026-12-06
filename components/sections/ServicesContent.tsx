@@ -15,13 +15,11 @@ import {
 } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { CorporateSection } from "@/components/sections/CorporateSection";
-import { CITIES, SITE } from "@/data/site";
-import { SERVICES } from "@/data/services";
-import { SERVICES_EN } from "@/data/translations";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { Reveal } from "@/components/MotionProvider";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const SERVICE_ICONS = {
   airport: Plane,
@@ -32,6 +30,7 @@ const SERVICE_ICONS = {
 
 export function ServicesContent() {
   const { isEn } = useLanguage();
+  const { services, servicesEn, cities, site } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   return (
@@ -49,10 +48,11 @@ export function ServicesContent() {
 
       <section className="lua-section">
         <div className="lua-container space-y-16">
-          {SERVICES.map((service, index) => {
-            const Icon = SERVICE_ICONS[service.id];
+          {services.map((service, index) => {
+            const Icon =
+              SERVICE_ICONS[service.id as keyof typeof SERVICE_ICONS] ?? Plane;
             const isEven = index % 2 === 1;
-            const en = SERVICES_EN[service.id];
+            const en = servicesEn[service.id];
             const title = isEn && en ? en.title : service.title;
             const details = isEn && en ? en.details : service.details;
             const includes = isEn && en ? en.includes : service.includes;
@@ -67,7 +67,8 @@ export function ServicesContent() {
                 : [
                     "مرحبًا فريق لوا لتأجير السيارات،",
                     `أرغب في الاستفسار عن خدمة: ${service.title}`,
-                  ]
+                  ],
+              site.contact.whatsapp
             );
 
             return (
@@ -102,8 +103,8 @@ export function ServicesContent() {
                       </span>
                       <span className="text-sm font-semibold text-[#823690]">
                         {isEn
-                          ? `Service ${index + 1} of ${SERVICES.length}`
-                          : `خدمة ${index + 1} من ${SERVICES.length}`}
+                          ? `Service ${index + 1} of ${services.length}`
+                          : `خدمة ${index + 1} من ${services.length}`}
                       </span>
                     </div>
 
@@ -188,7 +189,7 @@ export function ServicesContent() {
       >
         <div className="lua-cities__map" aria-hidden="true">
           <Image
-            src={SITE.assets.mapDark}
+            src={site.assets.mapDark}
             alt=""
             width={2172}
             height={724}
@@ -219,7 +220,7 @@ export function ServicesContent() {
                 : "اختر مدينتك للانتقال مباشرة إلى صفحة الحجز."}
             </p>
             <ul className="lua-cities__chips">
-              {CITIES.map((c) => (
+              {cities.map((c) => (
                 <li key={c.id}>
                   <Link
                     href={`/booking?city=${encodeURIComponent(c.name)}`}

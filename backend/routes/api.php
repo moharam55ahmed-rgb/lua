@@ -1,0 +1,79 @@
+<?php
+
+use App\Http\Controllers\Api\AdminAuthController;
+use App\Http\Controllers\Api\AdminBookingController;
+use App\Http\Controllers\Api\AdminCmsController;
+use App\Http\Controllers\Api\AdminDashboardController;
+use App\Http\Controllers\Api\AdminInquiryController;
+use App\Http\Controllers\Api\AdminReviewController;
+use App\Http\Controllers\Api\AdminSketchfabController;
+use App\Http\Controllers\Api\AdminUploadController;
+use App\Http\Controllers\Api\AdminVehicleController;
+use App\Http\Controllers\Api\PublicApiController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    // Public API (Next.js site)
+    Route::get('/health', [PublicApiController::class, 'health']);
+    Route::get('/bootstrap', [PublicApiController::class, 'bootstrap']);
+    Route::get('/vehicles', [PublicApiController::class, 'vehicles']);
+    Route::get('/vehicles/{slug}', [PublicApiController::class, 'vehicle']);
+    Route::post('/bookings', [PublicApiController::class, 'storeBooking']);
+    Route::post('/inquiries', [PublicApiController::class, 'storeInquiry']);
+    Route::post('/vehicles/{slug}/reviews', [PublicApiController::class, 'storeReview']);
+
+    // Admin Authentication
+    Route::post('/admin/login', [AdminAuthController::class, 'login']);
+
+    // Protected Admin Routes
+    Route::prefix('admin')->middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [AdminAuthController::class, 'logout']);
+        Route::get('/me', [AdminAuthController::class, 'me']);
+        Route::put('/profile', [AdminAuthController::class, 'updateProfile']);
+
+        Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+        Route::get('/sketchfab/search', [AdminSketchfabController::class, 'search']);
+        Route::post('/upload', [AdminUploadController::class, 'store']);
+
+        Route::get('/vehicles', [AdminVehicleController::class, 'index']);
+        Route::post('/vehicles', [AdminVehicleController::class, 'store']);
+        Route::put('/vehicles/{vehicle}', [AdminVehicleController::class, 'update']);
+        Route::delete('/vehicles/{vehicle}', [AdminVehicleController::class, 'destroy']);
+
+        Route::get('/bookings', [AdminBookingController::class, 'index']);
+        Route::put('/bookings/{booking}', [AdminBookingController::class, 'update']);
+        Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy']);
+
+        Route::get('/inquiries', [AdminInquiryController::class, 'index']);
+        Route::put('/inquiries/{inquiry}', [AdminInquiryController::class, 'update']);
+        Route::delete('/inquiries/{inquiry}', [AdminInquiryController::class, 'destroy']);
+
+        Route::get('/reviews', [AdminReviewController::class, 'index']);
+        Route::post('/reviews', [AdminReviewController::class, 'store']);
+        Route::put('/reviews/{review}', [AdminReviewController::class, 'update']);
+        Route::delete('/reviews/{review}', [AdminReviewController::class, 'destroy']);
+
+        Route::get('/services', [AdminCmsController::class, 'servicesIndex']);
+        Route::post('/services', [AdminCmsController::class, 'serviceStore']);
+        Route::put('/services/{service}', [AdminCmsController::class, 'serviceUpdate']);
+        Route::delete('/services/{service}', [AdminCmsController::class, 'serviceDestroy']);
+
+        Route::get('/cities', [AdminCmsController::class, 'citiesIndex']);
+        Route::post('/cities', [AdminCmsController::class, 'cityStore']);
+        Route::put('/cities/{city}', [AdminCmsController::class, 'cityUpdate']);
+        Route::delete('/cities/{city}', [AdminCmsController::class, 'cityDestroy']);
+
+        Route::get('/brands', [AdminCmsController::class, 'brandsIndex']);
+        Route::post('/brands', [AdminCmsController::class, 'brandStore']);
+        Route::put('/brands/{brand}', [AdminCmsController::class, 'brandUpdate']);
+        Route::delete('/brands/{brand}', [AdminCmsController::class, 'brandDestroy']);
+
+        Route::get('/faqs', [AdminCmsController::class, 'faqsIndex']);
+        Route::post('/faqs', [AdminCmsController::class, 'faqStore']);
+        Route::put('/faqs/{faq}', [AdminCmsController::class, 'faqUpdate']);
+        Route::delete('/faqs/{faq}', [AdminCmsController::class, 'faqDestroy']);
+
+        Route::get('/settings', [AdminCmsController::class, 'getSettings']);
+        Route::put('/settings', [AdminCmsController::class, 'updateSettings']);
+    });
+});

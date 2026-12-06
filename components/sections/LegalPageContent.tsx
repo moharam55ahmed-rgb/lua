@@ -2,26 +2,21 @@
 
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
-import {
-  PRIVACY_SECTIONS,
-  PRIVACY_UPDATED,
-  TERMS_SECTIONS,
-  TERMS_UPDATED,
-} from "@/data/legal";
-import { PRIVACY_SECTIONS_EN, TERMS_SECTIONS_EN } from "@/data/translations";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function LegalPageContent({ kind }: { kind: "terms" | "privacy" }) {
   const { isEn } = useLanguage();
+  const { legal } = useSiteData();
   const isTerms = kind === "terms";
 
   const sections = isTerms
     ? isEn
-      ? TERMS_SECTIONS_EN
-      : TERMS_SECTIONS
+      ? legal.termsEn
+      : legal.terms
     : isEn
-    ? PRIVACY_SECTIONS_EN
-    : PRIVACY_SECTIONS;
+    ? legal.privacyEn
+    : legal.privacy;
 
   return (
     <>
@@ -32,13 +27,13 @@ export function LegalPageContent({ kind }: { kind: "terms" | "privacy" }) {
         titleEn={isTerms ? "Terms & Conditions" : "Privacy Policy"}
         description={
           isTerms
-            ? `آخر تحديث: ${TERMS_UPDATED} — توضح هذه الوثيقة الضوابط المنظمة للحجز واستخدام المركبات والتأمين لدى لوا لتأجير السيارات.`
-            : `آخر تحديث: ${PRIVACY_UPDATED} — نلتزم بحماية بياناتك الشخصية وخصوصيتك وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية.`
+            ? `آخر تحديث: ${legal.termsUpdated} — توضح هذه الوثيقة الضوابط المنظمة للحجز واستخدام المركبات والتأمين لدى لوا لتأجير السيارات.`
+            : `آخر تحديث: ${legal.privacyUpdated} — نلتزم بحماية بياناتك الشخصية وخصوصيتك وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية.`
         }
         descriptionEn={
           isTerms
-            ? "Last updated: November 2026 — Terms governing reservations, payments, vehicle usage, and insurance at LUA Car Rental."
-            : "Last updated: November 2026 — How LUA Car Rental protects your personal data in compliance with Saudi PDPL."
+            ? `Last updated: ${legal.termsUpdatedEn} — Terms governing reservations, payments, vehicle usage, and insurance at LUA Car Rental.`
+            : `Last updated: ${legal.privacyUpdatedEn} — How LUA Car Rental protects your personal data in compliance with Saudi PDPL.`
         }
         breadcrumbs={[
           {

@@ -7,15 +7,20 @@ import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function FaqPageContent() {
   const { isEn } = useLanguage();
+  const { site } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
-  const waUrl = buildWhatsAppUrl([
-    isEn
-      ? "Hello LUA Car Rental Team, I have a question."
-      : "مرحبًا فريق لوا لتأجير السيارات، لدي استفسار.",
-  ]);
+  const waUrl = buildWhatsAppUrl(
+    [
+      isEn
+        ? "Hello LUA Car Rental Team, I have a question."
+        : "مرحبًا فريق لوا لتأجير السيارات، لدي استفسار.",
+    ],
+    site.contact.whatsapp
+  );
 
   return (
     <>

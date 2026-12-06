@@ -17,9 +17,7 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { CITIES } from "@/data/site";
-import { VEHICLES } from "@/data/vehicles";
-import { VEHICLE_EN } from "@/data/translations";
+import { submitBooking } from "@/lib/api";
 import {
   addDaysISO,
   buildWhatsAppUrl,
@@ -39,6 +37,7 @@ import {
   TapLogo,
 } from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const PAYMENT_LOGO_MAP = {
   tabby: TabbyLogo,
@@ -161,20 +160,22 @@ interface BookingErrors {
 
 export function BookingFlow() {
   const { locale, isEn } = useLanguage();
+  const { vehicles, vehiclesEn, cities, site } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const today = todayISO();
 
   const initialCity =
-    CITIES.find((c) => c.name === params.get("city"))?.name ?? CITIES[0].name;
-  const initialCityObj =
-    CITIES.find((c) => c.name === initialCity) ?? CITIES[0];
+    cities.find((c) => c.name === params.get("city"))?.name ??
+    cities[0]?.name ??
+    "الرياض";
 
   const initialPickup = params.get("pickup") || today;
   const initialDropoff = params.get("dropoff") || addDaysISO(initialPickup, 3);
   const initialVehicle =
-    VEHICLES.find((v) => v.slug === params.get("vehicle"))?.slug ??
-    VEHICLES[0].slug;
+    vehicles.find((v) => v.slug === params.get("vehicle"))?.slug ??
+    vehicles[0]?.slug ??
+    "mercedes-s-class";
   const initialChauffeur = params.get("chauffeur") === "1";
 
   const [pickupCity, setPickupCity] = useState(initialCity);
@@ -202,19 +203,20 @@ export function BookingFlow() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [errors, setErrors] = useState<BookingErrors>({});
+  const [submitting, setSubmitting] = useState(false);
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
 
   const pickupCityObj = useMemo(
-    () => CITIES.find((c) => c.name === pickupCity) ?? CITIES[0],
-    [pickupCity]
+    () => cities.find((c) => c.name === pickupCity) ?? cities[0],
+    [cities, pickupCity]
   );
   const returnCityObj = useMemo(
-    () => CITIES.find((c) => c.name === returnCity) ?? CITIES[0],
-    [returnCity]
+    () => cities.find((c) => c.name === returnCity) ?? cities[0],
+    [cities, returnCity]
   );
   const vehicle = useMemo(
-    () => VEHICLES.find((v) => v.slug === vehicleSlug) ?? VEHICLES[0],
-    [vehicleSlug]
+    () => vehicles.find((v) => v.slug === vehicleSlug) ?? vehicles[0],
+    [vehicles, vehicleSlug]
   );
 
   const pickupLocText = isEn
@@ -261,7 +263,7 @@ export function BookingFlow() {
     setReturnLocationIdx(0);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: BookingErrors = {};
 
@@ -312,40 +314,93 @@ export function BookingFlow() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const code = `LUA-${Math.floor(100000 + Math.random() * 900000)}`;
-    setConfirmedRef(code);
+    const fallbackCode = `LUA-${Math.floor(100000 + Math.random() * 900000)}`;
+    setSubmitting(true);
+    let finalCode = fallbackCode;
+
+    try {
+      const addonPayloads = selectedAddons
+        .map((id) => ADDONS.find((a) => a.id === id))
+        .filter((a): a is (typeof ADDONS)[number] => Boolean(a))
+        .map((a) => ({
+          id: a.id,
+          title: a.label,
+          pricePerDay: a.pricePerDay,
+          flat: a.flat,
+        }));
+
+      const noteParts = [
+        `وقت الاستلام: ${pickupTime} | وقت التسليم: ${returnTime}`,
+        !sameReturn ? `مدينة التسليم: ${returnCity} (${returnLocText})` : "",
+        idNumber.trim() ? `رقم الهوية/الجواز: ${idNumber.trim()}` : "",
+        notes.trim(),
+      ].filter(Boolean);
+
+      const res = await submitBooking({
+        vehicle_slug: vehicle.slug,
+        vehicle_name: vehicle.name,
+        city: pickupCityObj.name,
+        pickup_location: pickupLocText,
+        pickup_date: pickupDate,
+        dropoff_date: returnDate,
+        days,
+        with_chauffeur: selectedAddons.includes("chauffeur"),
+        addons: addonPayloads,
+        payment_method: paymentMethod,
+        subtotal,
+        vat,
+        total,
+        deposit: vehicle.deposit,
+        customer_name: fullName.trim(),
+        customer_phone: phone.trim(),
+        customer_email: email.trim(),
+        notes: noteParts.join("\n"),
+      });
+      if (res?.reference) {
+        finalCode = res.reference;
+      }
+    } catch {
+      // Fallback to local reference if backend API is temporarily offline
+    } finally {
+      setSubmitting(false);
+    }
+
+    setConfirmedRef(finalCode);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (confirmedRef) {
-    const waUrl = buildWhatsAppUrl([
-      isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
-      isEn
-        ? `New booking request submitted with Ref: ${confirmedRef}`
-        : `تم إرسال طلب حجز عبر الموقع برقم مرجعي: ${confirmedRef}`,
-      `• ${isEn ? "Vehicle" : "السيارة"}: ${vehicle.name}`,
-      `• ${isEn ? "Pickup" : "الاستلام"}: ${
-        isEn ? pickupCityObj.nameEn : pickupCityObj.name
-      } (${pickupLocText}) — ${pickupDate} ${pickupTime}`,
-      `• ${isEn ? "Return" : "التسليم"}: ${
-        sameReturn
-          ? isEn
-            ? pickupCityObj.nameEn
-            : pickupCityObj.name
-          : isEn
-          ? returnCityObj.nameEn
-          : returnCityObj.name
-      } (${sameReturn ? pickupLocText : returnLocText}) — ${returnDate} ${returnTime}`,
-      `• ${isEn ? "Payment Method" : "طريقة الدفع المفضلة"}: ${
-        isEn ? selectedPayment.labelEn : selectedPayment.label
-      }`,
-      `• ${isEn ? "Estimated Total (incl. VAT)" : "الإجمالي التقديري شامل الضريبة"}: ${formatCurrency(
-        total,
-        locale
-      )}`,
-      `• ${isEn ? "Name" : "الاسم"}: ${fullName}`,
-      `• ${isEn ? "Mobile" : "الجوال"}: ${phone}`,
-    ]);
+    const waUrl = buildWhatsAppUrl(
+      [
+        isEn ? "Hello LUA Car Rental Team," : "مرحبًا فريق لوا لتأجير السيارات،",
+        isEn
+          ? `New booking request submitted with Ref: ${confirmedRef}`
+          : `تم إرسال طلب حجز عبر الموقع برقم مرجعي: ${confirmedRef}`,
+        `• ${isEn ? "Vehicle" : "السيارة"}: ${vehicle.name}`,
+        `• ${isEn ? "Pickup" : "الاستلام"}: ${
+          isEn ? pickupCityObj.nameEn : pickupCityObj.name
+        } (${pickupLocText}) — ${pickupDate} ${pickupTime}`,
+        `• ${isEn ? "Return" : "التسليم"}: ${
+          sameReturn
+            ? isEn
+              ? pickupCityObj.nameEn
+              : pickupCityObj.name
+            : isEn
+            ? returnCityObj.nameEn
+            : returnCityObj.name
+        } (${sameReturn ? pickupLocText : returnLocText}) — ${returnDate} ${returnTime}`,
+        `• ${isEn ? "Payment Method" : "طريقة الدفع المفضلة"}: ${
+          isEn ? selectedPayment.labelEn : selectedPayment.label
+        }`,
+        `• ${isEn ? "Estimated Total (incl. VAT)" : "الإجمالي التقديري شامل الضريبة"}: ${formatCurrency(
+          total,
+          locale
+        )}`,
+        `• ${isEn ? "Name" : "الاسم"}: ${fullName}`,
+        `• ${isEn ? "Mobile" : "الجوال"}: ${phone}`,
+      ],
+      site.contact.whatsapp
+    );
 
     return (
       <section className="lua-section">
@@ -511,7 +566,7 @@ export function BookingFlow() {
                       onChange={(e) => handlePickupCityChange(e.target.value)}
                       className="lua-input-field pe-10 appearance-none cursor-pointer"
                     >
-                      {CITIES.map((c) => (
+                      {cities.map((c) => (
                         <option key={c.id} value={c.name}>
                           {isEn ? c.nameEn : c.name}
                         </option>
@@ -592,7 +647,7 @@ export function BookingFlow() {
                           onChange={(e) => handleReturnCityChange(e.target.value)}
                           className="lua-input-field pe-10 appearance-none cursor-pointer"
                         >
-                          {CITIES.map((c) => (
+                          {cities.map((c) => (
                             <option key={c.id} value={c.name}>
                               {isEn ? c.nameEn : c.name}
                             </option>
@@ -783,7 +838,7 @@ export function BookingFlow() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {VEHICLES.map((v) => {
+                {vehicles.map((v) => {
                   const selected = v.slug === vehicleSlug;
                   return (
                     <button
@@ -1173,7 +1228,7 @@ export function BookingFlow() {
                 </p>
                 <p className="text-xs text-[#6c5c71]">
                   {getCategoryLabel(vehicle.category, locale)} •{" "}
-                  {isEn ? VEHICLE_EN[vehicle.slug]?.body ?? vehicle.body : vehicle.body}
+                  {isEn ? vehiclesEn[vehicle.slug]?.body ?? vehicle.body : vehicle.body}
                 </p>
                 <p className="text-xs font-semibold text-[#823690] mt-0.5">
                   {formatCurrency(vehicle.pricePerDay, locale)} /{" "}
@@ -1291,9 +1346,18 @@ export function BookingFlow() {
 
             <button
               type="submit"
-              className="lua-btn lua-btn--primary w-full text-base min-h-[54px]"
+              disabled={submitting}
+              className="lua-btn lua-btn--primary w-full text-base min-h-[54px] disabled:opacity-60"
             >
-              <span>{isEn ? "Confirm Booking Request" : "تأكيد طلب الحجز"}</span>
+              <span>
+                {submitting
+                  ? isEn
+                    ? "Submitting Booking..."
+                    : "جاري إرسال الحجز..."
+                  : isEn
+                  ? "Confirm Booking Request"
+                  : "تأكيد طلب الحجز"}
+              </span>
               <Arrow
                 className="w-[18px] h-[18px] lua-btn__arrow"
                 aria-hidden="true"

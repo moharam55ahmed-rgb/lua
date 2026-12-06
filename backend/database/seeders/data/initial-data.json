@@ -1,0 +1,2139 @@
+{
+  "SITE": {
+    "name": "لوا لتأجير السيارات",
+    "englishName": "LUA Car Rental",
+    "tagline": "شريكك في كل وجهة.",
+    "taglineEn": "Your partner at every destination.",
+    "description": "لوا لتأجير السيارات — حلول تأجير السيارات الفاخرة والعائلية للأفراد والشركات والجهات الحكومية في المملكة العربية السعودية.",
+    "descriptionEn": "LUA Car Rental — Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia.",
+    "url": "https://luacar.sa",
+    "linktree": "https://linktr.ee/luacar",
+    "assets": {
+      "logoHorizontal": "/images/brand/logo-horizontal.webp",
+      "logoSymbol": "/images/brand/logo-symbol.webp",
+      "hero": "/images/site/hero.webp",
+      "about": "/images/site/about.webp",
+      "mapDark": "/images/site/map-dark.webp",
+      "corporate": "/images/site/corporate.webp"
+    },
+    "contact": {
+      "whatsapp": "966582925555",
+      "phoneDisplay": "+966 58 292 5555",
+      "phoneHref": "tel:+966582925555",
+      "email": "reservations@luacar.sa",
+      "hours": "يوميًا من 8:00 صباحًا حتى 11:00 مساءً — ودعم المطار على مدار الساعة",
+      "hoursEn": "Daily from 8:00 AM to 11:00 PM — 24/7 airport support",
+      "hq": "الرياض، المملكة العربية السعودية",
+      "hqEn": "Riyadh, Kingdom of Saudi Arabia"
+    },
+    "social": [
+      {
+        "id": "instagram",
+        "name": "إنستغرام",
+        "nameEn": "Instagram",
+        "href": "https://instagram.com/luacar2030"
+      },
+      {
+        "id": "tiktok",
+        "name": "تيك توك",
+        "nameEn": "TikTok",
+        "href": "https://tiktok.com/@luacar2030"
+      },
+      {
+        "id": "x",
+        "name": "X",
+        "nameEn": "X",
+        "href": "https://x.com/luacar2030"
+      },
+      {
+        "id": "whatsapp",
+        "name": "واتساب",
+        "nameEn": "WhatsApp",
+        "href": "https://api.whatsapp.com/send?phone=966582925555"
+      },
+      {
+        "id": "snapchat",
+        "name": "سناب شات",
+        "nameEn": "Snapchat",
+        "href": "https://www.snapchat.com/@lua.cars"
+      },
+      {
+        "id": "linkedin",
+        "name": "لينكدإن",
+        "nameEn": "LinkedIn",
+        "href": "https://www.linkedin.com/in/lua-car-rebtal-9b9296434/"
+      }
+    ]
+  },
+  "CITIES": [
+    {
+      "id": "riyadh",
+      "name": "الرياض",
+      "nameEn": "Riyadh",
+      "region": "المنطقة الوسطى",
+      "regionEn": "Central Region",
+      "locations": [
+        "مطار الملك خالد الدولي",
+        "حي العليا — المقر الرئيسي",
+        "مركز الملك عبدالله المالي (كافد)",
+        "توصيل إلى الموقع داخل الرياض"
+      ],
+      "locationsEn": [
+        "King Khalid International Airport",
+        "Al Olaya — Head Office",
+        "King Abdullah Financial District (KAFD)",
+        "Doorstep Delivery in Riyadh"
+      ]
+    },
+    {
+      "id": "dammam",
+      "name": "الدمام",
+      "nameEn": "Dammam",
+      "region": "المنطقة الشرقية",
+      "regionEn": "Eastern Province",
+      "locations": [
+        "مطار الملك فهد الدولي",
+        "كورنيش الدمام والخبر",
+        "الظهران — منطقة الأعمال",
+        "توصيل إلى الموقع في الشرقية"
+      ],
+      "locationsEn": [
+        "King Fahd International Airport",
+        "Dammam & Al Khobar Corniche",
+        "Dhahran Business District",
+        "Doorstep Delivery in Eastern Province"
+      ]
+    },
+    {
+      "id": "madinah",
+      "name": "المدينة المنورة",
+      "nameEn": "Madinah",
+      "region": "منطقة المدينة المنورة",
+      "regionEn": "Madinah Region",
+      "locations": [
+        "مطار الأمير محمد بن عبدالعزيز الدولي",
+        "المنطقة المركزية",
+        "محطة قطار الحرمين",
+        "توصيل إلى الفندق أو الموقع"
+      ],
+      "locationsEn": [
+        "Prince Mohammad Bin Abdulaziz Airport",
+        "Central Area",
+        "Haramain High-Speed Rail Station",
+        "Hotel or Location Delivery"
+      ]
+    },
+    {
+      "id": "jeddah",
+      "name": "جدة",
+      "nameEn": "Jeddah",
+      "region": "منطقة مكة المكرمة",
+      "regionEn": "Makkah Region",
+      "locations": [
+        "مطار الملك عبدالعزيز الدولي (الصالة الجديدة)",
+        "طريق الملك عبدالعزيز — الشاطئ",
+        "حي الروضة والتحلية",
+        "توصيل إلى الموقع داخل جدة"
+      ],
+      "locationsEn": [
+        "King Abdulaziz International Airport (Terminal 1)",
+        "King Abdulaziz Rd — Al Shati",
+        "Al Rawdah & Tahlia District",
+        "Doorstep Delivery in Jeddah"
+      ]
+    },
+    {
+      "id": "alula",
+      "name": "العلا",
+      "nameEn": "AlUla",
+      "region": "منطقة المدينة المنورة",
+      "regionEn": "Madinah Region",
+      "locations": [
+        "مطار العلا الدولي",
+        "المنتجعات الفاخرة في العلا",
+        "البلدة القديمة ومرايا",
+        "توصيل إلى مقر الإقامة"
+      ],
+      "locationsEn": [
+        "AlUla International Airport",
+        "Luxury Resorts in AlUla",
+        "Old Town & Maraya",
+        "Delivery to Accommodation"
+      ]
+    },
+    {
+      "id": "makkah",
+      "name": "مكة المكرمة",
+      "nameEn": "Makkah",
+      "region": "منطقة مكة المكرمة",
+      "regionEn": "Makkah Region",
+      "locations": [
+        "المنطقة المركزية — الفنادق المحيطة بالحرم",
+        "محطة قطار الحرمين",
+        "حي العزيزية والنسيم",
+        "توصيل إلى الفندق أو الموقع"
+      ],
+      "locationsEn": [
+        "Central Area — Haram Hotels",
+        "Haramain High-Speed Rail Station",
+        "Al Aziziyah & Al Naseem",
+        "Hotel or Location Delivery"
+      ]
+    }
+  ],
+  "BRANDS": [
+    {
+      "name": "Mercedes-Benz",
+      "logo": "/images/brands/mercedes-benz.png",
+      "height": 42,
+      "width": 1536,
+      "intrinsicHeight": 1024
+    },
+    {
+      "name": "BMW",
+      "logo": "/images/brands/bmw.png",
+      "height": 40,
+      "width": 1289,
+      "intrinsicHeight": 1221
+    },
+    {
+      "name": "Lexus",
+      "logo": "/images/brands/lexus.png",
+      "height": 38,
+      "width": 1774,
+      "intrinsicHeight": 887
+    },
+    {
+      "name": "GMC",
+      "logo": "/images/brands/gmc.png",
+      "height": 22,
+      "width": 2172,
+      "intrinsicHeight": 724
+    },
+    {
+      "name": "Chevrolet",
+      "logo": "/images/brands/chevrolet.png",
+      "height": 36,
+      "width": 1774,
+      "intrinsicHeight": 887
+    },
+    {
+      "name": "Ford",
+      "logo": "/images/brands/ford.png",
+      "height": 32,
+      "width": 1774,
+      "intrinsicHeight": 887
+    },
+    {
+      "name": "Rolls-Royce",
+      "logo": "/images/brands/rollsroyce.svg",
+      "height": 26,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Bentley",
+      "logo": "/images/brands/bentley.svg",
+      "height": 28,
+      "width": 96,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Land Rover",
+      "logo": "/images/brands/landrover.svg",
+      "height": 30,
+      "width": 96,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Porsche",
+      "logo": "/images/brands/porsche.svg",
+      "height": 28,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Audi",
+      "logo": "/images/brands/audi.svg",
+      "height": 28,
+      "width": 96,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Cadillac",
+      "logo": "/images/brands/cadillac.svg",
+      "height": 26,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Toyota",
+      "logo": "/images/brands/toyota.svg",
+      "height": 26,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Nissan",
+      "logo": "/images/brands/nissan.svg",
+      "height": 26,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Hyundai",
+      "logo": "/images/brands/hyundai.svg",
+      "height": 24,
+      "width": 64,
+      "intrinsicHeight": 64
+    },
+    {
+      "name": "Kia",
+      "logo": "/images/brands/kia.svg",
+      "height": 22,
+      "width": 96,
+      "intrinsicHeight": 64
+    }
+  ],
+  "CORE_VALUES": [
+    {
+      "id": "quality",
+      "title": "الجودة",
+      "titleEn": "Quality",
+      "text": "نحرص على تقديم سيارات وخدمات بمعايير عالية تضمن تجربة تليق بعملائنا.",
+      "textEn": "We maintain the highest fleet and service standards to deliver an experience worthy of our clients."
+    },
+    {
+      "id": "transparency",
+      "title": "الشفافية",
+      "titleEn": "Transparency",
+      "text": "نبني علاقتنا مع عملائنا على الوضوح والمصداقية في جميع مراحل تجربة التأجير.",
+      "textEn": "We build lasting trust through clear pricing and honest communication at every step."
+    },
+    {
+      "id": "innovation",
+      "title": "الابتكار",
+      "titleEn": "Innovation",
+      "text": "نواكب التطور ونبحث باستمرار عن حلول حديثة تجعل تجربة التأجير أكثر سهولة ومرونة.",
+      "textEn": "We continuously adopt modern mobility solutions to make renting effortless and flexible."
+    }
+  ],
+  "VEHICLES": [
+    {
+      "slug": "mercedes-s-class",
+      "name": "Mercedes S-Class",
+      "make": "Mercedes-Benz",
+      "model": "S 500 4MATIC",
+      "category": "first",
+      "body": "سيدان",
+      "image": "/images/cars/mercedes-s-class.webp",
+      "alt": "سيارة مرسيدس S-Class سوداء على خلفية بيضاء",
+      "tagline": "قمة الفخامة التنفيذية والهدوء الاستثنائي في كل كيلومتر.",
+      "description": [
+        "تمثل مرسيدس S-Class المعيار الذهبي لسيارات الدرجة الأولى، بمقصورة فسيحة مكسوة بأفخر الجلود، ونظام تعليق هوائي AIRMATIC يعزل الطريق ليمنحك رحلة هادئة ومريحة سواء في تنقلاتك الرسمية أو الاستقبالات رفيعة المستوى.",
+        "مجهزة بأنظمة أمان متقدمة، وتكييف متعدد المناطق مناسب لأجواء المملكة، مع إمكانية حجزها بقيادة ذاتية أو مع سائق محترف."
+      ],
+      "pricePerDay": 1850,
+      "pricePerWeek": 11900,
+      "pricePerMonth": 42000,
+      "deposit": 3000,
+      "dailyKm": 250,
+      "minAge": 25,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 9 سرعات",
+        "fuel": "بنزين هايبرد خفيف",
+        "engine": "3.0 لتر 6 سلندر تيربو",
+        "power": "442 حصان",
+        "drive": "دفع كلي 4MATIC"
+      },
+      "features": [
+        "مقاعد خلفية تنفيذية بخاصية التدليك والتهوية",
+        "نظام صوتي Burmester ثلاثي الأبعاد",
+        "إضاءة محيطية نشطة بـ 64 لونًا",
+        "شاشة MBUX مع Apple CarPlay و Android Auto",
+        "كاميرا 360 درجة ومساعد ركن ذاتي",
+        "ستائر خلفية وجانبية كهربائية للخصوصية"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/mercedes-s-class.webp",
+          "alt": "سيارة مرسيدس S-Class سوداء — منظر أمامي جانبي",
+          "caption": "منظر أمامي جانبي — الأسود الملكي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-s-class/front.webp",
+          "alt": "سيارة مرسيدس S-Class سوداء — الواجهة الأمامية",
+          "caption": "الواجهة الأمامية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-s-class/side.webp",
+          "alt": "سيارة مرسيدس S-Class سوداء — المنظر الجانبي",
+          "caption": "المنظر الجانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-s-class/rear-34.webp",
+          "alt": "سيارة مرسيدس S-Class سوداء — الزاوية الخلفية",
+          "caption": "الزاوية الخلفية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-s-class/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة مرسيدس S-Class",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "b6ada0ff62bb43079aa64773902dad32",
+        "front": "/images/cars/360/mercedes-s-class/front.webp",
+        "front34": "/images/cars/mercedes-s-class.webp",
+        "side": "/images/cars/360/mercedes-s-class/side.webp",
+        "rear34": "/images/cars/360/mercedes-s-class/rear-34.webp",
+        "interior": "/images/cars/360/mercedes-s-class/interior.webp"
+      }
+    },
+    {
+      "slug": "bmw-5-series",
+      "name": "BMW 5 Series",
+      "make": "BMW",
+      "model": "520i M Sport",
+      "category": "business",
+      "body": "سيدان",
+      "image": "/images/cars/bmw-5-series.webp",
+      "alt": "سيارة بي إم دبليو الفئة الخامسة سوداء على خلفية بيضاء",
+      "tagline": "توازن متقن بين الأداء الديناميكي وأناقة رجال الأعمال.",
+      "description": [
+        "تجمع BMW الفئة الخامسة بين الحضور المهني الراقي ودقة القيادة الألمانية، ما يجعلها خيارًا مثاليًا لاجتماعات الأعمال، الزيارات التنفيذية، والتنقل اليومي المريح داخل المدن الكبرى.",
+        "تأتي بمقصورة رقمية حديثة وشاشة منحنية متكاملة مع عزل صوتي ممتاز ومقاعد مريحة للمسافات الطويلة."
+      ],
+      "pricePerDay": 950,
+      "pricePerWeek": 6100,
+      "pricePerMonth": 21500,
+      "deposit": 2000,
+      "dailyKm": 250,
+      "minAge": 23,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 8 سرعات",
+        "fuel": "بنزين",
+        "engine": "2.0 لتر 4 سلندر تيربو",
+        "power": "208 حصان",
+        "drive": "دفع خلفي"
+      },
+      "features": [
+        "شاشة BMW المنحنية مع نظام الملاحة الذكي",
+        "مقاعد جلدية كهربائية بذاكرة حفظ الوضعيات",
+        "مثبت سرعة متكيف ومساعد البقاء في المسار",
+        "شحن لاسلكي للهاتف ودعم Apple CarPlay",
+        "دخول ذكي وتشغيل بدون مفتاح",
+        "حساسات ركن أمامية وخلفية مع كاميرا عالية الدقة"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/bmw-5-series.webp",
+          "alt": "سيارة بي إم دبليو الفئة الخامسة سوداء — منظر أمامي جانبي",
+          "caption": "منظر أمامي جانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-5-series/front.webp",
+          "alt": "سيارة بي إم دبليو الفئة الخامسة سوداء — الواجهة الأمامية",
+          "caption": "الواجهة الأمامية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-5-series/side.webp",
+          "alt": "سيارة بي إم دبليو الفئة الخامسة سوداء — المنظر الجانبي",
+          "caption": "المنظر الجانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-5-series/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة BMW 5 Series",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "ee328c2302494193a05cb4949b17ae55",
+        "front": "/images/cars/360/bmw-5-series/front.webp",
+        "front34": "/images/cars/bmw-5-series.webp",
+        "side": "/images/cars/360/bmw-5-series/side.webp",
+        "interior": "/images/cars/360/bmw-5-series/interior.webp"
+      }
+    },
+    {
+      "slug": "gmc-yukon",
+      "name": "GMC Yukon",
+      "make": "GMC",
+      "model": "Yukon Denali",
+      "category": "suv",
+      "body": "دفع رباعي",
+      "image": "/images/cars/gmc-yukon.webp",
+      "alt": "سيارة جي إم سي يوكن سوداء على خلفية بيضاء",
+      "tagline": "رحابة عائلية فاخرة وحضور واثق على جميع الطرق.",
+      "description": [
+        "تقدم GMC Yukon مساحة داخلية رحبة تتسع حتى 7 ركاب براحة تامة مع سعة أمتعة سخية، مما يجعلها الخيار الأول للعائلات، الوفود الرسمية، والرحلات بين المدن مثل الرياض والعلا وجدة.",
+        "مزودة بمحرك V8 قوي ونظام تعليق متطور يمنح ثباتًا عاليًا وراحة فائقة في الرحلات الطويلة."
+      ],
+      "pricePerDay": 1150,
+      "pricePerWeek": 7400,
+      "pricePerMonth": 26500,
+      "deposit": 2500,
+      "dailyKm": 300,
+      "minAge": 23,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 7,
+        "doors": 5,
+        "luggage": 5,
+        "transmission": "أوتوماتيك 10 سرعات",
+        "fuel": "بنزين",
+        "engine": "6.2 لتر V8",
+        "power": "420 حصان",
+        "drive": "دفع رباعي 4WD"
+      },
+      "features": [
+        "3 صفوف من المقاعد الجلدية الفاخرة (7 ركاب)",
+        "تكييف ثلاثي المناطق قوي ومناسب لأجواء المملكة",
+        "نظام ترفيه خلفي ومنافذ USB-C لكل صف",
+        "باب خلفي كهربائي يفتح بحركة القدم",
+        "كاميرا محيطية HD مع تنبيه النقطة العمياء",
+        "مساحة أمتعة واسعة للمطارات والرحلات العائلية"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/gmc-yukon.webp",
+          "alt": "سيارة جي إم سي يوكن سوداء — منظر أمامي جانبي",
+          "caption": "منظر أمامي جانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/gmc-yukon/front.webp",
+          "alt": "سيارة جي إم سي يوكن سوداء — الواجهة الأمامية",
+          "caption": "الواجهة الأمامية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/gmc-yukon/side.webp",
+          "alt": "سيارة جي إم سي يوكن سوداء — المنظر الجانبي",
+          "caption": "المنظر الجانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/gmc-yukon/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة GMC Yukon Denali",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "7229130fbcfc4a3e81c657ccd30855ca",
+        "front": "/images/cars/360/gmc-yukon/front.webp",
+        "front34": "/images/cars/gmc-yukon.webp",
+        "side": "/images/cars/360/gmc-yukon/side.webp",
+        "interior": "/images/cars/360/gmc-yukon/interior.webp"
+      }
+    },
+    {
+      "slug": "mercedes-e200",
+      "name": "Mercedes E200",
+      "make": "Mercedes-Benz",
+      "model": "E 200 AMG Line",
+      "category": "business",
+      "body": "سيدان",
+      "image": "/images/cars/mercedes-e200.webp",
+      "alt": "سيارة مرسيدس E200 سوداء على خلفية بيضاء",
+      "tagline": "أناقة مرسيدس اليومية بلمسة عصرية وراحة متكاملة.",
+      "description": [
+        "تجمع مرسيدس E200 بين الفخامة الكلاسيكية والتقنيات الحديثة في قالب متوازن ومثالي لرحلات العمل والتنقل الراقي في المدينة.",
+        "بفضل مقصورتها الهادئة واستهلاكها الاقتصادي للوقود مقارنة بفئتها، تمنحك تجربة قيادة سلسة وموثوقة في كل مشوار."
+      ],
+      "pricePerDay": 920,
+      "pricePerWeek": 5900,
+      "pricePerMonth": 21000,
+      "deposit": 2000,
+      "dailyKm": 250,
+      "minAge": 23,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 9 سرعات",
+        "fuel": "بنزين هايبرد خفيف",
+        "engine": "2.0 لتر 4 سلندر تيربو",
+        "power": "204 حصان",
+        "drive": "دفع خلفي"
+      },
+      "features": [
+        "حزمة AMG Line الخارجية والداخلية",
+        "إضاءة محيطية ذكية وسقف بانورامي",
+        "نظام MBUX الحديث مع أوامر صوتية",
+        "مساعد الكبح النشط ونظام مراقبة النقطة العمياء",
+        "مقاعد مريحة مع دعم أسفل الظهر الكهربائي",
+        "كاميرا خلفية ومستشعرات اصطفاف متقدمة"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/mercedes-e200.webp",
+          "alt": "سيارة مرسيدس E200 سوداء — منظر أمامي جانبي",
+          "caption": "منظر أمامي جانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-e200/front.webp",
+          "alt": "سيارة مرسيدس E200 سوداء — الواجهة الأمامية",
+          "caption": "الواجهة الأمامية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-e200/side.webp",
+          "alt": "سيارة مرسيدس E200 سوداء — المنظر الجانبي",
+          "caption": "المنظر الجانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-e200/rear-34.webp",
+          "alt": "سيارة مرسيدس E200 سوداء — الزاوية الخلفية",
+          "caption": "الزاوية الخلفية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-e200/rear.webp",
+          "alt": "سيارة مرسيدس E200 سوداء — الواجهة الخلفية",
+          "caption": "الواجهة الخلفية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-e200/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة مرسيدس E200",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "136ecd58732b4f88b0bcd3cb74a71e54",
+        "front": "/images/cars/360/mercedes-e200/front.webp",
+        "front34": "/images/cars/mercedes-e200.webp",
+        "side": "/images/cars/360/mercedes-e200/side.webp",
+        "rear34": "/images/cars/360/mercedes-e200/rear-34.webp",
+        "rear": "/images/cars/360/mercedes-e200/rear.webp",
+        "interior": "/images/cars/360/mercedes-e200/interior.webp"
+      }
+    },
+    {
+      "slug": "bmw-7-series",
+      "name": "BMW 7 Series",
+      "make": "BMW",
+      "model": "740i Excellence",
+      "category": "first",
+      "body": "سيدان",
+      "image": "/images/cars/bmw-7-series.webp",
+      "alt": "سيارة بي إم دبليو الفئة السابعة سوداء على خلفية بيضاء",
+      "tagline": "تصميم جريء ومقصورة فائقة الرفاهية لكبار الشخصيات.",
+      "description": [
+        "تعيد BMW الفئة السابعة تعريف الفخامة المعاصرة بتصميمها المهيب ومقصورتها المصممة كصالة استرخاء متنقلة، مع شاشات لمس مدمجة في الأبواب الخلفية للتحكم الكامل بالمقاعد والتكييف والإضاءة.",
+        "مثالية لاستقبال كبار الشخصيات، المؤتمرات، والمناسبات الخاصة في الرياض وجدة والعلا."
+      ],
+      "pricePerDay": 1750,
+      "pricePerWeek": 11200,
+      "pricePerMonth": 39500,
+      "deposit": 3000,
+      "dailyKm": 250,
+      "minAge": 25,
+      "availability": "limited",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 8 سرعات",
+        "fuel": "بنزين هايبرد خفيف",
+        "engine": "3.0 لتر 6 سلندر تيربو",
+        "power": "381 حصان",
+        "drive": "دفع خلفي"
+      },
+      "features": [
+        "أبواب كهربائية أوتوماتيكية الفتح والإغلاق",
+        "مقاعد خلفية قابلة للإمالة مع مسند قدم",
+        "سقف Sky Lounge البانورامي المضاء",
+        "نظام صوتي Bowers & Wilkins فاخر",
+        "شريط التفاعل الضوئي الداخلي",
+        "نظام تعليق هوائي متكيف على المحورين"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/bmw-7-series.webp",
+          "alt": "سيارة بي إم دبليو الفئة السابعة سوداء — منظر أمامي جانبي",
+          "caption": "منظر أمامي جانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-7-series/front.webp",
+          "alt": "سيارة بي إم دبليو الفئة السابعة سوداء — الواجهة الأمامية",
+          "caption": "الواجهة الأمامية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-7-series/side.webp",
+          "alt": "سيارة بي إم دبليو الفئة السابعة سوداء — المنظر الجانبي",
+          "caption": "المنظر الجانبي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-7-series/rear-34.webp",
+          "alt": "سيارة بي إم دبليو الفئة السابعة — الزاوية الخلفية",
+          "caption": "الزاوية الخلفية",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/bmw-7-series/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة BMW 7 Series",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "d1f59f287da14c93a43bebf231d4124d",
+        "front": "/images/cars/360/bmw-7-series/front.webp",
+        "front34": "/images/cars/bmw-7-series.webp",
+        "side": "/images/cars/360/bmw-7-series/side.webp",
+        "rear34": "/images/cars/360/bmw-7-series/rear-34.webp",
+        "interior": "/images/cars/360/bmw-7-series/interior.webp"
+      }
+    },
+    {
+      "slug": "chevrolet-tahoe",
+      "name": "Chevrolet Tahoe",
+      "make": "Chevrolet",
+      "model": "Tahoe High Country",
+      "category": "suv",
+      "body": "دفع رباعي",
+      "image": "/images/cars/chevrolet-tahoe.webp",
+      "alt": "سيارة شفروليه تاهو سوداء على خلفية بيضاء",
+      "tagline": "مساحة رحبة واعتمادية عالية للرحلات العائلية والتنقل الجماعي.",
+      "description": [
+        "تمنحك شفروليه تاهو مزيجًا عمليًا من الفخامة والاتساع والقدرة على قطع المسافات الطويلة بكل سلاسة، مع 3 صفوف واسعة ومقصورة مجهزة بالكامل لراحة جميع الركاب.",
+        "خيار مثالي للعائلات المسافرة إلى مكة والمدينة، أو للفرق التنفيذية والرحلات السياحية في العلا."
+      ],
+      "pricePerDay": 1050,
+      "pricePerWeek": 6750,
+      "pricePerMonth": 24000,
+      "deposit": 2500,
+      "dailyKm": 300,
+      "minAge": 23,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 8,
+        "doors": 5,
+        "luggage": 5,
+        "transmission": "أوتوماتيك 10 سرعات",
+        "fuel": "بنزين",
+        "engine": "5.3 لتر V8",
+        "power": "355 حصان",
+        "drive": "دفع رباعي 4WD"
+      },
+      "features": [
+        "سعة تصل إلى 8 ركاب بمساحة أرجل ممتازة",
+        "شاشة معلومات وسطية كبيرة مع ملاحة و Apple CarPlay",
+        "تكييف مستقل للمقصورة الخلفية",
+        "نظام صوتي Bose بـ 9 مكبرات صوت",
+        "كاميرا محيطية ومستشعرات أمان متكاملة",
+        "سعة تحميل مرنة مع طي كهربائي للمقاعد الخلفية"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/chevrolet-tahoe.webp",
+          "alt": "سيارة شفروليه تاهو سوداء — منظر أمامي جانبي",
+          "caption": "الشكل الخارجي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/chevrolet-tahoe/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة Chevrolet Tahoe",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "0daeaf28a0134fcaaa11eb98e190ee51",
+        "front34": "/images/cars/chevrolet-tahoe.webp",
+        "interior": "/images/cars/360/chevrolet-tahoe/interior.webp"
+      }
+    },
+    {
+      "slug": "lexus-es-250",
+      "name": "Lexus ES 250",
+      "make": "Lexus",
+      "model": "ES 250 Prestige",
+      "category": "comfort",
+      "body": "سيدان",
+      "image": "/images/cars/lexus-es-250.webp",
+      "alt": "سيارة لكزس ES 250 سوداء على خلفية بيضاء",
+      "tagline": "هدوء ياباني فاخر واعتمادية لا تضاهى للتنقل اليومي.",
+      "description": [
+        "تشتهر لكزس ES 250 بنعومة قيادتها وعزلها الصوتي الاستثنائي وجودة تصنيعها العالية، مما يجعلها رفيقًا مريحًا للتنقلات اليومية ورحلات العمل الممتدة.",
+        "توفر مقاعد مريحة وتكييفًا فعالًا للغاية واستهلاكًا متوازنًا للوقود."
+      ],
+      "pricePerDay": 650,
+      "pricePerWeek": 4200,
+      "pricePerMonth": 14900,
+      "deposit": 1500,
+      "dailyKm": 250,
+      "minAge": 21,
+      "availability": "available",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 8 سرعات",
+        "fuel": "بنزين",
+        "engine": "2.5 لتر 4 سلندر",
+        "power": "204 حصان",
+        "drive": "دفع أمامي"
+      },
+      "features": [
+        "مقاعد جلدية فاخرة مهواة ومبردة",
+        "نظام الأمان Lexus Safety System+",
+        "فتحة سقف وشاشة لمس 12.3 بوصة",
+        "مثبت سرعة راداري ذكي",
+        "ستارة خلفية كهربائية",
+        "شحن لاسلكي ودعم Apple CarPlay و Android Auto"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/lexus-es-250.webp",
+          "alt": "سيارة لكزس ES 250 سوداء — منظر أمامي جانبي",
+          "caption": "الشكل الخارجي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/lexus-es-250/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة Lexus ES 250",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "71e1a01dd61343cda07cb02fb55bbd9d",
+        "front34": "/images/cars/lexus-es-250.webp",
+        "interior": "/images/cars/360/lexus-es-250/interior.webp"
+      }
+    },
+    {
+      "slug": "ford-taurus",
+      "name": "Ford Taurus",
+      "make": "Ford",
+      "model": "Taurus Titanium",
+      "category": "comfort",
+      "body": "سيدان",
+      "image": "/images/cars/ford-taurus.webp",
+      "alt": "سيارة فورد توروس سوداء على خلفية بيضاء",
+      "tagline": "سيدان واسعة وعملية بقيمة رائعة للرحلات اليومية والأعمال.",
+      "description": [
+        "تقدم فورد توروس مقصورة واسعة ومريحة جدًا لخمسة ركاب مع صندوق أمتعة كبير وتقنيات قيادة حديثة، مما يجعلها خيارًا ذكيًا للتأجير اليومي والشهري على حد سواء.",
+        "مناسبة تمامًا لتنقلات المدينة، رحلات العمل العملية، والعقود الشهرية للشركات."
+      ],
+      "pricePerDay": 420,
+      "pricePerWeek": 2700,
+      "pricePerMonth": 9600,
+      "deposit": 1000,
+      "dailyKm": 250,
+      "minAge": 21,
+      "availability": "available",
+      "chauffeurAvailable": false,
+      "specs": {
+        "year": 2025,
+        "seats": 5,
+        "doors": 4,
+        "luggage": 3,
+        "transmission": "أوتوماتيك 8 سرعات",
+        "fuel": "بنزين",
+        "engine": "2.0 لتر EcoBoost تيربو",
+        "power": "232 حصان",
+        "drive": "دفع أمامي"
+      },
+      "features": [
+        "شاشة وسطية 13.2 بوصة مع Apple CarPlay لاسلكي",
+        "سقف بانورامي مزدوج",
+        "مساحة خلفية واسعة ومريحة للركاب",
+        "نظام تنبيه النقطة العمياء وحركة المرور الخلفية",
+        "دخول ذكي وتشغيل عن بُعد لتبريد المقصورة",
+        "استهلاك اقتصادي للوقود"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/ford-taurus.webp",
+          "alt": "سيارة فورد توروس سوداء — منظر أمامي جانبي",
+          "caption": "الشكل الخارجي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/ford-taurus/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة Ford Taurus",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "068f77710c214093aa91c31c34445e4d",
+        "front34": "/images/cars/ford-taurus.webp",
+        "interior": "/images/cars/360/ford-taurus/interior.webp"
+      }
+    },
+    {
+      "slug": "mercedes-vito",
+      "name": "Mercedes Vito",
+      "make": "Mercedes-Benz",
+      "model": "Vito Tourer VIP",
+      "category": "minivan",
+      "body": "فان",
+      "image": "/images/cars/mercedes-vito.webp",
+      "alt": "سيارة مرسيدس فيتو فان سوداء على خلفية بيضاء",
+      "tagline": "تنقل جماعي فاخر للعائلات الكبيرة والوفود والمطارات.",
+      "description": [
+        "صُممت مرسيدس فيتو لتجمع بين سعة الميني فان العملية ومعايير الراحة والأمان الألمانية، مع مقاعد فسيحة تتسع حتى 8 ركاب ومساحة سخية لحقائب السفر.",
+        "خيار مفضل لخدمة المطار، تنقلات الوفود والمؤتمرات، والرحلات العائلية بين مكة والمدينة وجدة والرياض."
+      ],
+      "pricePerDay": 980,
+      "pricePerWeek": 6300,
+      "pricePerMonth": 22500,
+      "deposit": 2000,
+      "dailyKm": 300,
+      "minAge": 23,
+      "availability": "on-request",
+      "chauffeurAvailable": true,
+      "specs": {
+        "year": 2025,
+        "seats": 8,
+        "doors": 5,
+        "luggage": 6,
+        "transmission": "أوتوماتيك 9 سرعات",
+        "fuel": "ديزل / بنزين",
+        "engine": "2.0 لتر تيربو",
+        "power": "211 حصان",
+        "drive": "دفع خلفي"
+      },
+      "features": [
+        "أبواب جانبية منزلقة مزدوجة لسهولة الصعود",
+        "تكييف خلفي عالي الكفاءة بفتحات مستقلة لكل صف",
+        "مقاعد مريحة قابلة للترتيب بمساحة رحبة للأرجل",
+        "سعة استثنائية لحقائب السفر والمعدات",
+        "زجاج معتم للخصوصية في التنقلات الرسمية",
+        "متاحة مع سائق محترف لاستقبالات المطارات والوفود"
+      ],
+      "gallery": [
+        {
+          "src": "/images/cars/mercedes-vito.webp",
+          "alt": "سيارة مرسيدس فيتو فان سوداء — منظر أمامي جانبي",
+          "caption": "الشكل الخارجي",
+          "kind": "studio"
+        },
+        {
+          "src": "/images/cars/360/mercedes-vito/interior.webp",
+          "alt": "المقصورة الداخلية لسيارة Mercedes Vito",
+          "caption": "المقصورة الداخلية",
+          "kind": "scene"
+        }
+      ],
+      "showcase360": {
+        "sketchfabUid": "631d3b92b755434a825af88284ef2afe",
+        "front34": "/images/cars/mercedes-vito.webp",
+        "interior": "/images/cars/360/mercedes-vito/interior.webp"
+      }
+    }
+  ],
+  "VEHICLE_EN": {
+    "mercedes-s-class": {
+      "body": "Sedan",
+      "tagline": "The pinnacle of executive luxury and whisper-quiet refinement.",
+      "description": [
+        "The Mercedes-Benz S-Class sets the gold standard for First Class travel, offering an expansive leather-trimmed cabin and AIRMATIC air suspension that glides effortlessly across Saudi highways and city boulevards.",
+        "Equipped with advanced safety technology, multi-zone climate control tailored for the region, and available for both self-drive and professional chauffeur bookings."
+      ],
+      "transmission": "9-Speed Automatic",
+      "fuel": "Mild-Hybrid Petrol",
+      "engine": "3.0L Inline-6 Turbo",
+      "power": "442 HP",
+      "drive": "4MATIC AWD",
+      "features": [
+        "Executive rear seats with massage & ventilation",
+        "Burmester 3D Surround Sound System",
+        "64-color active ambient interior lighting",
+        "MBUX display with Apple CarPlay & Android Auto",
+        "360° camera & active parking assist",
+        "Electric rear and side privacy sunblinds"
+      ],
+      "captions": [
+        "Front 3/4 Exterior",
+        "Direct Front View",
+        "Side Profile",
+        "Rear 3/4 View",
+        "Interior Cabin"
+      ]
+    },
+    "bmw-5-series": {
+      "body": "Sedan",
+      "tagline": "Precision driving dynamics paired with executive composure.",
+      "description": [
+        "The BMW 5 Series balances refined executive presence with signature German agility, making it the ideal choice for business meetings, corporate visits, and effortless city driving.",
+        "Features the modern BMW Curved Display, exceptional cabin acoustics, and supportive seats built for long-distance comfort."
+      ],
+      "transmission": "8-Speed Automatic",
+      "fuel": "Petrol",
+      "engine": "2.0L 4-Cyl Turbo",
+      "power": "208 HP",
+      "drive": "RWD",
+      "features": [
+        "BMW Curved Display with smart navigation",
+        "Power leather seats with memory settings",
+        "Adaptive cruise control & lane keeping assist",
+        "Wireless charging & Apple CarPlay",
+        "Keyless entry & push-button start",
+        "Front/rear parking sensors & HD rear camera"
+      ],
+      "captions": [
+        "Front 3/4 Exterior",
+        "Direct Front View",
+        "Side Profile",
+        "Interior Cabin"
+      ]
+    },
+    "gmc-yukon": {
+      "body": "SUV",
+      "tagline": "Commanding presence and spacious family luxury on every road.",
+      "description": [
+        "The GMC Yukon offers generous three-row seating for up to 7 passengers plus ample luggage room—making it a favorite for families, VIP delegations, and intercity trips between Riyadh, AlUla, and Jeddah.",
+        "Powered by a confident V8 engine with advanced suspension for effortless highway stability and comfort."
+      ],
+      "transmission": "10-Speed Automatic",
+      "fuel": "Petrol",
+      "engine": "6.2L V8",
+      "power": "420 HP",
+      "drive": "4WD",
+      "features": [
+        "3 rows of premium leather seating (7 passengers)",
+        "Powerful tri-zone climate control for Saudi weather",
+        "Rear entertainment & USB-C ports in every row",
+        "Hands-free power liftgate",
+        "HD Surround Vision & blind-spot alerts",
+        "Generous luggage space for airport transfers"
+      ],
+      "captions": [
+        "Front 3/4 Exterior",
+        "Direct Front View",
+        "Side Profile",
+        "Interior Cabin"
+      ]
+    },
+    "mercedes-e200": {
+      "body": "Sedan",
+      "tagline": "Contemporary Mercedes elegance with everyday business comfort.",
+      "description": [
+        "The Mercedes-Benz E200 blends timeless prestige with modern driver-assistance technology in a well-balanced executive sedan built for business and refined city travel.",
+        "Its quiet cabin and efficient powertrain deliver a smooth, dependable experience on every journey."
+      ],
+      "transmission": "9-Speed Automatic",
+      "fuel": "Mild-Hybrid Petrol",
+      "engine": "2.0L 4-Cyl Turbo",
+      "power": "204 HP",
+      "drive": "RWD",
+      "features": [
+        "AMG Line exterior and interior styling",
+        "Ambient lighting & panoramic sunroof",
+        "MBUX infotainment with voice commands",
+        "Active Brake Assist & blind-spot monitoring",
+        "Comfort seats with power lumbar support",
+        "Rear camera & advanced parking sensors"
+      ],
+      "captions": [
+        "Front 3/4 Exterior",
+        "Direct Front View",
+        "Side Profile",
+        "Rear 3/4 View",
+        "Direct Rear View",
+        "Interior Cabin"
+      ]
+    },
+    "bmw-7-series": {
+      "body": "Sedan",
+      "tagline": "Bold architectural design and lounge-grade VIP luxury.",
+      "description": [
+        "The BMW 7 Series redefines modern flagship luxury with a commanding silhouette and a rear cabin crafted like a private lounge, complete with door-integrated touchscreens for seating, climate, and lighting.",
+        "Perfect for VIP arrivals, summits, and prestigious occasions in Riyadh, Jeddah, and AlUla."
+      ],
+      "transmission": "8-Speed Automatic",
+      "fuel": "Mild-Hybrid Petrol",
+      "engine": "3.0L Inline-6 Turbo",
+      "power": "381 HP",
+      "drive": "RWD",
+      "features": [
+        "Automatic power-assisted doors",
+        "Reclining executive rear seats with leg rest",
+        "Illuminated Sky Lounge panoramic roof",
+        "Bowers & Wilkins premium surround audio",
+        "BMW Interaction Bar ambient lighting",
+        "Adaptive 2-axle air suspension"
+      ],
+      "captions": [
+        "Front 3/4 Exterior",
+        "Direct Front View",
+        "Side Profile",
+        "Rear 3/4 View",
+        "Interior Cabin"
+      ]
+    },
+    "chevrolet-tahoe": {
+      "body": "SUV",
+      "tagline": "Generous 8-seat capacity and dependable long-distance comfort.",
+      "description": [
+        "The Chevrolet Tahoe delivers a practical blend of luxury, interior space, and highway capability with three full rows equipped for the whole family or executive teams.",
+        "An ideal choice for Makkah and Madinah journeys, family travel, and scenic AlUla road trips."
+      ],
+      "transmission": "10-Speed Automatic",
+      "fuel": "Petrol",
+      "engine": "5.3L V8",
+      "power": "355 HP",
+      "drive": "4WD",
+      "features": [
+        "Seating for up to 8 passengers with ample legroom",
+        "Large center touchscreen with navigation & CarPlay",
+        "Independent rear cabin climate control",
+        "9-speaker Bose premium audio system",
+        "Surround-view camera & safety suite",
+        "Power-folding rear seats for flexible cargo"
+      ],
+      "captions": [
+        "Exterior View",
+        "Interior Cabin"
+      ]
+    },
+    "lexus-es-250": {
+      "body": "Sedan",
+      "tagline": "Whisper-quiet Japanese luxury and renowned reliability.",
+      "description": [
+        "The Lexus ES 250 is celebrated for its silky ride quality, remarkable cabin quietness, and refined craftsmanship—making it a relaxing companion for daily commutes and extended business trips.",
+        "Equipped with ventilated leather seats, strong climate control, and balanced fuel economy."
+      ],
+      "transmission": "8-Speed Automatic",
+      "fuel": "Petrol",
+      "engine": "2.5L 4-Cylinder",
+      "power": "204 HP",
+      "drive": "FWD",
+      "features": [
+        "Ventilated & cooled premium leather seats",
+        "Lexus Safety System+ driver assistance",
+        "Sunroof & 12.3-inch touchscreen display",
+        "Dynamic radar cruise control",
+        "Power rear sunshade",
+        "Wireless charging, Apple CarPlay & Android Auto"
+      ],
+      "captions": [
+        "Exterior View",
+        "Interior Cabin"
+      ]
+    },
+    "ford-taurus": {
+      "body": "Sedan",
+      "tagline": "Spacious, practical executive sedan with outstanding value.",
+      "description": [
+        "The Ford Taurus offers an impressively roomy five-passenger cabin, a large trunk, and modern connectivity—making it a smart choice for both daily travel and monthly corporate rentals.",
+        "Well-suited for city errands, practical business trips, and long-term company contracts."
+      ],
+      "transmission": "8-Speed Automatic",
+      "fuel": "Petrol",
+      "engine": "2.0L EcoBoost Turbo",
+      "power": "232 HP",
+      "drive": "FWD",
+      "features": [
+        "13.2-inch display with wireless Apple CarPlay",
+        "Dual-panel panoramic sunroof",
+        "Generous rear legroom for passengers",
+        "Blind-spot & rear cross-traffic alerts",
+        "Keyless entry & remote engine start",
+        "Fuel-efficient turbocharged performance"
+      ],
+      "captions": [
+        "Exterior View",
+        "Interior Cabin"
+      ]
+    },
+    "mercedes-vito": {
+      "body": "Van",
+      "tagline": "Refined group mobility for families, delegations, and airports.",
+      "description": [
+        "The Mercedes-Benz Vito pairs practical minivan capacity with German safety and comfort, seating up to 8 passengers with generous space for luggage.",
+        "A top pick for airport transfers, conference delegations, and family travel across Makkah, Madinah, Jeddah, and Riyadh."
+      ],
+      "transmission": "9-Speed Automatic",
+      "fuel": "Diesel / Petrol",
+      "engine": "2.0L Turbo",
+      "power": "211 HP",
+      "drive": "RWD",
+      "features": [
+        "Dual sliding side doors for effortless boarding",
+        "High-output rear A/C with vents for every row",
+        "Configurable luxury seating with generous legroom",
+        "Exceptional luggage and equipment capacity",
+        "Tinted privacy glass for official transfers",
+        "Available with professional chauffeur service"
+      ],
+      "captions": [
+        "Exterior View",
+        "Interior Cabin"
+      ]
+    }
+  },
+  "SERVICES": [
+    {
+      "id": "airport",
+      "title": "خدمة المطار",
+      "summary": "استقبال وتوصيل من وإلى جميع مطارات المملكة.",
+      "details": [
+        "نوفر لك في لوا خدمة التنقّل من وإلى المطار بسيارات فاخرة وسائقين محترفين، لضمان تجربة مريحة وراقية من لحظة الوصول وحتى وجهتك.",
+        "تشمل الخدمة: الاستقبال من المطار، التوصيل إلى الوجهة، سيارات فاخرة، وسائقين محترفين، مع متابعة فورية لمواعيد الرحلات لضمان جاهزية سيارتك في الوقت المحدد."
+      ],
+      "includes": [
+        "استقبال شخصي عند بوابة الوصول مع المساعدة في الأمتعة",
+        "متابعة مباشرة لحالة الرحلة وتعديل الموعد تلقائيًا عند التأخير",
+        "سيارات حديثة ومجهزة بضيافة راقية ومياه مبردة",
+        "تغطية مطارات الرياض، جدة، الدمام، المدينة المنورة، والعلا"
+      ],
+      "steps": [
+        {
+          "title": "شارك تفاصيل رحلتك",
+          "text": "أدخل رقم الرحلة وتاريخ الوصول والمدينة المطلوبة عبر نموذج الحجز."
+        },
+        {
+          "title": "تأكيد السيارة والسائق",
+          "text": "نرسل لك بيانات السائق والسيارة قبل موعد وصولك بوقت كافٍ."
+        },
+        {
+          "title": "استقبال فوري وانطلاق سلس",
+          "text": "يكون فريقنا بانتظارك في صالة الوصول لنقلك مباشرة إلى وجهتك."
+        }
+      ],
+      "image": "/images/site/service-airport.webp",
+      "alt": "سائق يرافق ضيفًا يحمل حقيبة سفر إلى سيارة فاخرة سوداء أمام طائرة في المطار"
+    },
+    {
+      "id": "chauffeur",
+      "title": "سيارة مع سائق",
+      "summary": "راحة وخصوصية في تنقلاتك.",
+      "details": [
+        "ضمن الحلول التي تقدمها لوا لتأجير السيارات: السيارات مع سائق، لتلبية مختلف احتياجات الأفراد وقطاع الأعمال بمستوى عالٍ من الاحترافية والخدمة.",
+        "يتمتع سائقونا بتدريب عالٍ في آداب الضيافة ومعرفة تامة بطرق المدن الرئيسية، لتتفرغ لأعمالك أو تستمتع برحلتك بأقصى درجات الخصوصية."
+      ],
+      "includes": [
+        "سائقون محترفون بزي رسمي ومعرفة دقيقة بطرق المدن",
+        "حجز بالساعة، باليوم، أو لرحلات بين المدن",
+        "سرية وخصوصية تامة لرجال الأعمال وكبار الشخصيات",
+        "مرونة كاملة في تعديل جدول التنقلات خلال اليوم"
+      ],
+      "steps": [
+        {
+          "title": "اختر السيارة والمدة",
+          "text": "حدد فئة السيارة المناسبة ومدة الخدمة المطلوبة."
+        },
+        {
+          "title": "تنسيق جدول التنقلات",
+          "text": "ننسق معك نقاط الالتقاء والمواعيد بدقة متناهية."
+        },
+        {
+          "title": "تنقل براحة وخصوصية",
+          "text": "تصل السيارة في الموعد المحدد لرحلة خالية من أي عناء."
+        }
+      ],
+      "image": "/images/site/service-chauffeur.webp",
+      "alt": "سائق بقفازات بيضاء خلف مقود سيارة فاخرة في المدينة"
+    },
+    {
+      "id": "flexible",
+      "title": "تأجير قصير وطويل الأجل",
+      "summary": "مرونة تناسب احتياجاتك.",
+      "details": [
+        "تقدم لوا لتأجير السيارات خيارات تأجير مرنة يومية، أسبوعية، شهرية وطويلة الأجل لتلبية مختلف احتياجات الأفراد وقطاع الأعمال.",
+        "تأتي العقود الشهرية وطويلة الأجل بأسعار تفضيلية، وصيانة دورية شاملة، وسيارة بديلة فورية لضمان استمرار تنقلاتك دون انقطاع."
+      ],
+      "includes": [
+        "باقات يومية وأسبوعية وشهرية بأسعار شفافة وواضحة",
+        "صيانة دورية شاملة واستبدال فوري عند الحاجة",
+        "عقود مخصصة للشركات والجهات الحكومية وإدارة الأساطيل",
+        "إمكانية تمديد العقد أو ترقية الفئة بكل مرونة"
+      ],
+      "steps": [
+        {
+          "title": "حدد مدة التأجير",
+          "text": "اختر بين الباقة اليومية، الأسبوعية، الشهرية، أو العقود السنوية."
+        },
+        {
+          "title": "استلم عرضك الواضح",
+          "text": "نوضح جميع التفاصيل والامتيازات بشفافية كاملة دون رسوم خفية."
+        },
+        {
+          "title": "استمتع براحة البال",
+          "text": "نتولى الصيانة والتأمين والمتابعة طوال فترة العقد."
+        }
+      ],
+      "image": "/images/site/service-flexible.webp",
+      "alt": "صف من سيارات الدفع الرباعي الفاخرة مصطفة في موقف"
+    },
+    {
+      "id": "delivery",
+      "title": "توصيل السيارة",
+      "summary": "إلى موقعك، أينما كنت.",
+      "details": [
+        "ضمن خدماتنا: خدمة توصيل السيارات للعملاء، لتصلك السيارة دون عناء وتبدأ رحلتك بسهولة.",
+        "سواء كنت في المنزل، الفندق، المكتب، أو المطار، نُسلّمك السيارة نظيفة ومجهزة بالكامل في الموعد المحدد، كما نوفر خدمة الاستلام من موقعك عند انتهاء فترة الإيجار."
+      ],
+      "includes": [
+        "توصيل مباشر إلى المنزل، الفندق، المكتب، أو المطار",
+        "إجراءات استلام سريعة وواضحة في موقعك",
+        "إمكانية استرجاع السيارة من موقع مختلف داخل مدن الخدمة",
+        "فحص وتعقيم شامل لكل سيارة قبل التسليم"
+      ],
+      "steps": [
+        {
+          "title": "حدد موقع التسليم",
+          "text": "اختر المدينة والعنوان والوقت الأنسب لاستلام السيارة."
+        },
+        {
+          "title": "تجهيز وفحص السيارة",
+          "text": "يتم فحص السيارة وتنظيفها وتزويدها بالوقود قبل الانطلاق إليك."
+        },
+        {
+          "title": "استلام سلس في موقعك",
+          "text": "يسلمك ممثل لوا المفاتيح ويتم توثيق العقد في دقائق."
+        }
+      ],
+      "image": "/images/site/service-delivery.webp",
+      "alt": "موظف من لوا يسلّم مفتاح سيارة فاخرة لعميل أمام مبنى"
+    }
+  ],
+  "SERVICES_EN": {
+    "airport": {
+      "title": "Airport Service",
+      "summary": "Pick-up and drop-off across all Saudi airports.",
+      "details": [
+        "LUA provides seamless airport transfers in luxury vehicles with professional chauffeurs, ensuring a smooth and refined welcome from the moment you land.",
+        "Includes personal meet & greet, luggage assistance, real-time flight tracking, and direct transfer to your destination."
+      ],
+      "includes": [
+        "Personal meet & greet at arrivals with luggage assistance",
+        "Live flight tracking with automatic adjustment for delays",
+        "Modern luxury vehicles stocked with chilled refreshments",
+        "Coverage across Riyadh, Jeddah, Dammam, Madinah & AlUla airports"
+      ],
+      "steps": [
+        {
+          "title": "Share Flight Details",
+          "text": "Enter your flight number, arrival date, and city in the booking form."
+        },
+        {
+          "title": "Vehicle & Chauffeur Confirmation",
+          "text": "Receive your chauffeur and vehicle details ahead of landing."
+        },
+        {
+          "title": "Seamless Arrival",
+          "text": "Our team awaits you at arrivals for an effortless transfer."
+        }
+      ]
+    },
+    "chauffeur": {
+      "title": "Chauffeur Service",
+      "summary": "Comfort and privacy throughout your journeys.",
+      "details": [
+        "Enjoy stress-free mobility with LUA's professional chauffeur-driven vehicles, tailored for executives, VIPs, and private family travel.",
+        "Our uniformed chauffeurs are trained in hospitality etiquette and know every major city route so you can focus on business or relax in complete privacy."
+      ],
+      "includes": [
+        "Uniformed, professionally trained chauffeurs",
+        "Hourly, daily, or intercity bookings",
+        "Complete discretion and privacy for executives & VIPs",
+        "Flexible itinerary adjustments throughout the day"
+      ],
+      "steps": [
+        {
+          "title": "Select Vehicle & Duration",
+          "text": "Choose your preferred class and service duration."
+        },
+        {
+          "title": "Coordinate Your Schedule",
+          "text": "We align pickup points and timings to the minute."
+        },
+        {
+          "title": "Travel in Privacy",
+          "text": "Your chauffeur arrives on time for a smooth, effortless ride."
+        }
+      ]
+    },
+    "flexible": {
+      "title": "Short & Long-Term Rental",
+      "summary": "Flexible plans tailored to your needs.",
+      "details": [
+        "LUA offers flexible daily, weekly, monthly, and long-term rental plans designed for both individuals and corporate accounts.",
+        "Monthly and corporate plans feature preferential rates, comprehensive periodic maintenance, and immediate replacement vehicles."
+      ],
+      "includes": [
+        "Transparent daily, weekly, and monthly packages",
+        "Full scheduled maintenance and rapid replacement support",
+        "Tailored contracts for corporations and government entities",
+        "Easy contract extensions or vehicle class upgrades"
+      ],
+      "steps": [
+        {
+          "title": "Choose Rental Duration",
+          "text": "Pick daily, weekly, monthly, or annual fleet plans."
+        },
+        {
+          "title": "Receive a Clear Quote",
+          "text": "All terms and benefits are stated upfront with zero hidden fees."
+        },
+        {
+          "title": "Drive with Peace of Mind",
+          "text": "We handle maintenance, insurance, and support throughout."
+        }
+      ]
+    },
+    "delivery": {
+      "title": "Car Delivery",
+      "summary": "Delivered to your doorstep, wherever you are.",
+      "details": [
+        "With LUA's doorstep delivery service, your chosen vehicle arrives clean, inspected, and ready right at your location.",
+        "Whether at home, your hotel, office, or the airport, we deliver on schedule and can also collect the vehicle when your rental ends."
+      ],
+      "includes": [
+        "Direct delivery to home, hotel, office, or airport",
+        "Fast, streamlined handover at your location",
+        "Option to return the vehicle at a different location or city",
+        "Thorough inspection and sanitization before every delivery"
+      ],
+      "steps": [
+        {
+          "title": "Set Your Location",
+          "text": "Choose your city, address, and preferred handover time."
+        },
+        {
+          "title": "Preparation & Inspection",
+          "text": "Your vehicle is thoroughly inspected, cleaned, and fueled."
+        },
+        {
+          "title": "Effortless Handover",
+          "text": "Our representative delivers the keys and finalizes the contract in minutes."
+        }
+      ]
+    }
+  },
+  "FAQ_GROUPS": [
+    {
+      "id": "booking",
+      "title": "الحجز والوثائق المطلوبة",
+      "items": [
+        {
+          "q": "ما الوثائق المطلوبة لاستئجار سيارة من لوا؟",
+          "a": "للمواطنين والمقيمين: الهوية الوطنية أو الإقامة السارية ورخصة قيادة سعودية سارية المفعول. للزوار والسياح: جواز السفر، تأشيرة الدخول، ورخصة قيادة دولية أو رخصة معتمدة في المملكة."
+        },
+        {
+          "q": "ما هو الحد الأدنى لعمر المستأجر؟",
+          "a": "الحد الأدنى للعمر هو 21 عامًا لفئة الراحة، و23 عامًا لفئات درجة الأعمال والدفع الرباعي والميني فان، و25 عامًا لسيارات الدرجة الأولى (مثل Mercedes S-Class و BMW 7 Series)."
+        },
+        {
+          "q": "كيف يتم تأكيد الحجز بعد إرسال الطلب عبر الموقع؟",
+          "a": "بمجرد إرسال طلب الحجز، تحصل فورًا على رقم مرجعي للطلب، ويتواصل معك فريق الحجوزات خلال دقائق لتأكيد التوفر وترتيب تفاصيل الاستلام أو التوصيل."
+        },
+        {
+          "q": "هل يمكنني تعديل موعد الحجز أو إلغاؤه؟",
+          "a": "نعم، يمكنك تعديل أو إلغاء الحجز مجانًا قبل 24 ساعة على الأقل من موعد الاستلام المحدد بالتواصل مع فريق خدمة العملاء عبر الواتساب أو الهاتف."
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "title": "الأسعار والتأمين ومبلغ الضمان",
+      "items": [
+        {
+          "q": "ما هي طرق الدفع والتقسيط المتاحة لدى لوا؟",
+          "a": "نوفر لك خيارات تقسيط بدون فوائد على 4 دفعات عبر تابي (Tabby) وتمارا (Tamara)، بالإضافة إلى الدفع الإلكتروني الآمن عبر تاب (Tap) وميسر (Moyasar) باستخدام مدى، فيزا، ماستركارد، وApple Pay."
+        },
+        {
+          "q": "ما هي سياسة مبلغ الضمان المسترد؟",
+          "a": "يُحجز مبلغ ضمان مسترد يتراوح بين 1,000 و 3,000 ر.س حسب فئة السيارة، ويُعاد تلقائيًا بعد إعادة السيارة والتحقق من سلامتها خلال 7 إلى 14 يوم عمل وفق سياسة البنك المصدر للبطاقة."
+        },
+        {
+          "q": "ما هو الحد اليومي للكيلومترات؟",
+          "a": "يتراوح الحد اليومي بين 250 كم لسيارات السيدان و300 كم لسيارات الدفع الرباعي والميني فان، مع إمكانية إضافة باقة كيلومترات مفتوحة عند الطلب."
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "الاستلام والتوصيل ومدن الخدمة",
+      "items": [
+        {
+          "q": "ما هي المدن التي تغطيها خدمات لوا؟",
+          "a": "نقدم خدماتنا حاليًا في 6 مدن رئيسية بالمملكة: الرياض، جدة، الدمام، المدينة المنورة، العلا، ومكة المكرمة، بما يشمل جميع المطارات الدولية والفنادق الرئيسية."
+        },
+        {
+          "q": "هل يمكن استلام السيارة في مدينة وتسليمها في مدينة أخرى؟",
+          "a": "نعم، نوفر خدمة الاستلام والتسليم بين مدن الخدمة المختلفة بمرونة تامة، وتُحدد رسوم النقل بين المدن حسب المسافة وفئة السيارة وتُوضح لك مسبقًا قبل التأكيد."
+        },
+        {
+          "q": "هل تتوفر خدمة توصيل السيارة إلى المنزل أو الفندق؟",
+          "a": "بالتأكيد، نوفر خدمة توصيل واستلام السيارة من وإلى موقعك (المنزل، المكتب، الفندق، أو المطار) في الوقت الذي يناسبك."
+        }
+      ]
+    },
+    {
+      "id": "chauffeur",
+      "title": "خدمة السائق والمطار والشركات",
+      "items": [
+        {
+          "q": "هل تتوفر خدمة سيارة مع سائق لجميع الفئات؟",
+          "a": "تتوفر خدمة السائق المحترف لمعظم سيارات أسطولنا، وخاصة فئات الدرجة الأولى، درجة الأعمال، الدفع الرباعي، والميني فان، سواء بالحجز اليومي أو لخدمة المطار."
+        },
+        {
+          "q": "ماذا يحدث إذا تأخرت رحلتي الجوية في خدمة المطار؟",
+          "a": "نتابع حالة رحلتك بشكل مباشر باستخدام رقم الرحلة، ويتم تعديل موعد انتظار السائق تلقائيًا دون أي قلق أو رسوم إضافية عند التأخيرات المعتادة."
+        },
+        {
+          "q": "هل تقدمون حلولًا خاصة للشركات والجهات الحكومية؟",
+          "a": "نعم، لدينا فريق مخصص لحلول الأعمال والجهات الحكومية يوفر عقودًا مرنة، فواتير ضريبية موحدة، إدارة أساطيل للفعاليات والمؤتمرات، ومدير حساب مخصص."
+        }
+      ]
+    }
+  ],
+  "FAQ_GROUPS_EN": [
+    {
+      "id": "booking",
+      "title": "Booking & Required Documents",
+      "items": [
+        {
+          "q": "What documents are required to rent a car from LUA?",
+          "a": "For Saudi citizens and residents: valid National ID or Iqama and a valid Saudi driving license. For visitors and tourists: passport, entry visa, and a valid international or recognized driving license."
+        },
+        {
+          "q": "What is the minimum renter age?",
+          "a": "The minimum age is 21 for Comfort class, 23 for Business, SUV, and Minivan classes, and 25 for First Class vehicles (Mercedes S-Class and BMW 7 Series)."
+        },
+        {
+          "q": "How is my booking confirmed after submitting the form?",
+          "a": "You immediately receive a booking reference number, and our reservations team contacts you within minutes to confirm availability and coordinate handover or delivery."
+        },
+        {
+          "q": "Can I modify or cancel my booking?",
+          "a": "Yes. You can modify or cancel free of charge at least 24 hours before the scheduled pickup time by contacting our team via WhatsApp or phone."
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "title": "Pricing, Payments & Insurance",
+      "items": [
+        {
+          "q": "What payment and installment methods are available?",
+          "a": "We support interest-free installments via Tabby and Tamara, as well as secure online payments through Tap Payments and Moyasar (Mada, Visa, Mastercard, and Apple Pay)."
+        },
+        {
+          "q": "What is the refundable security deposit policy?",
+          "a": "A refundable deposit between SAR 1,000 and SAR 3,000 applies depending on vehicle class. It is released automatically within 7–14 business days after vehicle return and inspection."
+        },
+        {
+          "q": "What is the daily mileage allowance?",
+          "a": "Daily mileage ranges from 250 km for sedans to 300 km for SUVs and minivans, with unlimited mileage upgrades available on request."
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Pickup, Delivery & Cities",
+      "items": [
+        {
+          "q": "Which cities does LUA serve?",
+          "a": "We currently operate across 6 major Saudi cities: Riyadh, Jeddah, Dammam, Madinah, AlUla, and Makkah, including all international airports and major hotels."
+        },
+        {
+          "q": "Can I pick up a car in one city and return it in another?",
+          "a": "Yes, intercity one-way rentals are available. Transfer fees depend on distance and vehicle class and are clearly disclosed before confirmation."
+        },
+        {
+          "q": "Do you deliver cars to hotels or homes?",
+          "a": "Absolutely. We offer doorstep delivery and collection at your home, hotel, office, or airport at your preferred time."
+        }
+      ]
+    },
+    {
+      "id": "chauffeur",
+      "title": "Chauffeur, Airport & Corporate",
+      "items": [
+        {
+          "q": "Is chauffeur service available across the fleet?",
+          "a": "Yes, professional chauffeurs are available for First Class, Business Class, SUV, and Minivan categories for daily bookings or airport transfers."
+        },
+        {
+          "q": "What happens if my flight is delayed?",
+          "a": "We track your flight in real time using your flight number and automatically adjust the chauffeur's waiting schedule at no extra stress."
+        },
+        {
+          "q": "Do you offer tailored solutions for companies and government entities?",
+          "a": "Yes, our dedicated B2B and government team provides flexible fleet contracts, consolidated tax invoicing, event mobility, and a dedicated account manager."
+        }
+      ]
+    }
+  ],
+  "VEHICLE_REVIEWS": {
+    "mercedes-s-class": {
+      "rating": 4.9,
+      "count": 48,
+      "reviews": [
+        {
+          "id": "s-1",
+          "author": "سلطان القحطاني",
+          "authorEn": "Sultan Al-Qahtani",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ يومين",
+          "dateEn": "2 days ago",
+          "comment": "سيارة في قمة الفخامة والهدوء، وصلت نظيفة تمامًا وفي الموعد المحدد لمطار الملك خالد. تجربة تليق برجال الأعمال.",
+          "commentEn": "Exceptional vehicle and service. Delivered spotless and right on time at King Khalid Airport. Truly first-class.",
+          "verified": true
+        },
+        {
+          "id": "s-2",
+          "author": "سارة المنصور",
+          "authorEn": "Sarah Al-Mansour",
+          "city": "جدة",
+          "cityEn": "Jeddah",
+          "rating": 5,
+          "date": "منذ أسبوع",
+          "dateEn": "1 week ago",
+          "comment": "حجزتها مع سائق لرحلة عمل لمدة 3 أيام وكانت الراحة والخصوصية استثنائية. سأتعامل مع لوا مجددًا بكل تأكيد.",
+          "commentEn": "Booked with a chauffeur for a 3-day business trip. Comfort, quietness, and professionalism were unmatched.",
+          "verified": true
+        },
+        {
+          "id": "s-3",
+          "author": "مايكل براون",
+          "authorEn": "Michael Brown",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ أسبوعين",
+          "dateEn": "2 weeks ago",
+          "comment": "خدمة احترافية جدًا وسهولة في الدفع والتقسيط عبر تابي. المقصورة الخلفية مريحة لأبعد حد.",
+          "commentEn": "Seamless booking and Tabby payment options. The rear executive cabin performed flawlessly throughout my stay.",
+          "verified": true
+        }
+      ]
+    },
+    "bmw-5-series": {
+      "rating": 4.8,
+      "count": 36,
+      "reviews": [
+        {
+          "id": "b5-1",
+          "author": "عبدالله العتيبي",
+          "authorEn": "Abdullah Al-Otaibi",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ 3 أيام",
+          "dateEn": "3 days ago",
+          "comment": "قيادة سلسة جدًا وشكل أنيق للاجتماعات في كافد. تسليم واستلام سريع بدون أي تعقيد.",
+          "commentEn": "Super smooth drive and sharp executive presence for meetings in KAFD. Fast handover with zero hassle.",
+          "verified": true
+        },
+        {
+          "id": "b5-2",
+          "author": "نورة الدوسري",
+          "authorEn": "Noura Al-Dosari",
+          "city": "الدمام",
+          "cityEn": "Dammam",
+          "rating": 5,
+          "date": "منذ أسبوع",
+          "dateEn": "1 week ago",
+          "comment": "السيارة موديل حديث ومجهزة بكل أنظمة الأمان. أعجبني جدًا خيار التوصيل للفندق.",
+          "commentEn": "Brand-new condition with all modern safety tech. Loved the doorstep hotel delivery service.",
+          "verified": true
+        }
+      ]
+    },
+    "gmc-yukon": {
+      "rating": 4.9,
+      "count": 54,
+      "reviews": [
+        {
+          "id": "yk-1",
+          "author": "فهد الشمري",
+          "authorEn": "Fahad Al-Shammari",
+          "city": "العلا",
+          "cityEn": "AlUla",
+          "rating": 5,
+          "date": "منذ 4 أيام",
+          "dateEn": "4 days ago",
+          "comment": "مثالية جدًا لرحلتنا العائلية إلى العلا، التكييف ممتاز والمساحة كافية لـ 7 أشخاص مع الشنط بكل راحة.",
+          "commentEn": "Perfect for our family trip to AlUla. Ice-cold A/C and generous room for 7 passengers and all luggage.",
+          "verified": true
+        },
+        {
+          "id": "yk-2",
+          "author": "خالد الحربي",
+          "authorEn": "Khalid Al-Harbi",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ أسبوعين",
+          "dateEn": "2 weeks ago",
+          "comment": "حجزناها لوفد رسمي وكانت نظيفة ومهيبة على الطريق. فريق لوا متعاون جدًا.",
+          "commentEn": "Booked for an official delegation—immaculate condition and commanding road presence. Very responsive team.",
+          "verified": true
+        }
+      ]
+    },
+    "mercedes-e200": {
+      "rating": 4.8,
+      "count": 31,
+      "reviews": [
+        {
+          "id": "e2-1",
+          "author": "طارق الزهراني",
+          "authorEn": "Tariq Al-Zahrani",
+          "city": "جدة",
+          "cityEn": "Jeddah",
+          "rating": 5,
+          "date": "منذ 5 أيام",
+          "dateEn": "5 days ago",
+          "comment": "توازن ممتاز بين الفخامة والسعر. الإضاءة الداخلية والسقف البانورامي أضافت متعة للقيادة في جدة.",
+          "commentEn": "Great balance of luxury and value. The ambient lighting and panoramic roof made driving around Jeddah a joy.",
+          "verified": true
+        },
+        {
+          "id": "e2-2",
+          "author": "ريم السبيعي",
+          "authorEn": "Reem Al-Subaie",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 4,
+          "date": "منذ 10 أيام",
+          "dateEn": "10 days ago",
+          "comment": "سيارة راقية جدًا واقتصادية، وخدمة العملاء عبر الواتساب سريعة وممتازة.",
+          "commentEn": "Refined and fuel-efficient sedan, and the WhatsApp support team responded within minutes.",
+          "verified": true
+        }
+      ]
+    },
+    "bmw-7-series": {
+      "rating": 5,
+      "count": 27,
+      "reviews": [
+        {
+          "id": "b7-1",
+          "author": "فيصل آل سعود",
+          "authorEn": "Faisal Al-Saud",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ 3 أيام",
+          "dateEn": "3 days ago",
+          "comment": "مستوى آخر تمامًا من الفخامة! الأبواب الكهربائية وشاشات المقعد الخلفي تجربة لا تُنسى.",
+          "commentEn": "Another level of flagship luxury. The automatic doors and rear lounge screens are unforgettable.",
+          "verified": true
+        },
+        {
+          "id": "b7-2",
+          "author": "ديفيد كلارك",
+          "authorEn": "David Clark",
+          "city": "جدة",
+          "cityEn": "Jeddah",
+          "rating": 5,
+          "date": "منذ أسبوعين",
+          "dateEn": "2 weeks ago",
+          "comment": "أفضل تجربة تأجير سيارات فاخرة جربتها في المملكة. السيارة كأنها جديدة تمامًا.",
+          "commentEn": "Best luxury car rental experience I have had in Saudi Arabia. Felt straight out of the showroom.",
+          "verified": true
+        }
+      ]
+    },
+    "chevrolet-tahoe": {
+      "rating": 4.8,
+      "count": 42,
+      "reviews": [
+        {
+          "id": "th-1",
+          "author": "محمد الغامدي",
+          "authorEn": "Mohammed Al-Ghamdi",
+          "city": "مكة المكرمة",
+          "cityEn": "Makkah",
+          "rating": 5,
+          "date": "منذ 6 أيام",
+          "dateEn": "6 days ago",
+          "comment": "واسعة جدًا ومريحة للتنقل بين جدة ومكة والمدينة مع العائلة. 8 مقاعد حقيقية مريحة.",
+          "commentEn": "Very spacious and comfortable for family travel between Jeddah, Makkah, and Madinah. True 8-seater comfort.",
+          "verified": true
+        },
+        {
+          "id": "th-2",
+          "author": "عمر البقمي",
+          "authorEn": "Omar Al-Buqami",
+          "city": "الدمام",
+          "cityEn": "Dammam",
+          "rating": 5,
+          "date": "منذ أسبوعين",
+          "dateEn": "2 weeks ago",
+          "comment": "ثبات ممتاز على الخطوط السريعة وتوصيل في الوقت المحدد دون أي تأخير.",
+          "commentEn": "Rock-solid highway stability and punctual doorstep handover.",
+          "verified": true
+        }
+      ]
+    },
+    "lexus-es-250": {
+      "rating": 4.9,
+      "count": 39,
+      "reviews": [
+        {
+          "id": "lx-1",
+          "author": "بندر العنزي",
+          "authorEn": "Bandar Al-Anazi",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ 4 أيام",
+          "dateEn": "4 days ago",
+          "comment": "هدوء وعزل صوتي مذهل وتكييف مقاعد ممتاز في النهار. خياري المفضل دائمًا.",
+          "commentEn": "Remarkable cabin quietness and ventilated seats that are a lifesaver in midday heat. Always my go-to.",
+          "verified": true
+        },
+        {
+          "id": "lx-2",
+          "author": "هند الشهري",
+          "authorEn": "Hind Al-Shehri",
+          "city": "جدة",
+          "cityEn": "Jeddah",
+          "rating": 5,
+          "date": "منذ أسبوع",
+          "dateEn": "1 week ago",
+          "comment": "مريحة جدًا وسلسة في القيادة، وسعرها مناسب مع تقسيط تمارا.",
+          "commentEn": "Silky smooth drive and great value, especially with Tamara installment option.",
+          "verified": true
+        }
+      ]
+    },
+    "ford-taurus": {
+      "rating": 4.7,
+      "count": 51,
+      "reviews": [
+        {
+          "id": "ft-1",
+          "author": "يوسف المالكي",
+          "authorEn": "Youssef Al-Malki",
+          "city": "الرياض",
+          "cityEn": "Riyadh",
+          "rating": 5,
+          "date": "منذ يومين",
+          "dateEn": "2 days ago",
+          "comment": "أفضل قيمة مقابل السعر! الشاشة الكبيرة والسقف البانورامي والمساحة الخلفية ممتازة جدًا.",
+          "commentEn": "Best value for money! Big screen, panoramic roof, and surprisingly roomy rear seats.",
+          "verified": true
+        },
+        {
+          "id": "ft-2",
+          "author": "أحمد السالم",
+          "authorEn": "Ahmed Al-Salem",
+          "city": "الدمام",
+          "cityEn": "Dammam",
+          "rating": 4,
+          "date": "منذ 9 أيام",
+          "dateEn": "9 days ago",
+          "comment": "استأجرتها لأسبوع عمل وكانت اقتصادية ومريحة جدًا وإجراءات العقد سريعة.",
+          "commentEn": "Rented for a business week—economical, comfortable, and quick contract process.",
+          "verified": true
+        }
+      ]
+    },
+    "mercedes-vito": {
+      "rating": 4.9,
+      "count": 29,
+      "reviews": [
+        {
+          "id": "vt-1",
+          "author": "ماجد المطيري",
+          "authorEn": "Majed Al-Mutairi",
+          "city": "المدينة المنورة",
+          "cityEn": "Madinah",
+          "rating": 5,
+          "date": "منذ 5 أيام",
+          "dateEn": "5 days ago",
+          "comment": "استأجرناها مع سائق لاستقبال العائلة من المطار، سعة الحقائب رائعة والتكييف الخلفي ممتاز.",
+          "commentEn": "Booked with a chauffeur for family airport pickup—fantastic luggage capacity and strong rear A/C.",
+          "verified": true
+        },
+        {
+          "id": "vt-2",
+          "author": "ليلى الحسن",
+          "authorEn": "Layla Al-Hassan",
+          "city": "جدة",
+          "cityEn": "Jeddah",
+          "rating": 5,
+          "date": "منذ أسبوعين",
+          "dateEn": "2 weeks ago",
+          "comment": "مريحة جدًا للرحلات الجماعية وخصوصية الزجاج المعتم أعطتنا راحة تامة.",
+          "commentEn": "Super comfortable for group transfers and the tinted privacy glass made the ride relaxing.",
+          "verified": true
+        }
+      ]
+    }
+  },
+  "TERMS_UPDATED": "نوفمبر 2026",
+  "TERMS_SECTIONS": [
+    {
+      "id": "scope",
+      "title": "1. نطاق الاتفاقية والأهلية",
+      "paragraphs": [
+        "تحكم هذه الشروط والأحكام استخدام الموقع الإلكتروني وخدمات تأجير السيارات المقدمة من شركة لوا لتأجير السيارات داخل المملكة العربية السعودية. يُعد إرسال طلب حجز أو توقيع عقد الإيجار موافقة كاملة على هذه البنود.",
+        "يجب أن يستوفي المستأجر متطلبات العمر القانوني للفئة المختارة (21 عامًا فأكثر لفئة الراحة، 23 عامًا لدرجة الأعمال والدفع الرباعي والميني فان، و25 عامًا للدرجة الأولى)، وأن يحمل رخصة قيادة سارية المفعول وهوية وطنية أو إقامة أو جواز سفر ساريًا."
+      ]
+    },
+    {
+      "id": "reservations",
+      "title": "2. الحجز والتأكيد والتعديل",
+      "paragraphs": [
+        "الطلبات المقدمة عبر الموقع الإلكتروني تمثل طلب حجز مبدئي، ويُصبح الحجز مؤكدًا بعد تواصل فريق لوا والتحقق من توفر الفئة المختارة واستكمال متطلبات التأكيد."
+      ],
+      "list": [
+        "يمكن تعديل أو إلغاء الحجز مجانًا قبل 24 ساعة على الأقل من موعد الاستلام.",
+        "في حال الإلغاء خلال أقل من 24 ساعة من موعد الاستلام، قد تُطبق رسوم تعادل إيجار يوم واحد.",
+        "في حال عدم الحضور دون إشعار مسبق، يحق للشركة إلغاء الحجز بعد مرور 3 ساعات من الموعد المحدد."
+      ]
+    },
+    {
+      "id": "pricing",
+      "title": "3. الأسعار والضمان والمدفوعات",
+      "paragraphs": [
+        "تُحتسب قيمة الإيجار بالريال السعودي وتخضع لضريبة القيمة المضافة (15%) وفق الأنظمة المعمول بها في المملكة العربية السعودية. يلتزم المستأجر بسداد كامل قيمة الإيجار ومبلغ الضمان المسترد قبل استلام المركبة."
+      ],
+      "list": [
+        "تُحسب مدة الإيجار اليومي على أساس 24 ساعة من وقت الاستلام، مع فترة سماح ساعتين.",
+        "أي تأخير يتجاوز فترة السماح يُحتسب برسوم ساعات إضافية أو يوم إيجار كامل.",
+        "يُعاد مبلغ الضمان بعد استلام المركبة والتأكد من عدم وجود أضرار أو مخالفات مرورية خلال 7 إلى 14 يوم عمل."
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "4. استخدام المركبة والمسؤوليات",
+      "paragraphs": [
+        "يلتزم المستأجر بالمحافظة على المركبة واستخدامها ضمن الأنظمة المرورية في المملكة العربية السعودية، وعدم السماح لأي شخص غير مفوض في العقد بقيادتها."
+      ],
+      "list": [
+        "يُمنع التدخين داخل المركبة أو استخدامها في السباقات أو الطرق الوعرة غير المعبدة.",
+        "يتحمل المستأجر كامل المخالفات المرورية، رسوم المواقف، والرسوم الإدارية المرتبطة بفترة الإيجار.",
+        "يُمنع مغادرة حدود المملكة العربية السعودية بالمركبة دون تفويض خطي مسبق من الشركة.",
+        "يجب إعادة المركبة بنفس مستوى الوقود الذي استُلمت به."
+      ]
+    },
+    {
+      "id": "insurance",
+      "title": "5. التأمين والحوادث والأعطال",
+      "paragraphs": [
+        "تتمتع جميع مركبات لوا بتأمين سارٍ وفق أنظمة الهيئة العامة للنقل وهيئة التأمين. في حال وقوع حادث لا قدر الله، يلتزم المستأجر بإبلاغ الجهات المختصة (نجم أو المرور) فورًا وإخطار خدمة عملاء لوا وتقديم تقرير الحادث الرسمي.",
+        "قد لا تشمل التغطية التأمينية الأضرار الناتجة عن الإهمال الجسيم، القيادة تحت تأثير ممنوعات، القيادة خارج الطرق المعبدة، أو عدم تقديم تقرير حادث رسمي."
+      ]
+    },
+    {
+      "id": "governing-law",
+      "title": "6. النظام الواجب التطبيق",
+      "paragraphs": [
+        "تخضع هذه الشروط والأحكام وتُفسر وفق الأنظمة المعمول بها في المملكة العربية السعودية، وتختص المحاكم المختصة في مدينة الرياض بالفصل في أي نزاع ينشأ عنها."
+      ]
+    }
+  ],
+  "TERMS_SECTIONS_EN": [
+    {
+      "id": "scope",
+      "title": "1. Scope & Eligibility",
+      "paragraphs": [
+        "These Terms & Conditions govern the use of the LUA Car Rental website and car rental services within the Kingdom of Saudi Arabia. Submitting a booking request or signing a rental contract constitutes full acceptance of these terms.",
+        "Renters must meet the minimum age requirement for the chosen vehicle class (21+ for Comfort, 23+ for Business/SUV/Minivan, 25+ for First Class) and present a valid driving license along with National ID, Iqama, or Passport."
+      ]
+    },
+    {
+      "id": "reservations",
+      "title": "2. Reservations, Modifications & Cancellation",
+      "paragraphs": [
+        "Online submissions represent an initial reservation request and become confirmed once our team verifies availability and finalizes confirmation details."
+      ],
+      "list": [
+        "Free modification or cancellation up to 24 hours before scheduled pickup.",
+        "Cancellations within less than 24 hours may incur a one-day rental fee.",
+        "No-shows without prior notice may be cancelled 3 hours after pickup time."
+      ]
+    },
+    {
+      "id": "pricing",
+      "title": "3. Pricing, Payments & Security Deposit",
+      "paragraphs": [
+        "Rates are denominated in Saudi Riyals (SAR) and subject to 15% VAT in accordance with Saudi regulations. Payments are accepted via Tabby, Tamara, Tap Payments, and Moyasar (Mada, Visa, Mastercard, Apple Pay)."
+      ],
+      "list": [
+        "Daily rentals cover 24 hours from pickup with a 2-hour grace period.",
+        "Refundable security deposits are released within 7–14 business days after safe vehicle return."
+      ]
+    },
+    {
+      "id": "usage",
+      "title": "4. Vehicle Usage & Responsibilities",
+      "list": [
+        "Smoking inside the vehicle, racing, and off-road driving are strictly prohibited.",
+        "The renter is responsible for all traffic fines and parking fees incurred during the rental.",
+        "Cross-border travel outside Saudi Arabia is not permitted without prior written authorization.",
+        "Vehicles must be returned with the same fuel level as provided at pickup."
+      ]
+    },
+    {
+      "id": "insurance",
+      "title": "5. Insurance & Accidents",
+      "paragraphs": [
+        "All LUA vehicles carry valid insurance in compliance with Transport General Authority regulations. In the event of an accident, renters must notify Najm or Traffic Police immediately and obtain an official accident report."
+      ]
+    },
+    {
+      "id": "governing-law",
+      "title": "6. Governing Law",
+      "paragraphs": [
+        "These terms are governed by the laws of the Kingdom of Saudi Arabia, with the competent courts of Riyadh holding jurisdiction over any dispute."
+      ]
+    }
+  ],
+  "PRIVACY_UPDATED": "نوفمبر 2026",
+  "PRIVACY_SECTIONS": [
+    {
+      "id": "commitment",
+      "title": "1. التزامنا بحماية خصوصيتك",
+      "paragraphs": [
+        "تحترم شركة لوا لتأجير السيارات خصوصية عملائها وتلتزم بحماية بياناتهم الشخصية وفق نظام حماية البيانات الشخصية في المملكة العربية السعودية (PDPL) ولوائحه التنفيذية.",
+        "توضح هذه السياسة كيفية جمع بياناتك الشخصية واستخدامها وحفظها وحقوقك النظامية تجاهها عند استخدامك لموقعنا أو خدماتنا."
+      ]
+    },
+    {
+      "id": "data-collected",
+      "title": "2. البيانات التي نجمعها",
+      "paragraphs": [
+        "نجمع فقط البيانات اللازمة لتقديم خدمات تأجير السيارات والتواصل معك وإتمام العقود النظامية:"
+      ],
+      "list": [
+        "بيانات الهوية والتواصل: الاسم الكامل، رقم الجوال، البريد الإلكتروني، والعنوان أو موقع التوصيل.",
+        "وثائق التأهيل عند التعاقد: رقم الهوية الوطنية أو الإقامة أو جواز السفر، وبيانات رخصة القيادة السارية.",
+        "تفاصيل الحجز: المدينة، تواريخ الاستلام والتسليم، الفئة المختارة، والخدمات الإضافية المطلوبة.",
+        "بيانات تقنية أساسية لتحسين أداء الموقع وتجربة التصفح دون تتبع إعلاني متطفل."
+      ]
+    },
+    {
+      "id": "data-use",
+      "title": "3. أغراض استخدام البيانات",
+      "list": [
+        "معالجة طلبات الحجز وتأكيد توفر السيارات وتنسيق خدمات التوصيل والمطار.",
+        "إصدار عقود التأجير الرسمية والامتثال لمتطلبات الهيئة العامة للنقل والجهات التنظيمية.",
+        "التواصل معك بشأن حالة الحجز، التعديلات، أو خدمة ما بعد البيع.",
+        "تطوير جودة الأسطول والخدمات وتحسين تجربة العملاء."
+      ]
+    },
+    {
+      "id": "sharing",
+      "title": "4. مشاركة البيانات وحمايتها",
+      "paragraphs": [
+        "لا نبيع أو نؤجر بياناتك الشخصية لأي طرف ثالث. قد نشارك البيانات بالقدر اللازم فقط مع الجهات التنظيمية والحكومية المختصة (مثل منصة تأجير والهيئة العامة للنقل والمرور) أو شركات التأمين عند الحاجة، وفق الأنظمة السارية.",
+        "نطبق إجراءات تقنية وإدارية صارمة لحماية بياناتك من الوصول غير المصرح به أو التعديل أو الإفصاح غير النظامي."
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "5. حقوقك بصفتك صاحب البيانات",
+      "list": [
+        "الحق في العلم بالأساس النظامي والغرض من جمع بياناتك الشخصية.",
+        "الحق في الوصول إلى بياناتك الشخصية المحفوظة لدينا وطلب نسخة منها.",
+        "الحق في طلب تصحيح أو تحديث بياناتك غير الدقيقة أو غير المكتملة.",
+        "الحق في طلب إتلاف بياناتك الشخصية متى انتفت الحاجة النظامية للاحتفاظ بها."
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "6. التواصل بشأن الخصوصية",
+      "paragraphs": [
+        "لأي استفسار أو طلب يتعلق ببياناتك الشخصية أو بسياسة الخصوصية، يمكنك التواصل معنا عبر البريد الإلكتروني reservations@luacar.sa أو عبر قنوات التواصل الموضحة في صفحة تواصل معنا."
+      ]
+    }
+  ],
+  "PRIVACY_SECTIONS_EN": [
+    {
+      "id": "commitment",
+      "title": "1. Our Commitment to Your Privacy",
+      "paragraphs": [
+        "LUA Car Rental respects your privacy and protects your personal data in compliance with the Saudi Personal Data Protection Law (PDPL) and its implementing regulations."
+      ]
+    },
+    {
+      "id": "data-collected",
+      "title": "2. Information We Collect",
+      "list": [
+        "Contact & identity details: full name, mobile number, email address, and delivery address.",
+        "Rental eligibility documents at handover: National ID, Iqama, or Passport and valid driving license.",
+        "Booking details: city, pickup/return dates, selected vehicle, and optional services."
+      ]
+    },
+    {
+      "id": "data-use",
+      "title": "3. How We Use Your Data",
+      "list": [
+        "Processing reservations, confirming availability, and coordinating deliveries or airport pickups.",
+        "Issuing official rental contracts in compliance with Saudi regulatory platforms.",
+        "Communicating booking updates and customer support."
+      ]
+    },
+    {
+      "id": "sharing",
+      "title": "4. Data Protection & Sharing",
+      "paragraphs": [
+        "We never sell or rent your personal data. Data is shared only as legally required with regulatory authorities (such as the Transport General Authority) or insurance providers."
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "5. Your Rights Under PDPL",
+      "list": [
+        "Right to be informed of the legal basis and purpose of data collection.",
+        "Right to access and obtain a copy of your personal data.",
+        "Right to request correction, update, or deletion where legally applicable."
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "6. Privacy Inquiries",
+      "paragraphs": [
+        "For any privacy-related requests, please contact reservations@luacar.sa or reach out via our Contact page."
+      ]
+    }
+  ]
+}

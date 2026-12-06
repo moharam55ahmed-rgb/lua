@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { SITE } from "@/data/site";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { Reveal } from "@/components/MotionProvider";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function CorporateSection() {
   const { isEn } = useLanguage();
+  const { site } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   const waUrl = buildWhatsAppUrl(
@@ -21,7 +22,8 @@ export function CorporateSection() {
       : [
           "مرحبًا فريق لوا لتأجير السيارات،",
           "أرغب في التواصل معكم بخصوص حلول تأجير السيارات للشركات والجهات الحكومية.",
-        ]
+        ],
+    site.contact.whatsapp
   );
 
   return (
@@ -32,7 +34,7 @@ export function CorporateSection() {
     >
       <div className="lua-corporate__media">
         <Image
-          src={SITE.assets.corporate}
+          src={site.assets.corporate}
           alt={
             isEn
               ? "Fleet of black luxury SUVs parked in front of an illuminated building at night"

@@ -14,7 +14,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { Vehicle } from "@/types";
-import { CITIES } from "@/data/site";
 import {
   addDaysISO,
   buildWhatsAppUrl,
@@ -27,6 +26,7 @@ import { WhatsAppIcon } from "@/components/BrandIcons";
 import { PaymentBadges } from "@/components/PaymentBadges";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useCompare } from "@/components/CompareProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 interface VehicleBookingBoxProps {
   vehicle: Vehicle;
@@ -76,11 +76,12 @@ type OptionId = (typeof EXTRA_OPTIONS)[number]["id"];
 export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
+  const { cities, site } = useSiteData();
   const compared = isSelected(vehicle.slug);
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const today = todayISO();
 
-  const [city, setCity] = useState(CITIES[0].name);
+  const [city, setCity] = useState(cities[0]?.name ?? "الرياض");
   const [pickup, setPickup] = useState(today);
   const [dropoff, setDropoff] = useState(addDaysISO(today, 3));
   const [withChauffeur, setWithChauffeur] = useState(false);
@@ -135,7 +136,8 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
           withChauffeur ? "• الخدمة: مع سائق محترف" : "• الخدمة: قيادة ذاتية",
           ...activeOptions.map((o) => `• إضافة: ${o.label}`),
           `• الإجمالي التقديري شامل الضريبة: ${formatCurrency(grandTotal, "ar")}`,
-        ]
+        ],
+    site.contact.whatsapp
   );
 
   return (
@@ -225,7 +227,7 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
               onChange={(e) => setCity(e.target.value)}
               className="lua-input-field pe-10 appearance-none cursor-pointer"
             >
-              {CITIES.map((c) => (
+              {cities.map((c) => (
                 <option key={c.id} value={c.name}>
                   {isEn ? c.nameEn : c.name}
                 </option>

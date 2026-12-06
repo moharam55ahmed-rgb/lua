@@ -17,8 +17,8 @@ import { AboutSection } from "@/components/sections/AboutSection";
 import { BrandsSection } from "@/components/sections/BrandsSection";
 import { CorporateSection } from "@/components/sections/CorporateSection";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
-import { CITIES } from "@/data/site";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const HIGHLIGHTS = [
   {
@@ -53,7 +53,13 @@ const HIGHLIGHTS = [
 
 export function AboutContent() {
   const { isEn } = useLanguage();
+  const { cities, cms, site } = useSiteData();
+  const about = cms.about;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
+
+  const dynamicHighlights = HIGHLIGHTS.map((item, i) =>
+    i === 0 ? { ...item, target: cities.length } : item
+  );
 
   return (
     <>
@@ -65,14 +71,14 @@ export function AboutContent() {
         description="شركة سعودية متخصصة ترتقي بمعايير تأجير السيارات للأفراد والشركات والجهات الحكومية — بدقة المواعيد وحداثة الأسطول وشفافية التجربة."
         descriptionEn="A Saudi mobility brand elevating car rental standards for individuals, corporations, and government entities through punctuality, modern luxury vehicles, and transparency."
         breadcrumbs={[{ label: "من نحن", labelEn: "About Us" }]}
-        backgroundImage="/images/site/corporate.webp"
+        backgroundImage={site.assets.corporate}
       />
 
       {/* Animated Metrics Strip directly under Hero to create crisp visual separation */}
       <section className="py-10 bg-[#1d0c21] text-white border-t border-white/10">
         <div className="lua-container">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-            {HIGHLIGHTS.map((item, idx) => (
+            {dynamicHighlights.map((item, idx) => (
               <motion.div
                 key={item.labelEn}
                 initial={{ opacity: 0, y: 18 }}
@@ -118,12 +124,10 @@ export function AboutContent() {
                 <Compass className="w-6 h-6" aria-hidden="true" />
               </div>
               <h2 className="text-2xl font-bold text-[#321537] mb-3">
-                {isEn ? "Our Vision" : "رؤيتنا"}
+                {isEn ? about.visionTitleEn : about.visionTitle}
               </h2>
               <p className="text-[#6c5c71] leading-[1.9]">
-                {isEn
-                  ? "To be the premier choice for luxury and family car rentals and executive mobility in Saudi Arabia, uniting service excellence with effortless digital and on-ground experiences."
-                  : "أن نكون الخيار الأول لتأجير السيارات الفاخرة والعائلية وحلول التنقل الاحترافية في المملكة العربية السعودية، عبر الجمع بين جودة الخدمة وسلاسة التجربة الرقمية والميدانية."}
+                {isEn ? about.visionTextEn : about.visionText}
               </p>
             </motion.div>
 
@@ -139,12 +143,10 @@ export function AboutContent() {
                 <Award className="w-6 h-6" aria-hidden="true" />
               </div>
               <h2 className="text-2xl font-bold text-[#321537] mb-3">
-                {isEn ? "Our Mission" : "رسالتنا"}
+                {isEn ? about.missionTitleEn : about.missionTitle}
               </h2>
               <p className="text-[#6c5c71] leading-[1.9]">
-                {isEn
-                  ? "Empowering individuals, corporations, and government entities with comfortable, dependable journeys through an ever-refreshed fleet of leading global automotive brands."
-                  : "تمكين عملائنا من الأفراد والشركات والجهات الحكومية من الاستمتاع برحلات مريحة وآمنة، من خلال أسطول متجدد من أبرز العلامات التجارية العالمية، وفريق متخصص يعتني بأدق التفاصيل."}
+                {isEn ? about.missionTextEn : about.missionText}
               </p>
             </motion.div>
           </div>
@@ -226,7 +228,7 @@ export function AboutContent() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {CITIES.map((city, i) => (
+            {cities.map((city, i) => (
               <motion.div
                 key={city.id}
                 initial={{ opacity: 0, y: 18 }}

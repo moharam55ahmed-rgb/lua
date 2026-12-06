@@ -39,20 +39,23 @@ export interface VehicleReview {
   comment: string;
   commentEn: string;
   verified?: boolean;
+  isApproved?: boolean;
+  vehicleId?: number;
 }
 
 export interface VehicleShowcase360 {
   sketchfabUid?: string;
   front?: string;
-  front34: string;
+  front34?: string;
   side?: string;
   rear34?: string;
   rear?: string;
   doorsOpen?: string;
-  interior: string;
+  interior?: string;
 }
 
 export interface Vehicle {
+  id?: number;
   slug: string;
   name: string;
   make: string;
@@ -76,10 +79,13 @@ export interface Vehicle {
   chauffeurAvailable: boolean;
   frames360?: string[];
   showcase360?: VehicleShowcase360;
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 export interface Service {
-  id: "airport" | "chauffeur" | "flexible" | "delivery";
+  id: string;
+  dbId?: number;
   title: string;
   summary: string;
   details: string[];
@@ -87,21 +93,38 @@ export interface Service {
   steps: { title: string; text: string }[];
   image: string;
   alt: string;
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 export interface City {
+  dbId?: number;
   id: string;
   name: string;
+  nameEn?: string;
   region: string;
+  regionEn?: string;
   locations: string[];
+  locationsEn?: string[];
+  sortOrder?: number;
+  isActive?: boolean;
+}
+
+export interface CityItem extends City {
+  nameEn: string;
+  regionEn: string;
+  locationsEn: string[];
 }
 
 export interface Brand {
+  id?: number;
   name: string;
   logo: string;
   height: number;
   width: number;
   intrinsicHeight: number;
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 export interface FaqItem {
@@ -110,9 +133,12 @@ export interface FaqItem {
 }
 
 export interface FaqGroup {
+  dbId?: number;
   id: string;
   title: string;
   items: FaqItem[];
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 export interface LegalSection {
@@ -120,4 +146,281 @@ export interface LegalSection {
   title: string;
   paragraphs?: string[];
   list?: string[];
+}
+
+export interface SiteSocialLink {
+  id: string;
+  name: string;
+  nameEn: string;
+  href: string;
+}
+
+export interface SiteAssets {
+  logoHorizontal: string;
+  logoSymbol: string;
+  hero: string;
+  about: string;
+  mapDark: string;
+  corporate: string;
+}
+
+export interface SiteContact {
+  whatsapp: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  hours: string;
+  hoursEn: string;
+  hq: string;
+  hqEn: string;
+}
+
+export interface SiteConfig {
+  name: string;
+  englishName: string;
+  tagline: string;
+  taglineEn: string;
+  description: string;
+  descriptionEn: string;
+  url: string;
+  linktree: string;
+  assets: SiteAssets;
+  contact: SiteContact;
+  social: SiteSocialLink[];
+}
+
+export interface HeroCmsData {
+  eyebrow: string;
+  eyebrowEn: string;
+  titleLine1: string;
+  titleLine2: string;
+  titleLine1En: string;
+  titleLine2En: string;
+  subtitle: string;
+  subtitleEn: string;
+  pills: string[];
+  pillsEn: string[];
+}
+
+export interface AboutCmsData {
+  eyebrow: string;
+  eyebrowEn: string;
+  titleLine1: string;
+  titleLine2: string;
+  titleLine1En: string;
+  titleLine2En: string;
+  text: string;
+  textEn: string;
+  visionTitle: string;
+  visionTitleEn: string;
+  visionText: string;
+  visionTextEn: string;
+  missionTitle: string;
+  missionTitleEn: string;
+  missionText: string;
+  missionTextEn: string;
+}
+
+export interface CoreValueItem {
+  id: string;
+  title: string;
+  titleEn: string;
+  text: string;
+  textEn: string;
+}
+
+export interface FooterCmsData {
+  aboutText: string;
+  aboutTextEn: string;
+  ctaBadge: string;
+  ctaBadgeEn: string;
+  ctaTitle: string;
+  ctaTitleEn: string;
+  ctaSubtitle: string;
+  ctaSubtitleEn: string;
+}
+
+export interface LegalCmsData {
+  termsUpdated: string;
+  termsUpdatedEn: string;
+  terms: LegalSection[];
+  termsEn: LegalSection[];
+  privacyUpdated: string;
+  privacyUpdatedEn: string;
+  privacy: LegalSection[];
+  privacyEn: LegalSection[];
+}
+
+export interface CmsContent {
+  hero: HeroCmsData;
+  about: AboutCmsData;
+  values: CoreValueItem[];
+  footer: FooterCmsData;
+}
+
+export interface VehicleEnTranslation {
+  body: string;
+  tagline: string;
+  description: string[];
+  transmission: string;
+  fuel: string;
+  engine: string;
+  power: string;
+  drive: string;
+  features: string[];
+  captions: string[];
+}
+
+export interface ServiceEnTranslation {
+  title: string;
+  summary: string;
+  details: string[];
+  includes: string[];
+  steps: { title: string; text: string }[];
+}
+
+export interface VehicleRatingBundle {
+  rating: number;
+  count: number;
+  reviews: VehicleReview[];
+}
+
+export interface BootstrapPayload {
+  site: SiteConfig;
+  cms: CmsContent;
+  vehicles: Vehicle[];
+  vehiclesEn: Record<string, VehicleEnTranslation>;
+  services: Service[];
+  servicesEn: Record<string, ServiceEnTranslation>;
+  cities: CityItem[];
+  brands: Brand[];
+  faq: FaqGroup[];
+  faqEn: FaqGroup[];
+  reviews: Record<string, VehicleRatingBundle>;
+  legal: LegalCmsData;
+}
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface DashboardStats {
+  vehiclesCount: number;
+  availableVehiclesCount: number;
+  bookingsCount: number;
+  pendingBookingsCount: number;
+  confirmedBookingsCount: number;
+  unreadInquiriesCount: number;
+  reviewsCount: number;
+  estimatedRevenue: number;
+}
+
+export interface AdminVehicleRecord {
+  id: number;
+  vehicle: Vehicle;
+  en: VehicleEnTranslation;
+  rawSpecs: Record<string, unknown>;
+  rawGallery: Array<{
+    src: string;
+    alt?: string;
+    caption?: string;
+    captionEn?: string;
+    kind?: "studio" | "scene";
+  }>;
+  reviewsCount: number;
+}
+
+export interface AdminServiceRecord {
+  ar: Service;
+  en: ServiceEnTranslation;
+}
+
+export interface AdminFaqGroupRecord {
+  ar: FaqGroup;
+  en: FaqGroup;
+  rawItems: Array<{
+    q: string;
+    qEn?: string;
+    a: string;
+    aEn?: string;
+  }>;
+}
+
+export interface AdminReviewRecord {
+  id: number;
+  vehicleId: number;
+  vehicleSlug: string;
+  vehicleName: string;
+  author: string;
+  authorEn: string;
+  city: string;
+  cityEn: string;
+  rating: number;
+  comment: string;
+  commentEn: string;
+  dateLabel: string;
+  dateLabelEn: string;
+  verified: boolean;
+  isApproved: boolean;
+  createdAt?: string;
+}
+
+export interface BookingAddonRecord {
+  id: string;
+  title: string;
+  pricePerDay?: number;
+  flat?: boolean;
+}
+
+export interface BookingRecord {
+  id: number;
+  reference: string;
+  vehicleId?: number | null;
+  vehicleSlug: string;
+  vehicleName: string;
+  city: string;
+  pickupLocation?: string | null;
+  pickupDate: string;
+  dropoffDate: string;
+  days: number;
+  withChauffeur: boolean;
+  addons: BookingAddonRecord[];
+  paymentMethod: string;
+  subtotal: number;
+  vat: number;
+  total: number;
+  deposit: number;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string | null;
+  flightNumber?: string | null;
+  notes?: string | null;
+  status: "pending" | "confirmed" | "completed" | "cancelled";
+  adminNotes?: string | null;
+  createdAt?: string;
+}
+
+export interface InquiryRecord {
+  id: number;
+  type: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  subject?: string | null;
+  message: string;
+  vehicleSlug?: string | null;
+  status: "new" | "read" | "replied" | "archived";
+  createdAt?: string;
+}
+
+export interface SketchfabSearchResult {
+  uid: string;
+  name: string;
+  thumbnail: string | null;
+  faceCount: number;
+  likeCount: number;
+  embedUrl: string;
 }

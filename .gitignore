@@ -5,3 +5,11 @@ out
 next-env.d.ts
 .env*.local
 .vercel
+
+# Laravel backend
+backend/vendor
+backend/node_modules
+backend/.env
+backend/database/database.sqlite
+backend/storage/logs/*.log
+backend/public/storage

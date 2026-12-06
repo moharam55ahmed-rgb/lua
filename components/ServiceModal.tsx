@@ -6,9 +6,9 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import type { Service } from "@/types";
-import { SERVICES_EN } from "@/data/translations";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 
 interface ServiceModalProps {
@@ -19,6 +19,7 @@ interface ServiceModalProps {
 
 export function ServiceModal({ service, onClose }: ServiceModalProps) {
   const { isEn } = useLanguage();
+  const { site, servicesEn } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
     };
   }, [service, onClose]);
 
-  const en = service ? SERVICES_EN[service.id] : undefined;
+  const en = service ? servicesEn[service.id] : undefined;
   const title = service ? (isEn && en ? en.title : service.title) : "";
   const details = service ? (isEn && en ? en.details : service.details) : [];
 
@@ -45,7 +46,8 @@ export function ServiceModal({ service, onClose }: ServiceModalProps) {
               "Hello LUA Car Rental Team,",
               `I would like to inquire about: ${title}`,
             ]
-          : ["مرحبًا فريق لوا لتأجير السيارات،", `أرغب في طلب/الاستفسار عن: ${title}`]
+          : ["مرحبًا فريق لوا لتأجير السيارات،", `أرغب في طلب/الاستفسار عن: ${title}`],
+        site.contact.whatsapp
       )
     : "#";
 

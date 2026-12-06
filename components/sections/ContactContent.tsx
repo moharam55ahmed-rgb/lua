@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Globe, Mail, MapPin, Phone } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { ContactForm } from "@/components/sections/ContactForm";
 import {
@@ -12,9 +12,9 @@ import {
   WhatsAppIcon,
   XIcon,
 } from "@/components/BrandIcons";
-import { CITIES, SITE } from "@/data/site";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 const SOCIAL_ICONS = {
   instagram: InstagramIcon,
@@ -27,11 +27,15 @@ const SOCIAL_ICONS = {
 
 export function ContactContent() {
   const { isEn } = useLanguage();
-  const directWa = buildWhatsAppUrl([
-    isEn
-      ? "Hello LUA Car Rental Team, I would like to get in touch."
-      : "مرحبًا فريق لوا لتأجير السيارات، أرغب في التواصل معكم.",
-  ]);
+  const { site, cities } = useSiteData();
+  const directWa = buildWhatsAppUrl(
+    [
+      isEn
+        ? "Hello LUA Car Rental Team, I would like to get in touch."
+        : "مرحبًا فريق لوا لتأجير السيارات، أرغب في التواصل معكم.",
+    ],
+    site.contact.whatsapp
+  );
 
   return (
     <>
@@ -43,7 +47,7 @@ export function ContactContent() {
         description="سواء كان لديك استفسار عن توفر سيارة، خدمة المطار، أو عقود الشركات والجهات الحكومية — يسعدنا تواصلك معنا."
         descriptionEn="Whether you have a question about availability, airport transfers, or corporate contracts—we're here to help."
         breadcrumbs={[{ label: "تواصل معنا", labelEn: "Contact" }]}
-        backgroundImage="/images/site/map-dark.webp"
+        backgroundImage={site.assets.mapDark}
       />
 
       <section className="lua-section">
@@ -76,7 +80,7 @@ export function ContactContent() {
                         className="font-semibold hover:text-[#f9cc10] transition-colors"
                         dir="ltr"
                       >
-                        {SITE.contact.phoneDisplay}
+                        {site.contact.phoneDisplay}
                       </a>
                     </div>
                   </li>
@@ -93,11 +97,11 @@ export function ContactContent() {
                         {isEn ? "Direct Phone" : "الهاتف المباشر"}
                       </p>
                       <a
-                        href={SITE.contact.phoneHref}
+                        href={site.contact.phoneHref}
                         className="font-semibold hover:text-[#f9cc10] transition-colors"
                         dir="ltr"
                       >
-                        {SITE.contact.phoneDisplay}
+                        {site.contact.phoneDisplay}
                       </a>
                     </div>
                   </li>
@@ -114,11 +118,11 @@ export function ContactContent() {
                         {isEn ? "Email" : "البريد الإلكتروني"}
                       </p>
                       <a
-                        href={`mailto:${SITE.contact.email}`}
+                        href={`mailto:${site.contact.email}`}
                         className="font-semibold hover:text-[#f9cc10] transition-colors"
                         dir="ltr"
                       >
-                        {SITE.contact.email}
+                        {site.contact.email}
                       </a>
                     </div>
                   </li>
@@ -135,7 +139,7 @@ export function ContactContent() {
                         {isEn ? "Working Hours" : "ساعات العمل"}
                       </p>
                       <p className="text-white/90 leading-relaxed">
-                        {isEn ? SITE.contact.hoursEn : SITE.contact.hours}
+                        {isEn ? site.contact.hoursEn : site.contact.hours}
                       </p>
                     </div>
                   </li>
@@ -152,7 +156,7 @@ export function ContactContent() {
                         {isEn ? "Service Cities" : "مدن الخدمة"}
                       </p>
                       <p className="text-white/90 leading-relaxed">
-                        {CITIES.map((c) => (isEn ? c.nameEn : c.name)).join(
+                        {cities.map((c) => (isEn ? c.nameEn : c.name)).join(
                           " • "
                         )}
                       </p>
@@ -165,8 +169,10 @@ export function ContactContent() {
                     {isEn ? "Official Social Accounts" : "حساباتنا الرسمية"}
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    {SITE.social.map((item) => {
-                      const Icon = SOCIAL_ICONS[item.id];
+                    {site.social.map((item) => {
+                      const Icon =
+                        SOCIAL_ICONS[item.id as keyof typeof SOCIAL_ICONS] ??
+                        Globe;
                       const label = isEn ? item.nameEn : item.name;
                       return (
                         <a

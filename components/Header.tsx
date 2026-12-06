@@ -5,13 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Calendar, Globe, Menu, X } from "lucide-react";
-import { NAV_ITEMS, SITE } from "@/data/site";
+import { NAV_ITEMS } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
+import { useSiteData } from "@/components/SiteDataProvider";
 
 export function Header() {
   const pathname = usePathname();
   const { isEn, toggleLocale } = useLanguage();
+  const { site } = useSiteData();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -52,11 +54,11 @@ export function Header() {
         <Link
           className="lua-header__logo"
           href="/"
-          aria-label={isEn ? "LUA Car Rental — Home" : "لوا لتأجير السيارات — الرئيسية"}
+          aria-label={isEn ? `${site.englishName} — Home` : `${site.name} — الرئيسية`}
         >
           <Image
-            src={SITE.assets.logoHorizontal}
-            alt={isEn ? "LUA Car Rental Logo" : "شعار لوا لتأجير السيارات"}
+            src={site.assets.logoHorizontal}
+            alt={isEn ? `${site.englishName} Logo` : `شعار ${site.name}`}
             width={165}
             height={55}
             priority
