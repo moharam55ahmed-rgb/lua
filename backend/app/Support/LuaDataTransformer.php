@@ -276,6 +276,31 @@ class LuaDataTransformer
         $social = $settings->get('social')?->value ?? [];
         $footer = $settings->get('footer')?->value ?? [];
         $legal = $settings->get('legal')?->value ?? [];
+        $aboutPage = $settings->get('about_page')?->value ?? [];
+        $contactPage = $settings->get('contact_page')?->value ?? [];
+        $servicesPage = $settings->get('services_page')?->value ?? [];
+        $rawPayments = $settings->get('payments')?->value ?? [];
+
+        $publicPayments = [];
+        if (is_array($rawPayments)) {
+            foreach ($rawPayments as $gw) {
+                if (! is_array($gw) || empty($gw['id'])) {
+                    continue;
+                }
+                $publicPayments[] = [
+                    'id' => $gw['id'],
+                    'enabled' => (bool) ($gw['enabled'] ?? true),
+                    'mode' => $gw['mode'] ?? 'sandbox',
+                    'publicKey' => $gw['publicKey'] ?? '',
+                    'labelAr' => $gw['labelAr'] ?? '',
+                    'labelEn' => $gw['labelEn'] ?? '',
+                    'subAr' => $gw['subAr'] ?? '',
+                    'subEn' => $gw['subEn'] ?? '',
+                    'badge' => $gw['badge'] ?? $gw['id'],
+                    'installments' => (bool) ($gw['installments'] ?? false),
+                ];
+            }
+        }
 
         $site = array_merge($identity, [
             'contact' => $contact,
@@ -338,7 +363,11 @@ class LuaDataTransformer
                 'about' => $about,
                 'values' => $values,
                 'footer' => $footer,
+                'aboutPage' => $aboutPage,
+                'contactPage' => $contactPage,
+                'servicesPage' => $servicesPage,
             ],
+            'payments' => $publicPayments,
             'vehicles' => $vehicles,
             'vehiclesEn' => $vehiclesEn,
             'services' => $services,

@@ -1,7 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Award, Edit3, HelpCircle, MapPin, Plus, Trash2, X } from "lucide-react";
+import {
+  Award,
+  Edit3,
+  HelpCircle,
+  Languages,
+  Loader2,
+  MapPin,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { adminApi } from "@/lib/api";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import type { AdminFaqGroupRecord, Brand, CityItem } from "@/types";
@@ -56,6 +66,8 @@ export function CatalogCmsPanel({
   >([]);
 
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
 
   // --- Cities ---
   const openCityModal = (c: CityItem | null) => {
@@ -78,6 +90,29 @@ export function CatalogCmsPanel({
     setCityModal(true);
   };
 
+  const translateCity = async () => {
+    setTranslating(true);
+    try {
+      const locs = cLocs
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const tr = await adminApi.translateTexts(
+        [cName, cRegion, ...locs],
+        "ar",
+        "en"
+      );
+      setCNameEn(tr[0] || cNameEn);
+      setCRegionEn(tr[1] || cRegionEn);
+      setCLocsEn(locs.map((_, i) => tr[i + 2] || "").join("\n"));
+      onNotify("تمت ترجمة بيانات المدينة للإنجليزية.");
+    } catch {
+      onNotify("تعذر إتمام الترجمة التلقائية.", true);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const saveCity = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -85,17 +120,36 @@ export function CatalogCmsPanel({
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
-    const locationsEn = cLocsEn
+    let locationsEn = cLocsEn
       .split("\n")
       .map((l) => l.trim())
       .filter(Boolean);
+    let enCity = cNameEn.trim();
+    let enRegion = cRegionEn.trim();
+
+    if (!enCity || !enRegion || locationsEn.length === 0) {
+      try {
+        const tr = await adminApi.translateTexts(
+          [cName, cRegion, ...locations],
+          "ar",
+          "en"
+        );
+        if (!enCity) enCity = tr[0] || cName;
+        if (!enRegion) enRegion = tr[1] || cRegion;
+        if (locationsEn.length === 0) {
+          locationsEn = locations.map((loc, i) => tr[i + 2] || loc);
+        }
+      } catch {
+        // fallback gracefully
+      }
+    }
 
     try {
       const payload = {
         name: cName.trim(),
-        name_en: cNameEn.trim() || cName.trim(),
+        name_en: enCity || cName.trim(),
         region: cRegion.trim(),
-        region_en: cRegionEn.trim() || cRegion.trim(),
+        region_en: enRegion || cRegion.trim(),
         locations,
         locations_en: locationsEn.length ? locationsEn : locations,
         is_active: true,
@@ -120,10 +174,11 @@ export function CatalogCmsPanel({
   };
 
   const deleteCity = async (c: CityItem) => {
-    if (!c.dbId || !window.confirm(`حذف مدينة "${c.name}"؟`)) return;
+    if (!c.dbId) return;
     try {
       await adminApi.deleteCity(c.dbId);
       onCitiesChange(cities.filter((item) => item.dbId !== c.dbId));
+      setConfirmKey(null);
       onNotify("تم حذف المدينة.");
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "تعذر الحذف.", true);
@@ -181,10 +236,11 @@ export function CatalogCmsPanel({
   };
 
   const deleteBrand = async (b: Brand) => {
-    if (!b.id || !window.confirm(`حذف شعار "${b.name}"؟`)) return;
+    if (!b.id) return;
     try {
       await adminApi.deleteBrand(b.id);
       onBrandsChange(brands.filter((item) => item.id !== b.id));
+      setConfirmKey(null);
       onNotify("تم حذف البراند.");
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "تعذر الحذف.", true);
@@ -213,23 +269,68 @@ export function CatalogCmsPanel({
     setFaqModal(true);
   };
 
+  const translateFaq = async () => {
+    setTranslating(true);
+    try {
+      const inputs = [fTitle, ...fItems.flatMap((it) => [it.q, it.a])];
+      const tr = await adminApi.translateTexts(inputs, "ar", "en");
+      let i = 0;
+      setFTitleEn(tr[i++] || fTitleEn);
+      setFItems((prev) =>
+        prev.map((it) => ({
+          ...it,
+          qEn: tr[i++] || it.qEn,
+          aEn: tr[i++] || it.aEn,
+        }))
+      );
+      onNotify("تمت ترجمة الأسئلة الشائعة للإنجليزية.");
+    } catch {
+      onNotify("تعذر إتمام الترجمة التلقائية.", true);
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const saveFaq = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const items = fItems
-      .filter((it) => it.q.trim() && it.a.trim())
-      .map((it) => ({
-        q: it.q.trim(),
-        qEn: it.qEn.trim() || it.q.trim(),
-        a: it.a.trim(),
-        aEn: it.aEn.trim() || it.a.trim(),
-      }));
+    const activeItems = fItems.filter((it) => it.q.trim() && it.a.trim());
+    let nextTitleEn = fTitleEn.trim();
+    let items = activeItems.map((it) => ({
+      q: it.q.trim(),
+      qEn: it.qEn.trim(),
+      a: it.a.trim(),
+      aEn: it.aEn.trim(),
+    }));
+
+    if (!nextTitleEn || items.some((it) => !it.qEn || !it.aEn)) {
+      try {
+        const tr = await adminApi.translateTexts(
+          [fTitle, ...activeItems.flatMap((it) => [it.q, it.a])],
+          "ar",
+          "en"
+        );
+        if (!nextTitleEn) nextTitleEn = tr[0] || fTitle;
+        items = items.map((it, idx) => ({
+          ...it,
+          qEn: it.qEn || tr[1 + idx * 2] || it.q,
+          aEn: it.aEn || tr[2 + idx * 2] || it.a,
+        }));
+      } catch {
+        // fallback gracefully
+      }
+    }
 
     try {
       const payload = {
         title: fTitle.trim(),
-        title_en: fTitleEn.trim() || fTitle.trim(),
-        items,
+        title_en: nextTitleEn || fTitle.trim(),
+        items: items.map((it) => ({
+          q: it.q,
+          qEn: it.qEn || it.q,
+          a: it.a,
+          aEn: it.aEn || it.a,
+        })),
         is_active: true,
       };
       if (editFaq?.ar.dbId) {
@@ -252,10 +353,11 @@ export function CatalogCmsPanel({
   };
 
   const deleteFaq = async (fg: AdminFaqGroupRecord) => {
-    if (!fg.ar.dbId || !window.confirm(`حذف مجموعة "${fg.ar.title}"؟`)) return;
+    if (!fg.ar.dbId) return;
     try {
       await adminApi.deleteFaq(fg.ar.dbId);
       onFaqsChange(faqs.filter((g) => g.ar.dbId !== fg.ar.dbId));
+      setConfirmKey(null);
       onNotify("تم حذف المجموعة.");
     } catch (err) {
       onNotify(err instanceof Error ? err.message : "تعذر الحذف.", true);
@@ -327,13 +429,32 @@ export function CatalogCmsPanel({
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteCity(c)}
-                      className="p-2 rounded-lg bg-red-50 text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmKey === `city-${c.id}` ? (
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void deleteCity(c)}
+                          className="px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          تأكيد
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmKey(null)}
+                          className="px-2 py-1 rounded-lg bg-slate-100 text-[11px] cursor-pointer"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmKey(`city-${c.id}`)}
+                        className="p-2 rounded-lg bg-red-50 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <ul className="text-xs text-[#6c5c71] space-y-1">
@@ -388,13 +509,23 @@ export function CatalogCmsPanel({
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteBrand(b)}
-                      className="p-1.5 rounded-lg bg-red-50 text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmKey === `brand-${b.id ?? b.name}` ? (
+                      <button
+                        type="button"
+                        onClick={() => void deleteBrand(b)}
+                        className="px-2 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold cursor-pointer"
+                      >
+                        تأكيد
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmKey(`brand-${b.id ?? b.name}`)}
+                        className="p-1.5 rounded-lg bg-red-50 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -440,13 +571,32 @@ export function CatalogCmsPanel({
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void deleteFaq(fg)}
-                      className="p-2 rounded-lg bg-red-50 text-red-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    {confirmKey === `faq-${fg.ar.id}` ? (
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void deleteFaq(fg)}
+                          className="px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          تأكيد
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmKey(null)}
+                          className="px-2 py-1 rounded-lg bg-slate-100 text-[11px] cursor-pointer"
+                        >
+                          إلغاء
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmKey(`faq-${fg.ar.id}`)}
+                        className="p-2 rounded-lg bg-red-50 text-red-600 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
                 <ul className="text-xs text-[#6c5c71] space-y-1">
@@ -469,17 +619,32 @@ export function CatalogCmsPanel({
             onSubmit={saveCity}
             className="w-full max-w-xl rounded-3xl bg-white p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-lg font-bold text-[#321537]">
                 {editCity ? `تعديل مدينة ${editCity.name}` : "إضافة مدينة جديدة"}
               </h3>
-              <button
-                type="button"
-                onClick={() => setCityModal(false)}
-                className="w-9 h-9 rounded-full bg-[#f6f3f7] grid place-items-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={translating}
+                  onClick={() => void translateCity()}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#823690] text-white text-xs font-bold cursor-pointer"
+                >
+                  {translating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Languages className="w-3.5 h-3.5 text-[#f9cc10]" />
+                  )}
+                  <span>ترجمة تلقائية</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCityModal(false)}
+                  className="w-9 h-9 rounded-full bg-[#f6f3f7] grid place-items-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -630,17 +795,32 @@ export function CatalogCmsPanel({
             onSubmit={saveFaq}
             className="w-full max-w-3xl rounded-3xl bg-white p-6 space-y-4 shadow-2xl max-h-[calc(100dvh-28px)] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-[#321537]/10 pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-[#321537]/10 pb-3">
               <h3 className="text-lg font-bold text-[#321537]">
                 {editFaq ? `تعديل: ${editFaq.ar.title}` : "إضافة قسم أسئلة شائعة"}
               </h3>
-              <button
-                type="button"
-                onClick={() => setFaqModal(false)}
-                className="w-9 h-9 rounded-full bg-[#f6f3f7] grid place-items-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={translating}
+                  onClick={() => void translateFaq()}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#823690] text-white text-xs font-bold cursor-pointer"
+                >
+                  {translating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Languages className="w-3.5 h-3.5 text-[#f9cc10]" />
+                  )}
+                  <span>ترجمة تلقائية</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFaqModal(false)}
+                  className="w-9 h-9 rounded-full bg-[#f6f3f7] grid place-items-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -10,6 +10,18 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminAuthController extends Controller
 {
+    private function userPayload(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'isActive' => (bool) $user->is_active,
+            'permissions' => $user->effectivePermissions(),
+        ];
+    }
+
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -25,16 +37,17 @@ class AdminAuthController extends Controller
             ], 422);
         }
 
+        if (! $user->is_active) {
+            return response()->json([
+                'message' => 'تم إيقاف هذا الحساب. يرجى مراجعة المدير العام.',
+            ], 403);
+        }
+
         $token = $user->createToken('lua-admin')->plainTextToken;
 
         return response()->json([
             'token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
+            'user' => $this->userPayload($user),
         ]);
     }
 
@@ -47,15 +60,8 @@ class AdminAuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
-
         return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
+            'user' => $this->userPayload($request->user()),
         ]);
     }
 
@@ -85,12 +91,7 @@ class AdminAuthController extends Controller
 
         return response()->json([
             'message' => 'تم تحديث بيانات الحساب بنجاح.',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
+            'user' => $this->userPayload($user->fresh()),
         ]);
     }
 }

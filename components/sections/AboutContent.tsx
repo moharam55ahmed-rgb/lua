@@ -51,27 +51,34 @@ const HIGHLIGHTS = [
   },
 ];
 
+const PILLAR_ICONS = {
+  inspection: ShieldCheck,
+  punctual: Clock,
+  corporate: Building2,
+} as const;
+
 export function AboutContent() {
   const { isEn } = useLanguage();
-  const { cities, cms, site } = useSiteData();
+  const { cities, cms } = useSiteData();
   const about = cms.about;
+  const page = cms.aboutPage;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
-  const dynamicHighlights = HIGHLIGHTS.map((item, i) =>
+  const dynamicHighlights = page.highlights.map((item, i) =>
     i === 0 ? { ...item, target: cities.length } : item
   );
 
   return (
     <>
       <PageHero
-        eyebrow="من نحن"
-        eyebrowEn="About Us"
-        title="قصة لوا في عالم التنقّل الفاخر."
-        titleEn="The LUA Story in Luxury Mobility."
-        description="شركة سعودية متخصصة ترتقي بمعايير تأجير السيارات للأفراد والشركات والجهات الحكومية — بدقة المواعيد وحداثة الأسطول وشفافية التجربة."
-        descriptionEn="A Saudi mobility brand elevating car rental standards for individuals, corporations, and government entities through punctuality, modern luxury vehicles, and transparency."
-        breadcrumbs={[{ label: "من نحن", labelEn: "About Us" }]}
-        backgroundImage={site.assets.corporate}
+        eyebrow={page.heroEyebrow}
+        eyebrowEn={page.heroEyebrowEn}
+        title={page.heroTitle}
+        titleEn={page.heroTitleEn}
+        description={page.heroDescription}
+        descriptionEn={page.heroDescriptionEn}
+        breadcrumbs={[{ label: page.heroEyebrow, labelEn: page.heroEyebrowEn }]}
+        backgroundImage={page.heroImage || "/images/site/corporate.webp"}
       />
 
       {/* Animated Metrics Strip directly under Hero to create crisp visual separation */}
@@ -152,35 +159,15 @@ export function AboutContent() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[
-              {
-                icon: ShieldCheck,
-                title: isEn ? "Full Inspection & Sanitization" : "فحص وتعقيم شامل",
-                text: isEn
-                  ? "Every vehicle undergoes a strict technical inspection and thorough sanitization prior to every handover."
-                  : "تخضع كل مركبة لفحص فني دقيق وتعقيم كامل قبل كل عملية تسليم لضمان أعلى مستويات السلامة والراحة.",
-              },
-              {
-                icon: Clock,
-                title: isEn ? "Punctual Delivery" : "الالتزام بالمواعيد",
-                text: isEn
-                  ? "Whether for airport arrivals or doorstep deliveries, we arrive right on schedule."
-                  : "سواء في خدمة المطار أو توصيل السيارة إلى موقعك، نلتزم بالوصول في الموعد المحدد دون تأخير.",
-              },
-              {
-                icon: Building2,
-                title: isEn
-                  ? "Corporate & Government Expertise"
-                  : "خبرة في قطاع الأعمال",
-                text: isEn
-                  ? "Tailored fleet solutions for delegations, summits, corporations, and government entities."
-                  : "نوفر حلولًا مخصصة للوفود والمؤتمرات والشركات والجهات الحكومية مع إدارة مرنة للعقود والفواتير.",
-              },
-            ].map((card, i) => {
-              const Icon = card.icon;
+            {page.pillars.map((card, i) => {
+              const Icon =
+                PILLAR_ICONS[card.id as keyof typeof PILLAR_ICONS] ??
+                ShieldCheck;
+              const title = isEn ? card.titleEn : card.title;
+              const text = isEn ? card.textEn : card.text;
               return (
                 <motion.div
-                  key={card.title}
+                  key={card.id || i}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
@@ -193,10 +180,10 @@ export function AboutContent() {
                     aria-hidden="true"
                   />
                   <h3 className="text-lg font-bold text-[#321537] mb-2">
-                    {card.title}
+                    {title}
                   </h3>
                   <p className="text-sm text-[#6c5c71] leading-relaxed">
-                    {card.text}
+                    {text}
                   </p>
                 </motion.div>
               );
@@ -210,12 +197,10 @@ export function AboutContent() {
           <div className="flex flex-wrap items-end justify-between gap-4 lua-section__head">
             <div>
               <p className="lua-eyebrow">
-                {isEn ? "Service Cities" : "مدن الخدمة"}
+                {isEn ? page.citiesEyebrowEn : page.citiesEyebrow}
               </p>
               <h2 className="lua-section__title">
-                {isEn
-                  ? "Present across Saudi Arabia's key cities."
-                  : "نتواجد في أبرز مدن المملكة."}
+                {isEn ? page.citiesTitleEn : page.citiesTitle}
               </h2>
             </div>
             <Link href="/booking" className="lua-btn lua-btn--primary">

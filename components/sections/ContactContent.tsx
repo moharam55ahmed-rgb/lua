@@ -27,7 +27,8 @@ const SOCIAL_ICONS = {
 
 export function ContactContent() {
   const { isEn } = useLanguage();
-  const { site, cities } = useSiteData();
+  const { site, cities, cms } = useSiteData();
+  const page = cms.contactPage;
   const directWa = buildWhatsAppUrl(
     [
       isEn
@@ -40,14 +41,14 @@ export function ContactContent() {
   return (
     <>
       <PageHero
-        eyebrow="تواصل معنا"
-        eyebrowEn="Contact Us"
-        title="فريقنا جاهز لخدمتك في كل وقت."
-        titleEn="Our team is ready to assist you."
-        description="سواء كان لديك استفسار عن توفر سيارة، خدمة المطار، أو عقود الشركات والجهات الحكومية — يسعدنا تواصلك معنا."
-        descriptionEn="Whether you have a question about availability, airport transfers, or corporate contracts—we're here to help."
-        breadcrumbs={[{ label: "تواصل معنا", labelEn: "Contact" }]}
-        backgroundImage={site.assets.mapDark}
+        eyebrow={page.heroEyebrow}
+        eyebrowEn={page.heroEyebrowEn}
+        title={page.heroTitle}
+        titleEn={page.heroTitleEn}
+        description={page.heroDescription}
+        descriptionEn={page.heroDescriptionEn}
+        breadcrumbs={[{ label: page.heroEyebrow, labelEn: page.heroEyebrowEn }]}
+        backgroundImage={page.heroImage || site.assets.mapDark}
       />
 
       <section className="lua-section">
@@ -57,10 +58,10 @@ export function ContactContent() {
               <div className="p-6 rounded-[16px] bg-[#321537] text-white space-y-5">
                 <div>
                   <p className="lua-eyebrow lua-eyebrow--light">
-                    {isEn ? "Direct Channels" : "قنوات التواصل"}
+                    {isEn ? page.channelsEyebrowEn : page.channelsEyebrow}
                   </p>
                   <h2 className="text-2xl font-bold">
-                    {isEn ? "Fast & Direct Support" : "تواصل مباشر وسريع"}
+                    {isEn ? page.channelsTitleEn : page.channelsTitle}
                   </h2>
                 </div>
 

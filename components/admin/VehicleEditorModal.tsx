@@ -6,6 +6,7 @@ import {
   Check,
   Car,
   Image as ImageIcon,
+  Languages,
   Loader2,
   Plus,
   Search,
@@ -55,6 +56,7 @@ export function VehicleEditorModal({
 }: VehicleEditorModalProps) {
   const [tab, setTab] = useState<EditorTab>("basic");
   const [saving, setSaving] = useState(false);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Basic
@@ -248,6 +250,43 @@ export function VehicleEditorModal({
     }
   };
 
+  const handleAutoTranslate = async () => {
+    setTranslating(true);
+    try {
+      const arDesc = linesToArray(descText);
+      const arFeats = linesToArray(featuresText);
+      const tr = await adminApi.translateTexts(
+        [
+          body,
+          tagline,
+          transmission,
+          fuel,
+          engine,
+          power,
+          drive,
+          ...arDesc,
+          ...arFeats,
+        ],
+        "ar",
+        "en"
+      );
+      let i = 0;
+      setBodyEn(tr[i++] || bodyEn);
+      setTaglineEn(tr[i++] || taglineEn);
+      setTransmissionEn(tr[i++] || transmissionEn);
+      setFuelEn(tr[i++] || fuelEn);
+      setEngineEn(tr[i++] || engineEn);
+      setPowerEn(tr[i++] || powerEn);
+      setDriveEn(tr[i++] || driveEn);
+      setDescTextEn(arDesc.map(() => tr[i++] || "").join("\n"));
+      setFeaturesTextEn(arFeats.map(() => tr[i++] || "").join("\n"));
+    } catch {
+      setError("تعذر إتمام الترجمة التلقائية حاليًا.");
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -283,19 +322,70 @@ export function VehicleEditorModal({
       });
     }
 
+    setSaving(true);
+
+    let nextBodyEn = bodyEn.trim();
+    let nextTaglineEn = taglineEn.trim();
+    let nextDescEn = linesToArray(descTextEn);
+    let nextFeaturesEn = linesToArray(featuresTextEn);
+    let nextTransEn = transmissionEn;
+    let nextFuelEn = fuelEn;
+    let nextEngineEn = engineEn;
+    let nextPowerEn = powerEn;
+    let nextDriveEn = driveEn;
+
+    const arDesc = linesToArray(descText);
+    const arFeats = linesToArray(featuresText);
+
+    if (
+      !nextBodyEn ||
+      !nextTaglineEn ||
+      nextDescEn.length === 0 ||
+      nextFeaturesEn.length === 0
+    ) {
+      try {
+        const tr = await adminApi.translateTexts(
+          [body, tagline, transmission, fuel, engine, power, drive, ...arDesc, ...arFeats],
+          "ar",
+          "en"
+        );
+        let i = 0;
+        if (!nextBodyEn) nextBodyEn = tr[i];
+        i++;
+        if (!nextTaglineEn) nextTaglineEn = tr[i];
+        i++;
+        if (!nextTransEn.trim()) nextTransEn = tr[i];
+        i++;
+        if (!nextFuelEn.trim()) nextFuelEn = tr[i];
+        i++;
+        if (!nextEngineEn.trim()) nextEngineEn = tr[i];
+        i++;
+        if (!nextPowerEn.trim()) nextPowerEn = tr[i];
+        i++;
+        if (!nextDriveEn.trim()) nextDriveEn = tr[i];
+        i++;
+        const trDesc = arDesc.map(() => tr[i++] || "");
+        const trFeats = arFeats.map(() => tr[i++] || "");
+        if (nextDescEn.length === 0) nextDescEn = trDesc;
+        if (nextFeaturesEn.length === 0) nextFeaturesEn = trFeats;
+      } catch {
+        // fallback gracefully
+      }
+    }
+
     const payload = {
       name: name.trim(),
       make: make.trim(),
       model: model.trim(),
       category,
       body: body.trim() || "سيدان",
-      body_en: bodyEn.trim() || body.trim() || "Sedan",
+      body_en: nextBodyEn || body.trim() || "Sedan",
       image: image.trim(),
       alt: name.trim(),
       tagline: tagline.trim(),
-      tagline_en: taglineEn.trim() || tagline.trim(),
-      description: linesToArray(descText),
-      description_en: linesToArray(descTextEn),
+      tagline_en: nextTaglineEn || tagline.trim(),
+      description: arDesc,
+      description_en: nextDescEn,
       price_per_day: Number(pricePerDay),
       price_per_week: Number(pricePerWeek),
       price_per_month: Number(pricePerMonth),
@@ -311,18 +401,18 @@ export function VehicleEditorModal({
         doors: Number(doors),
         luggage: Number(luggage),
         transmission,
-        transmissionEn,
+        transmissionEn: nextTransEn,
         fuel,
-        fuelEn,
+        fuelEn: nextFuelEn,
         engine,
-        engineEn,
+        engineEn: nextEngineEn,
         power,
-        powerEn,
+        powerEn: nextPowerEn,
         drive,
-        driveEn,
+        driveEn: nextDriveEn,
       },
-      features: linesToArray(featuresText),
-      features_en: linesToArray(featuresTextEn),
+      features: arFeats,
+      features_en: nextFeaturesEn,
       gallery: cleanGallery,
       showcase360: {
         ...(sketchfabUid.trim() ? { sketchfabUid: sketchfabUid.trim() } : {}),
@@ -331,7 +421,6 @@ export function VehicleEditorModal({
       },
     };
 
-    setSaving(true);
     try {
       const saved = editing
         ? await adminApi.updateVehicle(editing.id, payload)
@@ -372,14 +461,29 @@ export function VehicleEditorModal({
               {editing ? editing.vehicle.name : name || "سيارة جديدة"}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="إغلاق"
-            className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center cursor-pointer transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={translating}
+              onClick={() => void handleAutoTranslate()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#823690] hover:bg-[#9943a9] text-white text-xs font-bold cursor-pointer"
+            >
+              {translating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Languages className="w-3.5 h-3.5 text-[#f9cc10]" />
+              )}
+              <span className="hidden sm:inline">ترجمة تلقائية للإنجليزي</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="إغلاق"
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 grid place-items-center cursor-pointer transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* 4 Tabs Navigation */}

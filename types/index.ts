@@ -251,11 +251,100 @@ export interface LegalCmsData {
   privacyEn: LegalSection[];
 }
 
+export interface AboutPageHighlight {
+  target: number;
+  suffix: string;
+  suffixEn: string;
+  label: string;
+  labelEn: string;
+}
+
+export interface AboutPagePillar {
+  id: string;
+  title: string;
+  titleEn: string;
+  text: string;
+  textEn: string;
+}
+
+export interface AboutPageCmsData {
+  heroEyebrow: string;
+  heroEyebrowEn: string;
+  heroTitle: string;
+  heroTitleEn: string;
+  heroDescription: string;
+  heroDescriptionEn: string;
+  heroImage: string;
+  highlights: AboutPageHighlight[];
+  pillars: AboutPagePillar[];
+  citiesEyebrow: string;
+  citiesEyebrowEn: string;
+  citiesTitle: string;
+  citiesTitleEn: string;
+}
+
+export interface ContactPageCmsData {
+  heroEyebrow: string;
+  heroEyebrowEn: string;
+  heroTitle: string;
+  heroTitleEn: string;
+  heroDescription: string;
+  heroDescriptionEn: string;
+  heroImage: string;
+  channelsEyebrow: string;
+  channelsEyebrowEn: string;
+  channelsTitle: string;
+  channelsTitleEn: string;
+  formTitle: string;
+  formTitleEn: string;
+  formSubtitle: string;
+  formSubtitleEn: string;
+}
+
+export interface ServicesPageCmsData {
+  heroEyebrow: string;
+  heroEyebrowEn: string;
+  heroTitle: string;
+  heroTitleEn: string;
+  heroDescription: string;
+  heroDescriptionEn: string;
+  heroImage: string;
+  citiesEyebrow: string;
+  citiesEyebrowEn: string;
+  citiesTitle: string;
+  citiesTitleEn: string;
+  citiesText: string;
+  citiesTextEn: string;
+  citiesHint: string;
+  citiesHintEn: string;
+}
+
+export interface PublicPaymentGateway {
+  id: string;
+  enabled: boolean;
+  mode: "sandbox" | "live";
+  publicKey: string;
+  labelAr: string;
+  labelEn: string;
+  subAr: string;
+  subEn: string;
+  badge: string;
+  installments: boolean;
+}
+
+export interface PaymentGatewayConfig extends PublicPaymentGateway {
+  merchantCode: string;
+  secretKey: string;
+}
+
 export interface CmsContent {
   hero: HeroCmsData;
   about: AboutCmsData;
   values: CoreValueItem[];
   footer: FooterCmsData;
+  aboutPage: AboutPageCmsData;
+  contactPage: ContactPageCmsData;
+  servicesPage: ServicesPageCmsData;
 }
 
 export interface VehicleEnTranslation {
@@ -298,13 +387,33 @@ export interface BootstrapPayload {
   faqEn: FaqGroup[];
   reviews: Record<string, VehicleRatingBundle>;
   legal: LegalCmsData;
+  payments: PublicPaymentGateway[];
 }
+
+export type AdminPermission =
+  | "dashboard"
+  | "vehicles"
+  | "bookings"
+  | "inquiries"
+  | "reviews"
+  | "services"
+  | "catalog"
+  | "pages"
+  | "payments"
+  | "settings"
+  | "users";
 
 export interface AdminUser {
   id: number;
   name: string;
   email: string;
   role: string;
+  isActive: boolean;
+  permissions: AdminPermission[];
+}
+
+export interface AdminUserRecord extends AdminUser {
+  createdAt?: string;
 }
 
 export interface DashboardStats {

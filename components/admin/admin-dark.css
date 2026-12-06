@@ -1,0 +1,74 @@
+/* Dark mode theme overrides for LUA Admin Dashboard */
+.lua-admin-dark {
+  background-color: #0e0612 !important;
+  color: #f3edf7 !important;
+}
+
+.lua-admin-dark header {
+  background-color: rgba(24, 11, 30, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.lua-admin-dark .bg-white,
+.lua-admin-dark [class*="bg-white/9"] {
+  background-color: #190d20 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f3edf7 !important;
+}
+
+.lua-admin-dark .bg-\[\#faf8fc\],
+.lua-admin-dark .bg-\[\#f8f6fa\],
+.lua-admin-dark .bg-\[\#f8f5fa\],
+.lua-admin-dark .bg-\[\#f7f6f8\],
+.lua-admin-dark .bg-\[\#f6f3f7\] {
+  background-color: #24132d !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.lua-admin-dark .text-\[\#321537\],
+.lua-admin-dark .text-\[\#231327\] {
+  color: #f5eff8 !important;
+}
+
+.lua-admin-dark .text-\[\#6c5c71\] {
+  color: #b7a7c2 !important;
+}
+
+.lua-admin-dark .text-\[\#823690\] {
+  color: #e29cf0 !important;
+}
+
+.lua-admin-dark .bg-\[\#f9cc10\] .text-\[\#321537\],
+.lua-admin-dark .bg-\[\#f9cc10\],
+.lua-admin-dark button.bg-\[\#f9cc10\] {
+  color: #230c28 !important;
+}
+
+.lua-admin-dark input:not([type="checkbox"]):not([type="range"]),
+.lua-admin-dark select,
+.lua-admin-dark textarea {
+  background-color: #261430 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f5eff8 !important;
+}
+
+.lua-admin-dark input::placeholder,
+.lua-admin-dark textarea::placeholder {
+  color: #8b7a96 !important;
+}
+
+.lua-admin-dark thead tr {
+  background-color: #24132d !important;
+}
+
+.lua-admin-dark tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.lua-admin-dark [class*="border-\[\#321537\]"] {
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+.lua-admin-dark .divide-\[\#321537\]\/8 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}

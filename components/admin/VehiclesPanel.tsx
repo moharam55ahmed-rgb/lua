@@ -34,6 +34,7 @@ export function VehiclesPanel({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<FleetCategoryId | "all">("all");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,13 +98,11 @@ export function VehiclesPanel({
   };
 
   const handleDelete = async (record: AdminVehicleRecord) => {
-    if (!window.confirm(`هل أنت متأكد من حذف سيارة "${record.vehicle.name}"؟`)) {
-      return;
-    }
     setBusyId(record.id);
     try {
       await adminApi.deleteVehicle(record.id);
       onDeleted(record.id);
+      setConfirmDeleteId(null);
       onNotify("تم حذف السيارة من الأسطول.");
     } catch (err) {
       onNotify(
@@ -261,15 +260,35 @@ export function VehiclesPanel({
                   >
                     <ExternalLink className="w-4 h-4" />
                   </Link>
-                  <button
-                    type="button"
-                    disabled={busyId === record.id}
-                    onClick={() => void handleDelete(record)}
-                    title="حذف السيارة"
-                    className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer disabled:opacity-50"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {confirmDeleteId === record.id ? (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={busyId === record.id}
+                        onClick={() => void handleDelete(record)}
+                        className="px-2.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold cursor-pointer"
+                      >
+                        تأكيد
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs cursor-pointer"
+                      >
+                        إلغاء
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyId === record.id}
+                      onClick={() => setConfirmDeleteId(record.id)}
+                      title="حذف السيارة"
+                      className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             </article>

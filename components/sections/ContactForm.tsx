@@ -35,7 +35,8 @@ const INQUIRY_TYPES = [
 
 export function ContactForm() {
   const { isEn } = useLanguage();
-  const { site, cities } = useSiteData();
+  const { site, cities, cms } = useSiteData();
+  const page = cms.contactPage;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const initialType =
@@ -158,12 +159,10 @@ export function ContactForm() {
     >
       <div>
         <h2 className="text-2xl font-bold text-[#321537]">
-          {isEn ? "Send Your Message" : "أرسل رسالتك"}
+          {isEn ? page.formTitleEn : page.formTitle}
         </h2>
         <p className="text-sm text-[#6c5c71] mt-1">
-          {isEn
-            ? "Fill out the form below and our specialist will contact you promptly."
-            : "املأ النموذج التالي وسيتواصل معك المختص في أسرع وقت."}
+          {isEn ? page.formSubtitleEn : page.formSubtitle}
         </p>
       </div>
 

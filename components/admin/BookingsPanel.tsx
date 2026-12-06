@@ -42,6 +42,7 @@ export function BookingsPanel({
   const [selected, setSelected] = useState<BookingRecord | null>(null);
   const [adminNotes, setAdminNotes] = useState("");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -80,11 +81,11 @@ export function BookingsPanel({
   };
 
   const handleDelete = async (bk: BookingRecord) => {
-    if (!window.confirm(`حذف الحجز رقم ${bk.reference}؟`)) return;
     setBusyId(bk.id);
     try {
       await adminApi.deleteBooking(bk.id);
       onDeleted(bk.id);
+      setConfirmDeleteId(null);
       if (selected?.id === bk.id) setSelected(null);
       onNotify("تم حذف الحجز.");
     } catch (err) {
@@ -213,15 +214,35 @@ export function BookingsPanel({
                         >
                           <WhatsAppIcon className="w-4 h-4" />
                         </a>
-                        <button
-                          type="button"
-                          disabled={busyId === bk.id}
-                          onClick={() => void handleDelete(bk)}
-                          title="حذف الحجز"
-                          className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {confirmDeleteId === bk.id ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={busyId === bk.id}
+                              onClick={() => void handleDelete(bk)}
+                              className="px-2 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                            >
+                              تأكيد
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] cursor-pointer"
+                            >
+                              إلغاء
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busyId === bk.id}
+                            onClick={() => setConfirmDeleteId(bk.id)}
+                            title="حذف الحجز"
+                            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

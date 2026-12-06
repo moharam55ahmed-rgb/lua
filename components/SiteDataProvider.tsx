@@ -29,19 +29,189 @@ import {
 } from "@/data/translations";
 import { fetchBootstrap } from "@/lib/api";
 import type {
+  AboutPageCmsData,
   BootstrapPayload,
   Brand,
   CityItem,
   CmsContent,
+  ContactPageCmsData,
   FaqGroup,
   LegalCmsData,
+  PublicPaymentGateway,
   Service,
   ServiceEnTranslation,
+  ServicesPageCmsData,
   SiteConfig,
   Vehicle,
   VehicleEnTranslation,
   VehicleRatingBundle,
 } from "@/types";
+
+const DEFAULT_ABOUT_PAGE: AboutPageCmsData = {
+  heroEyebrow: "من نحن",
+  heroEyebrowEn: "About Us",
+  heroTitle: "قصة لوا في عالم التنقّل الفاخر.",
+  heroTitleEn: "The LUA Story in Luxury Mobility.",
+  heroDescription:
+    "شركة سعودية متخصصة ترتقي بمعايير تأجير السيارات للأفراد والشركات والجهات الحكومية — بدقة المواعيد وحداثة الأسطول وشفافية التجربة.",
+  heroDescriptionEn:
+    "A Saudi mobility brand elevating car rental standards for individuals, corporations, and government entities through punctuality, modern luxury vehicles, and transparency.",
+  heroImage: "/images/site/corporate.webp",
+  highlights: [
+    {
+      target: 6,
+      suffix: " مدن",
+      suffixEn: " Cities",
+      label: "تغطية في أبرز مدن ومطارات المملكة",
+      labelEn: "Coverage across major Saudi cities & airports",
+    },
+    {
+      target: 24,
+      suffix: "/7",
+      suffixEn: "/7",
+      label: "دعم متواصل لخدمة المطار والطوارئ",
+      labelEn: "Round-the-clock airport & roadside support",
+    },
+    {
+      target: 100,
+      suffix: "%",
+      suffixEn: "%",
+      label: "أسطول حديث ومفحوص قبل كل تسليم",
+      labelEn: "Modern fleet inspected before every handover",
+    },
+    {
+      target: 3,
+      suffix: " قطاعات",
+      suffixEn: " Sectors",
+      label: "الأفراد، الشركات، والجهات الحكومية",
+      labelEn: "Individuals, Corporate, and Government",
+    },
+  ],
+  pillars: [
+    {
+      id: "inspection",
+      title: "فحص وتعقيم شامل",
+      titleEn: "Full Inspection & Sanitization",
+      text: "تخضع كل مركبة لفحص فني دقيق وتعقيم كامل قبل كل عملية تسليم لضمان أعلى مستويات السلامة والراحة.",
+      textEn:
+        "Every vehicle undergoes a strict technical inspection and thorough sanitization prior to every handover.",
+    },
+    {
+      id: "punctual",
+      title: "الالتزام بالمواعيد",
+      titleEn: "Punctual Delivery",
+      text: "سواء في خدمة المطار أو توصيل السيارة إلى موقعك، نلتزم بالوصول في الموعد المحدد دون تأخير.",
+      textEn:
+        "Whether for airport arrivals or doorstep deliveries, we arrive right on schedule.",
+    },
+    {
+      id: "corporate",
+      title: "خبرة في قطاع الأعمال",
+      titleEn: "Corporate & Government Expertise",
+      text: "نوفر حلولًا مخصصة للوفود والمؤتمرات والشركات والجهات الحكومية مع إدارة مرنة للعقود والفواتير.",
+      textEn:
+        "Tailored fleet solutions for delegations, summits, corporations, and government entities.",
+    },
+  ],
+  citiesEyebrow: "مدن الخدمة",
+  citiesEyebrowEn: "Service Cities",
+  citiesTitle: "نتواجد في أبرز مدن المملكة.",
+  citiesTitleEn: "Present across Saudi Arabia's key cities.",
+};
+
+const DEFAULT_CONTACT_PAGE: ContactPageCmsData = {
+  heroEyebrow: "تواصل معنا",
+  heroEyebrowEn: "Contact Us",
+  heroTitle: "فريقنا جاهز لخدمتك في كل وقت.",
+  heroTitleEn: "Our team is ready to assist you.",
+  heroDescription:
+    "سواء كان لديك استفسار عن توفر سيارة، خدمة المطار، أو عقود الشركات والجهات الحكومية — يسعدنا تواصلك معنا.",
+  heroDescriptionEn:
+    "Whether you have a question about availability, airport transfers, or corporate contracts—we're here to help.",
+  heroImage: "/images/site/map-dark.webp",
+  channelsEyebrow: "قنوات التواصل",
+  channelsEyebrowEn: "Direct Channels",
+  channelsTitle: "تواصل مباشر وسريع",
+  channelsTitleEn: "Fast & Direct Support",
+  formTitle: "أرسل رسالتك",
+  formTitleEn: "Send Your Message",
+  formSubtitle: "املأ النموذج التالي وسيتواصل معك المختص في أسرع وقت.",
+  formSubtitleEn:
+    "Fill out the form below and our specialist will contact you promptly.",
+};
+
+const DEFAULT_SERVICES_PAGE: ServicesPageCmsData = {
+  heroEyebrow: "خدماتنا",
+  heroEyebrowEn: "Our Services",
+  heroTitle: "خدمات صُممت لراحتك.",
+  heroTitleEn: "Services designed for your comfort.",
+  heroDescription:
+    "من الاستقبال الفوري في المطار إلى السائق المحترف وتوصيل السيارة لباب موقعك — كل تفصيلة في لوا مصممة لتجعل تنقلاتك أسهل وأرقى.",
+  heroDescriptionEn:
+    "From VIP airport reception to professional chauffeurs and doorstep delivery—every detail at LUA is crafted for effortless mobility.",
+  heroImage: "/images/site/service-airport.webp",
+  citiesEyebrow: "مدن الخدمة",
+  citiesEyebrowEn: "Service Cities",
+  citiesTitle: "أقرب إليك، أينما كانت وجهتك.",
+  citiesTitleEn: "Closer to you, wherever you go.",
+  citiesText:
+    "نقدّم خدمات لوا لتأجير السيارات في عدد من أبرز مدن ومطارات المملكة، لنكون دائمًا بالقرب منك.",
+  citiesTextEn:
+    "We provide LUA Car Rental services across major Saudi cities and airports so we are always within reach.",
+  citiesHint: "اختر مدينتك للانتقال مباشرة إلى صفحة الحجز.",
+  citiesHintEn: "Select a city to start booking right away.",
+};
+
+const DEFAULT_PAYMENTS: PublicPaymentGateway[] = [
+  {
+    id: "tabby",
+    enabled: true,
+    mode: "sandbox",
+    publicKey: "",
+    labelAr: "تقسيط عبر تابي (Tabby)",
+    labelEn: "Installments via Tabby",
+    subAr: "4 دفعات شهرية بدون فوائد",
+    subEn: "4 interest-free monthly payments",
+    badge: "tabby",
+    installments: true,
+  },
+  {
+    id: "tamara",
+    enabled: true,
+    mode: "sandbox",
+    publicKey: "",
+    labelAr: "تقسيط عبر تمارا (Tamara)",
+    labelEn: "Installments via Tamara",
+    subAr: "قسّم المبلغ على 4 دفعات ميسّرة",
+    subEn: "Split into 4 easy payments",
+    badge: "tamara",
+    installments: true,
+  },
+  {
+    id: "tap",
+    enabled: true,
+    mode: "sandbox",
+    publicKey: "",
+    labelAr: "الدفع الإلكتروني عبر تاب (Tap)",
+    labelEn: "Online Payment via Tap",
+    subAr: "مدى • فيزا • ماستركارد • Apple Pay",
+    subEn: "Mada • Visa • Mastercard • Apple Pay",
+    badge: "Tap",
+    installments: false,
+  },
+  {
+    id: "moyasar",
+    enabled: true,
+    mode: "sandbox",
+    publicKey: "",
+    labelAr: "الدفع الإلكتروني عبر ميسر (Moyasar)",
+    labelEn: "Online Payment via Moyasar",
+    subAr: "مدى • فيزا • ماستركارد • Apple Pay",
+    subEn: "Mada • Visa • Mastercard • Apple Pay",
+    badge: "Moyasar",
+    installments: false,
+  },
+];
 
 const DEFAULT_CMS: CmsContent = {
   hero: {
@@ -103,6 +273,9 @@ const DEFAULT_CMS: CmsContent = {
     ctaSubtitleEn:
       "Luxury vehicles delivered to your doorstep with Tabby & Tamara installments.",
   },
+  aboutPage: DEFAULT_ABOUT_PAGE,
+  contactPage: DEFAULT_CONTACT_PAGE,
+  servicesPage: DEFAULT_SERVICES_PAGE,
 };
 
 const DEFAULT_LEGAL: LegalCmsData = {
@@ -143,6 +316,7 @@ const DEFAULT_BOOTSTRAP: BootstrapPayload = {
   faqEn: FAQ_GROUPS_EN,
   reviews: VEHICLE_REVIEWS,
   legal: DEFAULT_LEGAL,
+  payments: DEFAULT_PAYMENTS,
 };
 
 interface SiteDataContextValue {
@@ -158,6 +332,7 @@ interface SiteDataContextValue {
   faqEn: FaqGroup[];
   reviews: Record<string, VehicleRatingBundle>;
   legal: LegalCmsData;
+  payments: PublicPaymentGateway[];
   apiConnected: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
@@ -200,6 +375,12 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
               ? live.cms.values
               : DEFAULT_CMS.values,
             footer: { ...DEFAULT_CMS.footer, ...live.cms?.footer },
+            aboutPage: { ...DEFAULT_ABOUT_PAGE, ...live.cms?.aboutPage },
+            contactPage: { ...DEFAULT_CONTACT_PAGE, ...live.cms?.contactPage },
+            servicesPage: {
+              ...DEFAULT_SERVICES_PAGE,
+              ...live.cms?.servicesPage,
+            },
           },
           vehicles: live.vehicles.length ? live.vehicles : DEFAULT_BOOTSTRAP.vehicles,
           vehiclesEn: {
@@ -219,6 +400,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
           faqEn: live.faqEn?.length ? live.faqEn : DEFAULT_BOOTSTRAP.faqEn,
           reviews: live.reviews ?? DEFAULT_BOOTSTRAP.reviews,
           legal: { ...DEFAULT_LEGAL, ...live.legal },
+          payments: live.payments?.length ? live.payments : DEFAULT_PAYMENTS,
         });
         setApiConnected(true);
       }

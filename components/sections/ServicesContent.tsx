@@ -30,20 +30,21 @@ const SERVICE_ICONS = {
 
 export function ServicesContent() {
   const { isEn } = useLanguage();
-  const { services, servicesEn, cities, site } = useSiteData();
+  const { services, servicesEn, cities, site, cms } = useSiteData();
+  const page = cms.servicesPage;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
   return (
     <>
       <PageHero
-        eyebrow="خدماتنا"
-        eyebrowEn="Our Services"
-        title="خدمات صُممت لراحتك."
-        titleEn="Services designed for your comfort."
-        description="من الاستقبال الفوري في المطار إلى السائق المحترف وتوصيل السيارة لباب موقعك — كل تفصيلة في لوا مصممة لتجعل تنقلاتك أسهل وأرقى."
-        descriptionEn="From VIP airport reception to professional chauffeurs and doorstep delivery—every detail at LUA is crafted for effortless mobility."
-        breadcrumbs={[{ label: "خدماتنا", labelEn: "Services" }]}
-        backgroundImage="/images/site/service-airport.webp"
+        eyebrow={page.heroEyebrow}
+        eyebrowEn={page.heroEyebrowEn}
+        title={page.heroTitle}
+        titleEn={page.heroTitleEn}
+        description={page.heroDescription}
+        descriptionEn={page.heroDescriptionEn}
+        breadcrumbs={[{ label: page.heroEyebrow, labelEn: page.heroEyebrowEn }]}
+        backgroundImage={page.heroImage || "/images/site/service-airport.webp"}
       />
 
       <section className="lua-section">
@@ -199,25 +200,19 @@ export function ServicesContent() {
         <div className="lua-container lua-cities__inner">
           <Reveal className="lua-cities__content">
             <p className="lua-eyebrow lua-eyebrow--light">
-              {isEn ? "Service Cities" : "مدن الخدمة"}
+              {isEn ? page.citiesEyebrowEn : page.citiesEyebrow}
             </p>
             <h2
               className="lua-section__title lua-section__title--light"
               id="lua-services-cities-title"
             >
-              {isEn
-                ? "Closer to you, wherever you go."
-                : "أقرب إليك، أينما كانت وجهتك."}
+              {isEn ? page.citiesTitleEn : page.citiesTitle}
             </h2>
             <p className="lua-cities__text">
-              {isEn
-                ? "We provide LUA Car Rental services across major Saudi cities and airports so we are always within reach."
-                : "نقدّم خدمات لوا لتأجير السيارات في عدد من أبرز مدن ومطارات المملكة، لنكون دائمًا بالقرب منك."}
+              {isEn ? page.citiesTextEn : page.citiesText}
             </p>
             <p className="lua-cities__hint">
-              {isEn
-                ? "Select a city to start booking right away."
-                : "اختر مدينتك للانتقال مباشرة إلى صفحة الحجز."}
+              {isEn ? page.citiesHintEn : page.citiesHint}
             </p>
             <ul className="lua-cities__chips">
               {cities.map((c) => (

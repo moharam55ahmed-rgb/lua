@@ -7,17 +7,22 @@ import {
   CalendarCheck,
   Car,
   CheckCircle2,
+  CreditCard,
   ExternalLink,
+  FileEdit,
   Inbox,
   Layers,
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Plus,
   RefreshCw,
   Settings,
   ShieldAlert,
   Star,
+  Sun,
+  Users,
   X,
 } from "lucide-react";
 import { adminApi, clearAdminToken } from "@/lib/api";
@@ -31,12 +36,18 @@ import { InquiriesPanel } from "@/components/admin/InquiriesPanel";
 import { ReviewsPanel } from "@/components/admin/ReviewsPanel";
 import { ServicesPanel } from "@/components/admin/ServicesPanel";
 import { CatalogCmsPanel } from "@/components/admin/CatalogCmsPanel";
+import { PagesCmsPanel } from "@/components/admin/PagesCmsPanel";
+import { PaymentsPanel } from "@/components/admin/PaymentsPanel";
+import { UsersPanel } from "@/components/admin/UsersPanel";
 import { SiteSettingsPanel } from "@/components/admin/SiteSettingsPanel";
+import "./admin-dark.css";
 import type {
   AdminFaqGroupRecord,
+  AdminPermission,
   AdminReviewRecord,
   AdminServiceRecord,
   AdminUser,
+  AdminUserRecord,
   AdminVehicleRecord,
   BookingRecord,
   Brand,
@@ -60,25 +71,53 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
   },
   inquiries: {
     title: "رسائل التواصل",
-    subtitle: "متابعة استفسارات الأفراد والشركات والجهات الحكومية",
+    subtitle: "رسائل نموذج تواصل معنا في الموقع — ورد مباشر بالواتساب أو البريد",
   },
   reviews: {
     title: "تقييمات العملاء",
-    subtitle: "اعتماد التقييمات الجديدة وإدارة شارة المستأجر الموثّق",
+    subtitle: "تعديل وحذف واعتماد التقييمات وإدارة شارة المستأجر الموثّق",
   },
   services: {
-    title: "إدارة الخدمات",
-    subtitle: "تعديل خدمات المطار والسائق والتأجير المرن وتوصيل السيارة",
+    title: "إدارة الخدمات (عربي وإنجليزي)",
+    subtitle: "تعديل خدمات المطار والسائق والتأجير والتوصيل مع ترجمة تلقائية",
   },
   catalog: {
     title: "المدن والبراندات والأسئلة",
     subtitle: "إدارة مدن الخدمة ونقاط الاستلام وشعارات السيارات والأسئلة الشائعة",
   },
+  pages: {
+    title: "صفحات الموقع (من نحن / تواصل / الرئيسية)",
+    subtitle: "تعديل كل نصوص وصور صفحات من نحن وتواصل معنا بالعربي والإنجليزي",
+  },
+  payments: {
+    title: "بوابات الدفع والتقسيط",
+    subtitle: "إعداد وتفعيل تابي وتمارا وتاب وميسر ومفاتيح الربط من قاعدة البيانات",
+  },
+  users: {
+    title: "المستخدمون والصلاحيات",
+    subtitle: "إضافة مديرين وموظفين وتحديد صلاحية كل قسم بدقة",
+  },
   settings: {
-    title: "محتوى الموقع والإعدادات",
-    subtitle: "غيّر الشعارات والصور والنصوص وأرقام التواصل والسياسات",
+    title: "الهوية والسياسات وحسابي",
+    subtitle: "الشعارات والصور الأساسية والشروط والخصوصية وإعدادات حسابك",
   },
 };
+
+const TAB_PERMISSION_MAP: Record<AdminTabId, AdminPermission> = {
+  overview: "dashboard",
+  vehicles: "vehicles",
+  bookings: "bookings",
+  inquiries: "inquiries",
+  reviews: "reviews",
+  services: "services",
+  catalog: "catalog",
+  pages: "pages",
+  payments: "payments",
+  users: "users",
+  settings: "settings",
+};
+
+const THEME_STORAGE_KEY = "lua_admin_theme";
 
 export function AdminDashboardApp() {
   const { refresh: refreshPublicSite } = useSiteData();
@@ -87,6 +126,7 @@ export function AdminDashboardApp() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTabId>("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
   const [loadingData, setLoadingData] = useState(false);
   const [stats, setStats] = useState<DashboardStats>({
@@ -107,6 +147,7 @@ export function AdminDashboardApp() {
   const [cities, setCities] = useState<CityItem[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [faqs, setFaqs] = useState<AdminFaqGroupRecord[]>([]);
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
 
   const [vehicleModalOpen, setVehicleModalOpen] = useState(false);
   const [editingVehicle, setEditingVehicle] =
@@ -124,21 +165,72 @@ export function AdminDashboardApp() {
     }, 3800);
   }, []);
 
+  useEffect(() => {
+    try {
+      setDarkMode(window.localStorage.getItem(THEME_STORAGE_KEY) === "dark");
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const hasPerm = useCallback(
+    (perm: AdminPermission) => {
+      if (!user) return false;
+      if (user.role === "super_admin" || user.role === "admin") return true;
+      return user.permissions?.includes(perm) ?? false;
+    },
+    [user]
+  );
+
   const loadAll = useCallback(async () => {
+    if (!user) return;
     setLoadingData(true);
     try {
-      const [dash, vehs, bks, inqs, revs, srvs, cts, brs, fqs] =
+      const safe = async <T,>(
+        perm: AdminPermission,
+        fn: () => Promise<T>,
+        fallback: T
+      ): Promise<T> => {
+        if (
+          user.role !== "super_admin" &&
+          user.role !== "admin" &&
+          !user.permissions?.includes(perm)
+        ) {
+          return fallback;
+        }
+        try {
+          return await fn();
+        } catch {
+          return fallback;
+        }
+      };
+
+      const [dash, vehs, bks, inqs, revs, srvs, cts, brs, fqs, usrs] =
         await Promise.all([
-          adminApi.getDashboard(),
-          adminApi.getVehicles(),
-          adminApi.getBookings(),
-          adminApi.getInquiries(),
-          adminApi.getReviews(),
-          adminApi.getServices(),
-          adminApi.getCities(),
-          adminApi.getBrands(),
-          adminApi.getFaqs(),
+          safe("dashboard", () => adminApi.getDashboard(), stats),
+          safe("vehicles", () => adminApi.getVehicles(), []),
+          safe("bookings", () => adminApi.getBookings(), []),
+          safe("inquiries", () => adminApi.getInquiries(), []),
+          safe("reviews", () => adminApi.getReviews(), []),
+          safe("services", () => adminApi.getServices(), []),
+          safe("catalog", () => adminApi.getCities(), []),
+          safe("catalog", () => adminApi.getBrands(), []),
+          safe("catalog", () => adminApi.getFaqs(), []),
+          safe("users", () => adminApi.getUsers(), []),
         ]);
+
       setStats(dash);
       setVehicles(vehs);
       setBookings(bks);
@@ -148,6 +240,7 @@ export function AdminDashboardApp() {
       setCities(cts);
       setBrands(brs);
       setFaqs(fqs);
+      setUsers(usrs);
     } catch (err) {
       notify(
         err instanceof Error ? err.message : "تعذر تحديث بيانات لوحة التحكم.",
@@ -156,7 +249,8 @@ export function AdminDashboardApp() {
     } finally {
       setLoadingData(false);
     }
-  }, [notify]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, notify]);
 
   useEffect(() => {
     adminApi
@@ -211,7 +305,7 @@ export function AdminDashboardApp() {
   const pendingCount = bookings.filter((b) => b.status === "pending").length;
   const unreadCount = inquiries.filter((i) => i.status === "new").length;
 
-  const navItems: Array<{
+  const allNavItems: Array<{
     id: AdminTabId;
     label: string;
     icon: typeof LayoutDashboard;
@@ -232,10 +326,17 @@ export function AdminDashboardApp() {
       badge: unreadCount || undefined,
     },
     { id: "reviews", label: "تقييمات العملاء", icon: Star },
-    { id: "services", label: "الخدمات", icon: Briefcase },
+    { id: "services", label: "الخدمات (AR / EN)", icon: Briefcase },
     { id: "catalog", label: "المدن والبراندات والأسئلة", icon: Layers },
-    { id: "settings", label: "محتوى الموقع والإعدادات", icon: Settings },
+    { id: "pages", label: "صفحات: من نحن / تواصل", icon: FileEdit },
+    { id: "payments", label: "بوابات الدفع والتقسيط", icon: CreditCard },
+    { id: "users", label: "المستخدمون والصلاحيات", icon: Users },
+    { id: "settings", label: "الهوية والسياسات وحسابي", icon: Settings },
   ];
+
+  const navItems = allNavItems.filter(
+    (item) => item.id === "settings" || hasPerm(TAB_PERMISSION_MAP[item.id])
+  );
 
   const handleQuickConfirmBooking = async (bk: BookingRecord) => {
     try {
@@ -256,7 +357,12 @@ export function AdminDashboardApp() {
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#f8f6fa] text-[#231327] flex">
+    <div
+      dir="rtl"
+      className={`min-h-screen bg-[#f8f6fa] text-[#231327] flex transition-colors ${
+        darkMode ? "lua-admin-dark" : ""
+      }`}
+    >
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div
@@ -267,13 +373,13 @@ export function AdminDashboardApp() {
 
       {/* Royal Plum Luxury Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 start-0 z-50 h-screen w-[275px] shrink-0 bg-gradient-to-b from-[#240d28] via-[#1c0920] to-[#120515] text-white flex flex-col justify-between transition-transform duration-200 ${
+        className={`fixed lg:sticky top-0 start-0 z-50 h-screen w-[280px] shrink-0 bg-gradient-to-b from-[#240d28] via-[#1c0920] to-[#120515] text-white flex flex-col justify-between transition-transform duration-200 ${
           sidebarOpen
             ? "translate-x-0"
             : "max-lg:translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="p-5 space-y-6 overflow-y-auto">
+        <div className="p-5 space-y-5 overflow-y-auto">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#f9cc10] text-[#321537] font-black text-lg grid place-items-center shrink-0">
@@ -293,7 +399,7 @@ export function AdminDashboardApp() {
             </button>
           </div>
 
-          <nav className="space-y-1.5">
+          <nav className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -386,13 +492,32 @@ export function AdminDashboardApp() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={openAddVehicleModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold hover:bg-[#491e52] cursor-pointer"
+              onClick={toggleDarkMode}
+              title={darkMode ? "التبديل للوضع الفاتح" : "التبديل للوضع الداكن"}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6f3f7] text-[#321537] text-xs font-bold hover:bg-[#ebe4ee] cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">إضافة سيارة + 3D</span>
-              <span className="sm:hidden">سيارة 3D</span>
+              {darkMode ? (
+                <Sun className="w-4 h-4 text-[#f9cc10]" />
+              ) : (
+                <Moon className="w-4 h-4 text-[#823690]" />
+              )}
+              <span className="hidden md:inline">
+                {darkMode ? "الوضع الفاتح" : "الوضع الداكن"}
+              </span>
             </button>
+
+            {hasPerm("vehicles") && (
+              <button
+                type="button"
+                onClick={openAddVehicleModal}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold hover:bg-[#491e52] cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">إضافة سيارة + 3D</span>
+                <span className="sm:hidden">سيارة 3D</span>
+              </button>
+            )}
+
             <button
               type="button"
               disabled={loadingData}
@@ -423,7 +548,7 @@ export function AdminDashboardApp() {
             />
           )}
 
-          {activeTab === "vehicles" && (
+          {activeTab === "vehicles" && hasPerm("vehicles") && (
             <VehiclesPanel
               vehicles={vehicles}
               onAdd={openAddVehicleModal}
@@ -447,7 +572,7 @@ export function AdminDashboardApp() {
             />
           )}
 
-          {activeTab === "bookings" && (
+          {activeTab === "bookings" && hasPerm("bookings") && (
             <BookingsPanel
               bookings={bookings}
               onUpdated={(updated) => {
@@ -464,7 +589,7 @@ export function AdminDashboardApp() {
             />
           )}
 
-          {activeTab === "inquiries" && (
+          {activeTab === "inquiries" && hasPerm("inquiries") && (
             <InquiriesPanel
               inquiries={inquiries}
               onUpdated={(updated) => {
@@ -481,7 +606,7 @@ export function AdminDashboardApp() {
             />
           )}
 
-          {activeTab === "reviews" && (
+          {activeTab === "reviews" && hasPerm("reviews") && (
             <ReviewsPanel
               reviews={reviews}
               vehicles={vehicles}
@@ -505,7 +630,7 @@ export function AdminDashboardApp() {
             />
           )}
 
-          {activeTab === "services" && (
+          {activeTab === "services" && hasPerm("services") && (
             <ServicesPanel
               services={services}
               onSaved={(saved, isNew) => {
@@ -520,11 +645,14 @@ export function AdminDashboardApp() {
                 setServices((prev) => prev.filter((s) => s.ar.dbId !== dbId));
                 void refreshPublicSite();
               }}
+              onPageSaved={() => {
+                void refreshPublicSite();
+              }}
               onNotify={notify}
             />
           )}
 
-          {activeTab === "catalog" && (
+          {activeTab === "catalog" && hasPerm("catalog") && (
             <CatalogCmsPanel
               cities={cities}
               brands={brands}
@@ -540,6 +668,52 @@ export function AdminDashboardApp() {
               onFaqsChange={(next) => {
                 setFaqs(next);
                 void refreshPublicSite();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "pages" && hasPerm("pages") && (
+            <PagesCmsPanel
+              onSaved={() => {
+                void refreshPublicSite();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "payments" && hasPerm("payments") && (
+            <PaymentsPanel
+              onSaved={() => {
+                void refreshPublicSite();
+              }}
+              onNotify={notify}
+            />
+          )}
+
+          {activeTab === "users" && hasPerm("users") && (
+            <UsersPanel
+              currentUser={user}
+              users={users}
+              onSaved={(saved, isNew) => {
+                setUsers((prev) =>
+                  isNew
+                    ? [...prev, saved]
+                    : prev.map((u) => (u.id === saved.id ? saved : u))
+                );
+                if (saved.id === user.id) {
+                  setUser({
+                    id: saved.id,
+                    name: saved.name,
+                    email: saved.email,
+                    role: saved.role,
+                    isActive: saved.isActive,
+                    permissions: saved.permissions,
+                  });
+                }
+              }}
+              onDeleted={(id) => {
+                setUsers((prev) => prev.filter((u) => u.id !== id));
               }}
               onNotify={notify}
             />

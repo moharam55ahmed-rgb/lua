@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Mail, Trash2 } from "lucide-react";
+import { Info, Mail, Trash2 } from "lucide-react";
 import { adminApi } from "@/lib/api";
 import { buildWhatsAppUrl } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -29,6 +29,7 @@ export function InquiriesPanel({
 }: InquiriesPanelProps) {
   const [filter, setFilter] = useState<InquiryRecord["status"] | "all">("all");
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const filtered = useMemo(
     () =>
@@ -58,11 +59,11 @@ export function InquiriesPanel({
   };
 
   const handleDelete = async (inq: InquiryRecord) => {
-    if (!window.confirm(`حذف رسالة "${inq.name}"؟`)) return;
     setBusyId(inq.id);
     try {
       await adminApi.deleteInquiry(inq.id);
       onDeleted(inq.id);
+      setConfirmDeleteId(null);
       onNotify("تم حذف الرسالة.");
     } catch (err) {
       onNotify(
@@ -76,6 +77,18 @@ export function InquiriesPanel({
 
   return (
     <div className="space-y-5">
+      {/* Info Banner explaining Contact Inbox source & reply channels */}
+      <div className="rounded-2xl bg-gradient-to-l from-[#321537] to-[#471c4f] text-white p-4 flex items-start gap-3">
+        <Info className="w-5 h-5 text-[#f9cc10] shrink-0 mt-0.5" />
+        <p className="text-xs leading-relaxed text-white/90">
+          <strong className="text-[#f9cc10]">مصدر هذه الرسائل:</strong> تصل هنا
+          تلقائيًا جميع الرسائل التي يرسلها العملاء من{" "}
+          <strong>نموذج التواصل في الموقع (/contact)</strong> وتُحفظ في قاعدة
+          بيانات Laravel — ويمكنك الرد على أي عميل بضغطة واحدة عبر{" "}
+          <strong>الواتساب</strong> أو <strong>البريد الإلكتروني</strong>.
+        </p>
+      </div>
+
       <div className="rounded-2xl bg-white border border-[#321537]/10 p-4 flex flex-wrap gap-2">
         {[
           { id: "all", label: "الكل" },
@@ -105,6 +118,7 @@ export function InquiriesPanel({
             `مرحبًا ${inq.name}، شكرًا لتواصلك مع لوا لتأجير السيارات.`,
             inq.subject ? `بخصوص: ${inq.subject}` : "",
           ]);
+          const confirming = confirmDeleteId === inq.id;
 
           return (
             <article
@@ -173,15 +187,35 @@ export function InquiriesPanel({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  disabled={busyId === inq.id}
-                  onClick={() => void handleDelete(inq)}
-                  className="p-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 cursor-pointer"
-                  title="حذف"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                {confirming ? (
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={busyId === inq.id}
+                      onClick={() => void handleDelete(inq)}
+                      className="px-2.5 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer"
+                    >
+                      تأكيد الحذف
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs cursor-pointer"
+                    >
+                      إلغاء
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyId === inq.id}
+                    onClick={() => setConfirmDeleteId(inq.id)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>حذف</span>
+                  </button>
+                )}
               </div>
             </article>
           );

@@ -1,8 +1,10 @@
 import type {
   AdminFaqGroupRecord,
+  AdminPermission,
   AdminReviewRecord,
   AdminServiceRecord,
   AdminUser,
+  AdminUserRecord,
   AdminVehicleRecord,
   BookingAddonRecord,
   BookingRecord,
@@ -300,7 +302,125 @@ export const adminApi = {
 
   async getDashboard(): Promise<DashboardStats> {
     const token = authTokenOrThrow();
-    return apiRequest<DashboardStats>("/admin/dashboard", { token });
+    const res = await apiRequest<
+      { stats?: DashboardStats } & Partial<DashboardStats>
+    >("/admin/dashboard", { token });
+    return (res.stats ?? res) as DashboardStats;
+  },
+
+  async translateTexts(
+    texts: string[],
+    from: "ar" | "en" = "ar",
+    to: "ar" | "en" = "en"
+  ): Promise<string[]> {
+    if (texts.length === 0) return [];
+    const token = getAdminToken();
+    if (token) {
+      try {
+        const res = await apiRequest<{ translations: string[] }>(
+          "/admin/translate",
+          {
+            method: "POST",
+            token,
+            timeoutMs: 18000,
+            body: JSON.stringify({ texts, from, to }),
+          }
+        );
+        if (Array.isArray(res.translations) && res.translations.length === texts.length) {
+          return res.translations;
+        }
+      } catch {
+        // fallback below
+      }
+    }
+
+    const out: string[] = [];
+    for (const raw of texts) {
+      const q = (raw ?? "").trim();
+      if (!q || from === to) {
+        out.push(q);
+        continue;
+      }
+      try {
+        const r = await fetch(
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(
+            q
+          )}`
+        );
+        if (r.ok) {
+          const data = (await r.json()) as unknown;
+          if (Array.isArray(data) && Array.isArray(data[0])) {
+            const joined = (data[0] as unknown[])
+              .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+              .join("")
+              .trim();
+            out.push(joined || q);
+            continue;
+          }
+        }
+      } catch {
+        // ignore fallback error
+      }
+      out.push(q);
+    }
+    return out;
+  },
+
+  // --- Users & RBAC ---
+  async getUsers(): Promise<AdminUserRecord[]> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ items: AdminUserRecord[] }>("/admin/users", {
+      token,
+    });
+    return res.items;
+  },
+
+  async createUser(payload: {
+    name: string;
+    email: string;
+    password: string;
+    role: string;
+    permissions: AdminPermission[];
+    is_active: boolean;
+  }): Promise<AdminUserRecord> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ item: AdminUserRecord }>("/admin/users", {
+      method: "POST",
+      token,
+      body: JSON.stringify(payload),
+    });
+    return res.item;
+  },
+
+  async updateUser(
+    id: number,
+    payload: {
+      name: string;
+      email: string;
+      password?: string;
+      role: string;
+      permissions: AdminPermission[];
+      is_active: boolean;
+    }
+  ): Promise<AdminUserRecord> {
+    const token = authTokenOrThrow();
+    const res = await apiRequest<{ item: AdminUserRecord }>(
+      `/admin/users/${id}`,
+      {
+        method: "PUT",
+        token,
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.item;
+  },
+
+  async deleteUser(id: number) {
+    const token = authTokenOrThrow();
+    return apiRequest<{ message: string }>(`/admin/users/${id}`, {
+      method: "DELETE",
+      token,
+    });
   },
 
   async uploadImage(

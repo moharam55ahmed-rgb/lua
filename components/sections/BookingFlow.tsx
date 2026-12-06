@@ -160,10 +160,26 @@ interface BookingErrors {
 
 export function BookingFlow() {
   const { locale, isEn } = useLanguage();
-  const { vehicles, vehiclesEn, cities, site } = useSiteData();
+  const { vehicles, vehiclesEn, cities, site, payments } = useSiteData();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const today = todayISO();
+
+  const livePaymentOptions = useMemo(() => {
+    const enabled = (payments ?? []).filter((g) => g.enabled);
+    if (enabled.length === 0) return PAYMENT_OPTIONS;
+    return enabled.map((g) => {
+      const fallback = PAYMENT_OPTIONS.find((p) => p.id === g.id);
+      return {
+        id: g.id as PaymentId,
+        label: g.labelAr || fallback?.label || g.id,
+        labelEn: g.labelEn || fallback?.labelEn || g.id,
+        sub: g.subAr || fallback?.sub || "",
+        subEn: g.subEn || fallback?.subEn || "",
+        badge: g.badge || fallback?.badge || g.id,
+      };
+    });
+  }, [payments]);
 
   const initialCity =
     cities.find((c) => c.name === params.get("city"))?.name ??
@@ -241,7 +257,9 @@ export function BookingFlow() {
   const total = subtotal + vat;
 
   const selectedPayment =
-    PAYMENT_OPTIONS.find((p) => p.id === paymentMethod) ?? PAYMENT_OPTIONS[0];
+    livePaymentOptions.find((p) => p.id === paymentMethod) ??
+    livePaymentOptions[0] ??
+    PAYMENT_OPTIONS[0];
 
   const toggleAddon = (id: AddonId) => {
     setSelectedAddons((prev) =>
@@ -1118,9 +1136,11 @@ export function BookingFlow() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {PAYMENT_OPTIONS.map((opt) => {
+                {livePaymentOptions.map((opt) => {
                   const selected = paymentMethod === opt.id;
-                  const Logo = PAYMENT_LOGO_MAP[opt.id];
+                  const Logo =
+                    PAYMENT_LOGO_MAP[opt.id as keyof typeof PAYMENT_LOGO_MAP] ??
+                    TabbyLogo;
                   return (
                     <button
                       key={opt.id}

@@ -27,6 +27,9 @@ export type AdminTabId =
   | "reviews"
   | "services"
   | "catalog"
+  | "pages"
+  | "payments"
+  | "users"
   | "settings";
 
 interface OverviewPanelProps {

@@ -10,18 +10,80 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role'])]
+#[Fillable(['name', 'email', 'password', 'role', 'permissions', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    public const ALL_PERMISSIONS = [
+        'dashboard',
+        'vehicles',
+        'bookings',
+        'inquiries',
+        'reviews',
+        'services',
+        'catalog',
+        'pages',
+        'payments',
+        'settings',
+        'users',
+    ];
+
+    public const ROLE_PRESETS = [
+        'super_admin' => self::ALL_PERMISSIONS,
+        'manager' => [
+            'dashboard',
+            'vehicles',
+            'bookings',
+            'inquiries',
+            'reviews',
+            'services',
+            'catalog',
+            'pages',
+        ],
+        'editor' => [
+            'dashboard',
+            'vehicles',
+            'services',
+            'catalog',
+            'pages',
+            'reviews',
+        ],
+        'bookings_agent' => [
+            'dashboard',
+            'bookings',
+            'inquiries',
+        ],
+        'viewer' => ['dashboard'],
+    ];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'permissions' => 'array',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function effectivePermissions(): array
+    {
+        if (in_array($this->role, ['super_admin', 'admin'], true)) {
+            return self::ALL_PERMISSIONS;
+        }
+
+        if (is_array($this->permissions) && count($this->permissions) > 0) {
+            return array_values(array_intersect($this->permissions, self::ALL_PERMISSIONS));
+        }
+
+        return self::ROLE_PRESETS[$this->role] ?? ['dashboard'];
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->effectivePermissions(), true);
     }
 }
