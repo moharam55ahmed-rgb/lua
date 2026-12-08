@@ -23,6 +23,7 @@ export type AdminTabId =
   | "overview"
   | "vehicles"
   | "bookings"
+  | "branch_tasks"
   | "analytics"
   | "coupons"
   | "inquiries"
@@ -48,6 +49,10 @@ const BOOKING_STATUS_META: Record<
   BookingRecord["status"],
   { label: string; cls: string }
 > = {
+  abandoned: {
+    label: "غير مكتمل",
+    cls: "bg-orange-50 text-orange-800 border-orange-200",
+  },
   pending: {
     label: "قيد المراجعة",
     cls: "bg-amber-50 text-amber-800 border-amber-200",

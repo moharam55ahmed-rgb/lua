@@ -4,6 +4,7 @@ import "./globals.css";
 import { SITE } from "@/data/site";
 import { getServerSeoData } from "@/lib/seo";
 import { SiteDataProvider } from "@/components/SiteDataProvider";
+import { CustomerAuthProvider } from "@/components/CustomerAuthProvider";
 import { SiteShell } from "@/components/SiteShell";
 import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -79,11 +80,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning>
         <LanguageProvider>
           <SiteDataProvider>
-            <CompareProvider>
-              <MotionProvider>
-                <SiteShell>{children}</SiteShell>
-              </MotionProvider>
-            </CompareProvider>
+            <CustomerAuthProvider>
+              <CompareProvider>
+                <MotionProvider>
+                  <SiteShell>{children}</SiteShell>
+                </MotionProvider>
+              </CompareProvider>
+            </CustomerAuthProvider>
           </SiteDataProvider>
         </LanguageProvider>
       </body>

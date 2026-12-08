@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\City;
+use App\Services\BookingNotificationService;
 use App\Support\LuaDataTransformer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -18,8 +20,19 @@ class AdminBookingController extends Controller
         $from = trim((string) $request->query('from', ''));
         $to = trim((string) $request->query('to', ''));
         $dateBy = $request->query('date_by') === 'created_at' ? 'created_at' : 'pickup_date';
+        $user = $request->user();
 
         $query = Booking::latest('id');
+
+        if ($user && $user->role === 'branch_agent' && ! empty($user->branch_city)) {
+            $query->where('city', $user->branch_city);
+            if (! empty($user->branch_location)) {
+                $query->where(function (Builder $q) use ($user) {
+                    $q->where('pickup_location', $user->branch_location)
+                        ->orWhere('assigned_branch', 'like', '%' . $user->branch_location . '%');
+                });
+            }
+        }
 
         if ($status && $status !== 'all') {
             $query->where('status', $status);
@@ -55,6 +68,54 @@ class AdminBookingController extends Controller
         return response()->json(['items' => $items]);
     }
 
+    public function branchTasks(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $branchCity = trim((string) $request->query('city', ''));
+        $handover = trim((string) $request->query('handover', 'all'));
+
+        $isBranchLocked = $user && $user->role === 'branch_agent' && ! empty($user->branch_city);
+
+        $query = Booking::whereIn('status', ['confirmed', 'pending', 'completed'])
+            ->orderBy('pickup_date')
+            ->latest('id');
+
+        if ($isBranchLocked) {
+            $query->where('city', $user->branch_city);
+            if (! empty($user->branch_location)) {
+                $query->where(function (Builder $q) use ($user) {
+                    $q->where('pickup_location', $user->branch_location)
+                        ->orWhere('assigned_branch', 'like', '%' . $user->branch_location . '%');
+                });
+            }
+        } elseif ($branchCity !== '' && $branchCity !== 'all') {
+            $query->where('city', $branchCity);
+        }
+
+        if ($handover !== '' && $handover !== 'all') {
+            $query->where('handover_status', $handover);
+        }
+
+        $items = $query->get()
+            ->map(fn ($b) => LuaDataTransformer::transformBooking($b))
+            ->values()
+            ->all();
+
+        $branches = City::orderBy('sort_order')->get()->map(fn (City $c) => [
+            'city' => $c->name,
+            'locations' => $c->locations ?? [],
+        ])->values()->all();
+
+        return response()->json([
+            'items' => $items,
+            'branches' => $branches,
+            'lockedBranch' => $isBranchLocked ? [
+                'city' => $user->branch_city,
+                'location' => $user->branch_location,
+            ] : null,
+        ]);
+    }
+
     public function export(Request $request): Response
     {
         $format = strtolower((string) $request->query('format', 'xls')) === 'csv' ? 'csv' : 'xls';
@@ -63,10 +124,19 @@ class AdminBookingController extends Controller
         $bookings = $this->filteredQuery($request)->get();
 
         $statusLabels = [
+            'abandoned' => 'غير مكتمل (توقف عند الدفع)',
             'pending' => 'قيد المراجعة',
             'confirmed' => 'مؤكد',
             'completed' => 'مكتمل',
             'cancelled' => 'ملغي',
+        ];
+
+        $idTypeLabels = [
+            'saudi' => 'مواطن سعودي',
+            'resident' => 'مقيم',
+            'visitor' => 'زائر',
+            'gcc' => 'مواطن مجلس التعاون',
+            'other' => 'أخرى',
         ];
 
         $headers = [
@@ -75,9 +145,13 @@ class AdminBookingController extends Controller
             'اسم العميل',
             'الجوال',
             'البريد الإلكتروني',
+            'نوع الهوية',
+            'رقم الهوية / الإقامة / الجواز',
+            'تاريخ الميلاد',
+            'رقم رخصة القيادة',
             'السيارة',
             'المدينة',
-            'نقطة الاستلام',
+            'الفرع / نقطة الاستلام',
             'تاريخ الاستلام',
             'تاريخ التسليم',
             'الأيام',
@@ -115,9 +189,13 @@ class AdminBookingController extends Controller
                     $b->customer_name,
                     $b->customer_phone,
                     $b->customer_email ?? '',
+                    $idTypeLabels[$b->id_type ?? ''] ?? ($b->id_type ?? ''),
+                    $b->id_number ?? '',
+                    $b->date_of_birth ?? '',
+                    $b->license_number ?? '',
                     $b->vehicle_name,
                     $b->city,
-                    $b->pickup_location ?? '',
+                    $b->assigned_branch ?: ($b->pickup_location ?? ''),
                     $b->pickup_date,
                     $b->dropoff_date,
                     (int) $b->days,
@@ -187,9 +265,13 @@ class AdminBookingController extends Controller
                 ['t' => 'String', 'v' => $b->customer_name, 's' => $style],
                 ['t' => 'String', 'v' => $b->customer_phone, 's' => $style],
                 ['t' => 'String', 'v' => $b->customer_email ?? '', 's' => $style],
+                ['t' => 'String', 'v' => $idTypeLabels[$b->id_type ?? ''] ?? ($b->id_type ?? ''), 's' => $style],
+                ['t' => 'String', 'v' => $b->id_number ?? '', 's' => $style],
+                ['t' => 'String', 'v' => $b->date_of_birth ?? '', 's' => $style],
+                ['t' => 'String', 'v' => $b->license_number ?? '', 's' => $style],
                 ['t' => 'String', 'v' => $b->vehicle_name, 's' => $style],
                 ['t' => 'String', 'v' => $b->city, 's' => $style],
-                ['t' => 'String', 'v' => $b->pickup_location ?? '', 's' => $style],
+                ['t' => 'String', 'v' => $b->assigned_branch ?: ($b->pickup_location ?? ''), 's' => $style],
                 ['t' => 'String', 'v' => $b->pickup_date, 's' => $style],
                 ['t' => 'String', 'v' => $b->dropoff_date, 's' => $style],
                 ['t' => 'Number', 'v' => $days, 's' => $numStyle],
@@ -214,20 +296,20 @@ class AdminBookingController extends Controller
             $rowsXml .= '</Row>' . "\n";
         }
 
-        // Totals Summary Row
+        // Totals Summary Row (adjusted column indices for 27 columns)
         $rowsXml .= '<Row ss:Height="24">';
         for ($i = 0; $i < count($headers); $i++) {
             if ($i === 0) {
                 $rowsXml .= '<Cell ss:StyleID="TotalLabel"><Data ss:Type="String">' . $xmlEsc('الإجمالي الكلي (' . $bookings->count() . ' حجز)') . '</Data></Cell>';
-            } elseif ($i === 10) {
+            } elseif ($i === 14) {
                 $rowsXml .= '<Cell ss:StyleID="TotalNum"><Data ss:Type="Number">' . $sumDays . '</Data></Cell>';
-            } elseif ($i === 15) {
+            } elseif ($i === 19) {
                 $rowsXml .= '<Cell ss:StyleID="TotalNum"><Data ss:Type="Number">' . $sumDiscount . '</Data></Cell>';
-            } elseif ($i === 16) {
+            } elseif ($i === 20) {
                 $rowsXml .= '<Cell ss:StyleID="TotalNum"><Data ss:Type="Number">' . $sumSubtotal . '</Data></Cell>';
-            } elseif ($i === 17) {
+            } elseif ($i === 21) {
                 $rowsXml .= '<Cell ss:StyleID="TotalNum"><Data ss:Type="Number">' . $sumVat . '</Data></Cell>';
-            } elseif ($i === 18) {
+            } elseif ($i === 22) {
                 $rowsXml .= '<Cell ss:StyleID="TotalNum"><Data ss:Type="Number">' . $sumTotal . '</Data></Cell>';
             } else {
                 $rowsXml .= '<Cell ss:StyleID="TotalLabel"><Data ss:Type="String"></Data></Cell>';
@@ -303,9 +385,13 @@ class AdminBookingController extends Controller
    <Column ss:Width="135"/>
    <Column ss:Width="115"/>
    <Column ss:Width="145"/>
+   <Column ss:Width="110"/>
+   <Column ss:Width="130"/>
+   <Column ss:Width="95"/>
+   <Column ss:Width="120"/>
    <Column ss:Width="135"/>
    <Column ss:Width="85"/>
-   <Column ss:Width="160"/>
+   <Column ss:Width="170"/>
    <Column ss:Width="90"/>
    <Column ss:Width="90"/>
    <Column ss:Width="55"/>
@@ -318,7 +404,7 @@ class AdminBookingController extends Controller
    <Column ss:Width="85"/>
    <Column ss:Width="95"/>
    <Column ss:Width="95"/>
-   <Column ss:Width="90"/>
+   <Column ss:Width="130"/>
    <Column ss:Width="180"/>
    <Column ss:Width="180"/>
    {$rowsXml}
@@ -334,20 +420,61 @@ XML;
         ]);
     }
 
-    public function update(Request $request, Booking $booking): JsonResponse
-    {
+    public function update(
+        Request $request,
+        Booking $booking,
+        BookingNotificationService $notifications
+    ): JsonResponse {
         $data = $request->validate([
-            'status' => 'required|string|in:pending,confirmed,completed,cancelled',
+            'status' => 'required|string|in:abandoned,pending,confirmed,completed,cancelled',
+            'handover_status' => 'nullable|string|in:pending,preparing,ready,handed_over,returned',
+            'assigned_branch' => 'nullable|string|max:255',
             'admin_notes' => 'nullable|string|max:2000',
         ]);
 
-        $booking->update([
-            'status' => $data['status'],
-            'admin_notes' => $data['admin_notes'] ?? $booking->admin_notes,
+        $previousStatus = $booking->status;
+        $nextStatus = $data['status'];
+
+        $updatePayload = [
+            'status' => $nextStatus,
+            'handover_status' => $data['handover_status'] ?? $booking->handover_status ?? 'pending',
+            'assigned_branch' => array_key_exists('assigned_branch', $data)
+                ? ($data['assigned_branch'] ?: $booking->assigned_branch)
+                : $booking->assigned_branch,
+            'admin_notes' => array_key_exists('admin_notes', $data)
+                ? $data['admin_notes']
+                : $booking->admin_notes,
+        ];
+
+        if ($nextStatus === 'confirmed' && $previousStatus !== 'confirmed') {
+            $updatePayload['confirmed_at'] = now();
+            $updatePayload['abandoned_at'] = null;
+        }
+
+        $booking->update($updatePayload);
+        $booking->refresh();
+
+        $notificationResults = null;
+        if ($nextStatus === 'confirmed' && $previousStatus !== 'confirmed') {
+            $notificationResults = $notifications->sendOrderConfirmed($booking);
+            $booking->refresh();
+        }
+
+        return response()->json([
+            'item' => LuaDataTransformer::transformBooking($booking),
+            'notificationResults' => $notificationResults,
         ]);
+    }
+
+    public function resendNotifications(
+        Booking $booking,
+        BookingNotificationService $notifications
+    ): JsonResponse {
+        $results = $notifications->sendOrderConfirmed($booking);
 
         return response()->json([
             'item' => LuaDataTransformer::transformBooking($booking->fresh()),
+            'notificationResults' => $results,
         ]);
     }
 

@@ -18,6 +18,8 @@ class AdminAuthController extends Controller
             'email' => $user->email,
             'role' => $user->role,
             'isActive' => (bool) $user->is_active,
+            'branchCity' => $user->branch_city,
+            'branchLocation' => $user->branch_location,
             'permissions' => $user->effectivePermissions(),
         ];
     }
@@ -35,6 +37,12 @@ class AdminAuthController extends Controller
             return response()->json([
                 'message' => 'بيانات الدخول غير صحيحة، يرجى التحقق من البريد الإلكتروني وكلمة المرور.',
             ], 422);
+        }
+
+        if ($user->role === 'customer') {
+            return response()->json([
+                'message' => 'هذا الحساب خاص بالعملاء. يرجى تسجيل الدخول من صفحة حسابي في الموقع.',
+            ], 403);
         }
 
         if (! $user->is_active) {

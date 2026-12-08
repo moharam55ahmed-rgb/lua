@@ -473,10 +473,49 @@ export interface BookingPricingConfig {
   addons: BookingAddonConfig[];
 }
 
+export type CustomerIdentityType =
+  | "saudi"
+  | "resident"
+  | "visitor"
+  | "gcc"
+  | "other";
+
+export interface CustomerProfile {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  idType?: CustomerIdentityType | null;
+  idNumber?: string | null;
+  dateOfBirth?: string | null;
+  licenseNumber?: string | null;
+  role?: string;
+}
+
+export interface NotificationChannelSettings {
+  whatsappEnabled: boolean;
+  whatsappFromNumber: string;
+  whatsappProvider: "meta_cloud" | "webhook" | "log";
+  whatsappApiUrl: string;
+  whatsappPhoneNumberId: string;
+  whatsappToken: string;
+  whatsappTemplateAr: string;
+  emailEnabled: boolean;
+  emailFromName: string;
+  emailFromAddress: string;
+  smtpHost: string;
+  smtpPort: number;
+  smtpEncryption: "tls" | "ssl" | "none";
+  smtpUsername: string;
+  smtpPassword: string;
+  emailSubjectAr: string;
+}
+
 export type AdminPermission =
   | "dashboard"
   | "vehicles"
   | "bookings"
+  | "branch_tasks"
   | "analytics"
   | "coupons"
   | "inquiries"
@@ -495,6 +534,8 @@ export interface AdminUser {
   email: string;
   role: string;
   isActive: boolean;
+  branchCity?: string | null;
+  branchLocation?: string | null;
   permissions: AdminPermission[];
 }
 
@@ -570,14 +611,32 @@ export interface BookingAddonRecord {
   flat?: boolean;
 }
 
+export interface BookingNotificationEntry {
+  event: string;
+  at: string;
+  whatsapp?: {
+    status: string;
+    from?: string;
+    to?: string;
+    detail?: string;
+  };
+  email?: {
+    status: string;
+    to?: string | null;
+    detail?: string;
+  };
+}
+
 export interface BookingRecord {
   id: number;
   reference: string;
   vehicleId?: number | null;
+  userId?: number | null;
   vehicleSlug: string;
   vehicleName: string;
   city: string;
   pickupLocation?: string | null;
+  assignedBranch?: string | null;
   pickupDate: string;
   dropoffDate: string;
   days: number;
@@ -594,10 +653,18 @@ export interface BookingRecord {
   customerName: string;
   customerPhone: string;
   customerEmail?: string | null;
+  idType?: CustomerIdentityType | null;
+  idNumber?: string | null;
+  dateOfBirth?: string | null;
+  licenseNumber?: string | null;
   flightNumber?: string | null;
   notes?: string | null;
-  status: "pending" | "confirmed" | "completed" | "cancelled";
+  status: "abandoned" | "pending" | "confirmed" | "completed" | "cancelled";
+  handoverStatus?: "pending" | "preparing" | "ready" | "handed_over" | "returned";
   adminNotes?: string | null;
+  abandonedAt?: string | null;
+  confirmedAt?: string | null;
+  notificationLog?: BookingNotificationEntry[];
   createdAt?: string;
 }
 

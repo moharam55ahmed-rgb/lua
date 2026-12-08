@@ -23,7 +23,7 @@ class LuaInitialDataSeeder extends Seeder
         $jsonPath = database_path('seeders/data/initial-data.json');
         $raw = json_decode((string) file_get_contents($jsonPath), true, 512, JSON_THROW_ON_ERROR);
 
-        // 1. Default Super Admin Account
+        // 1. Default Super Admin, Sample Branch Agent & Sample Customer Account
         User::updateOrCreate(
             ['email' => 'admin@luacar.sa'],
             [
@@ -31,6 +31,36 @@ class LuaInitialDataSeeder extends Seeder
                 'password' => Hash::make('Lua@2026!'),
                 'role' => 'super_admin',
                 'permissions' => User::ALL_PERMISSIONS,
+                'is_active' => true,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'riyadh-branch@luacar.sa'],
+            [
+                'name' => 'فرع الرياض — مطار الملك خالد',
+                'phone' => '90200',
+                'password' => Hash::make('Lua@2026!'),
+                'role' => 'branch_agent',
+                'permissions' => User::ROLE_PRESETS['branch_agent'],
+                'is_active' => true,
+                'branch_city' => 'الرياض',
+                'branch_location' => 'مطار الملك خالد الدولي',
+            ]
+        );
+
+        $sampleCustomer = User::updateOrCreate(
+            ['email' => 'customer@luacar.sa'],
+            [
+                'name' => 'سلطان القحطاني',
+                'phone' => '+966 55 123 4567',
+                'id_type' => 'saudi',
+                'id_number' => '1088445566',
+                'date_of_birth' => '1993-05-14',
+                'license_number' => 'SA-LIC-998877',
+                'password' => Hash::make('Lua@2026!'),
+                'role' => 'customer',
+                'permissions' => [],
                 'is_active' => true,
             ]
         );
@@ -484,6 +514,27 @@ class LuaInitialDataSeeder extends Seeder
                     ],
                 ],
             ],
+            'notifications' => [
+                'group' => 'notifications',
+                'value' => [
+                    'whatsappEnabled' => true,
+                    'whatsappFromNumber' => '90200',
+                    'whatsappProvider' => 'log',
+                    'whatsappApiUrl' => '',
+                    'whatsappPhoneNumberId' => '',
+                    'whatsappToken' => '',
+                    'whatsappTemplateAr' => "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• الرقم المرجعي: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء الموحد: 90200",
+                    'emailEnabled' => true,
+                    'emailFromName' => 'لوا لتأجير السيارات | LUA',
+                    'emailFromAddress' => 'reservations@luacar.sa',
+                    'smtpHost' => '',
+                    'smtpPort' => 587,
+                    'smtpEncryption' => 'tls',
+                    'smtpUsername' => '',
+                    'smtpPassword' => '',
+                    'emailSubjectAr' => 'تأكيد حجزك رقم {reference} — لوا لتأجير السيارات',
+                ],
+            ],
         ];
 
         foreach ($settingsPayload as $key => $entry) {
@@ -669,10 +720,12 @@ class LuaInitialDataSeeder extends Seeder
             Booking::create([
                 'reference' => 'LUA-2026-1041',
                 'vehicle_id' => $vehicleIdsBySlug['mercedes-s-class'] ?? null,
+                'user_id' => $sampleCustomer->id,
                 'vehicle_slug' => 'mercedes-s-class',
                 'vehicle_name' => 'Mercedes S-Class',
                 'city' => 'الرياض',
                 'pickup_location' => 'مطار الملك خالد الدولي',
+                'assigned_branch' => 'الرياض — مطار الملك خالد الدولي',
                 'pickup_date' => '2026-12-10',
                 'dropoff_date' => '2026-12-13',
                 'days' => 3,
@@ -687,10 +740,16 @@ class LuaInitialDataSeeder extends Seeder
                 'deposit' => 3000,
                 'customer_name' => 'سلطان القحطاني',
                 'customer_phone' => '+966 55 123 4567',
-                'customer_email' => 'sultan@example.sa',
+                'customer_email' => 'customer@luacar.sa',
+                'id_type' => 'saudi',
+                'id_number' => '1088445566',
+                'date_of_birth' => '1993-05-14',
+                'license_number' => 'SA-LIC-998877',
                 'flight_number' => 'SV 1024',
                 'notes' => 'استقبال عند صالة القدوم الدولية',
                 'status' => 'confirmed',
+                'handover_status' => 'preparing',
+                'confirmed_at' => now()->subHours(5),
                 'admin_notes' => 'تم تعيين السائق وتأكيد جاهزية السيارة.',
             ]);
 
@@ -701,6 +760,7 @@ class LuaInitialDataSeeder extends Seeder
                 'vehicle_name' => 'GMC Yukon',
                 'city' => 'العلا',
                 'pickup_location' => 'مطار العلا الدولي',
+                'assigned_branch' => 'العلا — مطار العلا الدولي',
                 'pickup_date' => '2026-12-14',
                 'dropoff_date' => '2026-12-18',
                 'days' => 4,
@@ -716,8 +776,13 @@ class LuaInitialDataSeeder extends Seeder
                 'customer_name' => 'فهد الشمري',
                 'customer_phone' => '+966 50 987 6543',
                 'customer_email' => 'fahad@example.sa',
+                'id_type' => 'saudi',
+                'id_number' => '1044332211',
+                'date_of_birth' => '1989-11-02',
+                'license_number' => 'SA-LIC-445500',
                 'notes' => 'رحلة عائلية — يرجى تجهيز مقعد الأطفال.',
                 'status' => 'pending',
+                'handover_status' => 'pending',
             ]);
 
             Booking::create([
@@ -727,6 +792,7 @@ class LuaInitialDataSeeder extends Seeder
                 'vehicle_name' => 'BMW 5 Series',
                 'city' => 'جدة',
                 'pickup_location' => 'مطار الملك عبدالعزيز الدولي (الصالة الجديدة)',
+                'assigned_branch' => 'جدة — مطار الملك عبدالعزيز الدولي (الصالة الجديدة)',
                 'pickup_date' => '2026-12-01',
                 'dropoff_date' => '2026-12-04',
                 'days' => 3,
@@ -740,16 +806,23 @@ class LuaInitialDataSeeder extends Seeder
                 'customer_name' => 'سارة المنصور',
                 'customer_phone' => '+966 54 321 7788',
                 'customer_email' => 'sarah@example.sa',
+                'id_type' => 'resident',
+                'id_number' => '2099887766',
+                'date_of_birth' => '1995-03-19',
+                'license_number' => 'RES-LIC-771122',
                 'status' => 'completed',
+                'handover_status' => 'returned',
             ]);
 
             Booking::create([
                 'reference' => 'LUA-2026-1044',
                 'vehicle_id' => $vehicleIdsBySlug['mercedes-s-class'] ?? null,
+                'user_id' => $sampleCustomer->id,
                 'vehicle_slug' => 'mercedes-s-class',
                 'vehicle_name' => 'Mercedes S-Class',
                 'city' => 'الرياض',
                 'pickup_location' => 'فرع طريق الملك فهد',
+                'assigned_branch' => 'الرياض — فرع طريق الملك فهد',
                 'pickup_date' => '2026-11-20',
                 'dropoff_date' => '2026-11-22',
                 'days' => 2,
@@ -767,18 +840,25 @@ class LuaInitialDataSeeder extends Seeder
                 'deposit' => 3000,
                 'customer_name' => 'سلطان القحطاني',
                 'customer_phone' => '0551234567',
-                'customer_email' => 'sultan@example.sa',
+                'customer_email' => 'customer@luacar.sa',
+                'id_type' => 'saudi',
+                'id_number' => '1088445566',
+                'date_of_birth' => '1993-05-14',
+                'license_number' => 'SA-LIC-998877',
                 'status' => 'completed',
+                'handover_status' => 'returned',
                 'admin_notes' => 'عميل متكرر — تم تطبيق خصم LUA10.',
             ]);
 
             Booking::create([
                 'reference' => 'LUA-2026-1045',
                 'vehicle_id' => $vehicleIdsBySlug['bmw-7-series'] ?? null,
+                'user_id' => $sampleCustomer->id,
                 'vehicle_slug' => 'bmw-7-series',
                 'vehicle_name' => 'BMW 7 Series',
                 'city' => 'الرياض',
                 'pickup_location' => 'مطار الملك خالد الدولي',
+                'assigned_branch' => 'الرياض — مطار الملك خالد الدولي',
                 'pickup_date' => '2026-12-05',
                 'dropoff_date' => '2026-12-07',
                 'days' => 2,
@@ -794,8 +874,14 @@ class LuaInitialDataSeeder extends Seeder
                 'deposit' => 3000,
                 'customer_name' => 'سلطان القحطاني',
                 'customer_phone' => '+966 55 123 4567',
-                'customer_email' => 'sultan@example.sa',
+                'customer_email' => 'customer@luacar.sa',
+                'id_type' => 'saudi',
+                'id_number' => '1088445566',
+                'date_of_birth' => '1993-05-14',
+                'license_number' => 'SA-LIC-998877',
                 'status' => 'confirmed',
+                'handover_status' => 'ready',
+                'confirmed_at' => now()->subHours(2),
             ]);
 
             Booking::create([
@@ -805,6 +891,7 @@ class LuaInitialDataSeeder extends Seeder
                 'vehicle_name' => 'GMC Yukon',
                 'city' => 'جدة',
                 'pickup_location' => 'حي الروضة',
+                'assigned_branch' => 'جدة — حي الروضة',
                 'pickup_date' => '2026-12-08',
                 'dropoff_date' => '2026-12-10',
                 'days' => 2,
@@ -821,7 +908,45 @@ class LuaInitialDataSeeder extends Seeder
                 'customer_name' => 'سارة المنصور',
                 'customer_phone' => '+966 54 321 7788',
                 'customer_email' => 'sarah@example.sa',
+                'id_type' => 'resident',
+                'id_number' => '2099887766',
+                'date_of_birth' => '1995-03-19',
+                'license_number' => 'RES-LIC-771122',
                 'status' => 'confirmed',
+                'handover_status' => 'pending',
+                'confirmed_at' => now()->subDay(),
+            ]);
+
+            Booking::create([
+                'reference' => 'LUA-2026-AB101',
+                'vehicle_id' => $vehicleIdsBySlug['mercedes-s-class'] ?? null,
+                'vehicle_slug' => 'mercedes-s-class',
+                'vehicle_name' => 'Mercedes S-Class',
+                'city' => 'الرياض',
+                'pickup_location' => 'حي السفارات',
+                'assigned_branch' => 'الرياض — حي السفارات',
+                'pickup_date' => '2026-12-19',
+                'dropoff_date' => '2026-12-21',
+                'days' => 2,
+                'with_chauffeur' => false,
+                'addons' => [],
+                'payment_method' => 'tabby',
+                'subtotal' => 3700,
+                'vat_rate' => 15,
+                'vat' => 555,
+                'total' => 4255,
+                'deposit' => 3000,
+                'customer_name' => 'خالد الزهراني',
+                'customer_phone' => '+966 56 777 8899',
+                'customer_email' => 'khalid@example.sa',
+                'id_type' => 'saudi',
+                'id_number' => '1077665544',
+                'date_of_birth' => '1991-07-22',
+                'license_number' => 'SA-LIC-553311',
+                'notes' => 'توقف العميل عند شاشة اختيار الدفع قبل الإتمام',
+                'status' => 'abandoned',
+                'handover_status' => 'pending',
+                'abandoned_at' => now()->subMinutes(35),
             ]);
         }
 

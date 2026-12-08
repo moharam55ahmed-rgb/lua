@@ -13,6 +13,8 @@ import type {
   Brand,
   CityItem,
   CouponRecord,
+  CustomerIdentityType,
+  CustomerProfile,
   DashboardStats,
   InquiryRecord,
   SketchfabSearchResult,
@@ -27,6 +29,42 @@ export const API_BASE_URL = (
 ).replace(/\/$/, "");
 
 const TOKEN_STORAGE_KEY = "lua_admin_token";
+const CUSTOMER_TOKEN_STORAGE_KEY = "lua_customer_token";
+
+export function getCustomerToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(CUSTOMER_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setCustomerToken(token: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CUSTOMER_TOKEN_STORAGE_KEY, token);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearCustomerToken(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(CUSTOMER_TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function customerTokenOrThrow(): string {
+  const token = getCustomerToken();
+  if (!token) {
+    throw new ApiError("يرجى تسجيل الدخول أو إنشاء حساب أولًا.", 401);
+  }
+  return token;
+}
 
 export function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -240,6 +278,177 @@ export async function submitReview(
   });
 }
 
+export const customerApi = {
+  async register(payload: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    id_type?: CustomerIdentityType;
+    id_number?: string;
+    date_of_birth?: string;
+    license_number?: string;
+  }): Promise<{ token: string; customer: CustomerProfile }> {
+    const res = await apiRequest<{ token: string; customer: CustomerProfile }>(
+      "/customer/register",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+    setCustomerToken(res.token);
+    return res;
+  },
+
+  async login(
+    email: string,
+    password: string
+  ): Promise<{ token: string; customer: CustomerProfile }> {
+    const res = await apiRequest<{ token: string; customer: CustomerProfile }>(
+      "/customer/login",
+      {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      }
+    );
+    setCustomerToken(res.token);
+    return res;
+  },
+
+  async me(): Promise<CustomerProfile> {
+    const token = customerTokenOrThrow();
+    const res = await apiRequest<{ customer: CustomerProfile }>(
+      "/customer/me",
+      { token }
+    );
+    return res.customer;
+  },
+
+  async logout() {
+    const token = getCustomerToken();
+    try {
+      if (token) {
+        await apiRequest("/customer/logout", { method: "POST", token });
+      }
+    } finally {
+      clearCustomerToken();
+    }
+  },
+
+  async updateProfile(payload: {
+    name: string;
+    phone: string;
+    id_type?: CustomerIdentityType;
+    id_number?: string;
+    date_of_birth?: string;
+    license_number?: string;
+  }) {
+    const token = customerTokenOrThrow();
+    return apiRequest<{ message: string; customer: CustomerProfile }>(
+      "/customer/profile",
+      {
+        method: "PUT",
+        token,
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  async getBookings(): Promise<BookingRecord[]> {
+    const token = customerTokenOrThrow();
+    const res = await apiRequest<{ items: BookingRecord[] }>(
+      "/customer/bookings",
+      { token }
+    );
+    return res.items;
+  },
+
+  async saveDraft(
+    payload: Record<string, unknown>,
+    keepalive = false
+  ): Promise<BookingRecord | null> {
+    const token = getCustomerToken();
+    if (!token) return null;
+    if (keepalive && typeof window !== "undefined") {
+      try {
+        void fetch(`${API_BASE_URL}/customer/bookings/draft`, {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // ignore keepalive failure
+      }
+      return null;
+    }
+    const res = await apiRequest<{ booking: BookingRecord }>(
+      "/customer/bookings/draft",
+      {
+        method: "POST",
+        token,
+        body: JSON.stringify(payload),
+      }
+    );
+    return res.booking;
+  },
+
+  async createBooking(payload: {
+    draft_id?: number | null;
+    vehicle_slug: string;
+    vehicle_name: string;
+    city: string;
+    pickup_location?: string;
+    pickup_date: string;
+    dropoff_date: string;
+    days: number;
+    with_chauffeur: boolean;
+    addons: BookingAddonRecord[];
+    payment_method: string;
+    subtotal: number;
+    coupon_code?: string | null;
+    discount_amount?: number;
+    vat_rate?: number;
+    vat: number;
+    total: number;
+    deposit: number;
+    customer_name: string;
+    customer_phone: string;
+    customer_email: string;
+    id_type: CustomerIdentityType;
+    id_number: string;
+    date_of_birth: string;
+    license_number: string;
+    flight_number?: string;
+    notes?: string;
+  }): Promise<{ reference: string; booking: BookingRecord }> {
+    const token = customerTokenOrThrow();
+    return apiRequest("/customer/bookings", {
+      method: "POST",
+      token,
+      timeoutMs: 12000,
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async cancelBooking(id: number, reason?: string): Promise<BookingRecord> {
+    const token = customerTokenOrThrow();
+    const res = await apiRequest<{ booking: BookingRecord }>(
+      `/customer/bookings/${id}/cancel`,
+      {
+        method: "POST",
+        token,
+        body: JSON.stringify({ reason }),
+      }
+    );
+    return res.booking;
+  },
+};
+
 // =====================================================================
 // Sketchfab Fallback Mapper
 // =====================================================================
@@ -406,6 +615,8 @@ export const adminApi = {
     role: string;
     permissions: AdminPermission[];
     is_active: boolean;
+    branch_city?: string | null;
+    branch_location?: string | null;
   }): Promise<AdminUserRecord> {
     const token = authTokenOrThrow();
     const res = await apiRequest<{ item: AdminUserRecord }>("/admin/users", {
@@ -425,6 +636,8 @@ export const adminApi = {
       role: string;
       permissions: AdminPermission[];
       is_active: boolean;
+      branch_city?: string | null;
+      branch_location?: string | null;
     }
   ): Promise<AdminUserRecord> {
     const token = authTokenOrThrow();
@@ -656,18 +869,59 @@ export const adminApi = {
 
   async updateBooking(
     id: number,
-    payload: { status: BookingRecord["status"]; admin_notes?: string }
+    payload: {
+      status: BookingRecord["status"];
+      handover_status?: BookingRecord["handoverStatus"];
+      assigned_branch?: string;
+      admin_notes?: string;
+    }
   ) {
     const token = authTokenOrThrow();
-    const res = await apiRequest<{ item: BookingRecord }>(
-      `/admin/bookings/${id}`,
-      {
-        method: "PUT",
-        token,
-        body: JSON.stringify(payload),
-      }
-    );
+    const res = await apiRequest<{
+      item: BookingRecord;
+      notificationResults?: {
+        whatsapp?: { status: string; from?: string; detail?: string };
+        email?: { status: string; to?: string | null; detail?: string };
+      } | null;
+    }>(`/admin/bookings/${id}`, {
+      method: "PUT",
+      token,
+      body: JSON.stringify(payload),
+    });
     return res.item;
+  },
+
+  async resendBookingNotifications(id: number) {
+    const token = authTokenOrThrow();
+    return apiRequest<{
+      item: BookingRecord;
+      notificationResults: {
+        whatsapp?: { status: string; from?: string; detail?: string };
+        email?: { status: string; to?: string | null; detail?: string };
+      };
+    }>(`/admin/bookings/${id}/resend-notifications`, {
+      method: "POST",
+      token,
+    });
+  },
+
+  async getBranchTasks(params?: {
+    city?: string;
+    handover?: string;
+  }): Promise<{
+    items: BookingRecord[];
+    branches: Array<{ city: string; locations: string[] }>;
+    lockedBranch: { city: string; location: string | null } | null;
+  }> {
+    const token = authTokenOrThrow();
+    const qs = new URLSearchParams();
+    if (params?.city && params.city !== "all") qs.set("city", params.city);
+    if (params?.handover && params.handover !== "all")
+      qs.set("handover", params.handover);
+    const query = qs.toString();
+    return apiRequest(`/admin/branch-tasks${query ? `?${query}` : ""}`, {
+      token,
+    });
   },
 
   async deleteBooking(id: number) {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   BarChart3,
   Briefcase,
+  Building2,
   CalendarCheck,
   Car,
   CheckCircle2,
@@ -35,6 +36,7 @@ import { OverviewPanel, type AdminTabId } from "@/components/admin/OverviewPanel
 import { VehiclesPanel } from "@/components/admin/VehiclesPanel";
 import { VehicleEditorModal } from "@/components/admin/VehicleEditorModal";
 import { BookingsPanel } from "@/components/admin/BookingsPanel";
+import { BranchTasksPanel } from "@/components/admin/BranchTasksPanel";
 import { AnalyticsPanel } from "@/components/admin/AnalyticsPanel";
 import { CouponsPanel } from "@/components/admin/CouponsPanel";
 import { InquiriesPanel } from "@/components/admin/InquiriesPanel";
@@ -74,7 +76,11 @@ const NAV_LABELS: Record<AdminTabId, { title: string; subtitle: string }> = {
   },
   bookings: {
     title: "طلبات الحجز",
-    subtitle: "مراجعة الحجوزات وتصدير شيتات Excel حسب التاريخ والتواصل عبر واتساب",
+    subtitle: "مراجعة الحجوزات والسلات المتروكة وتصدير Excel حسب التاريخ",
+  },
+  branch_tasks: {
+    title: "بوابة الفروع ومهام التسليم",
+    subtitle: "عرض مهام التسليم لكل فرع مع بيانات الهوية والرخصة وتاريخ ميلاد العميل",
   },
   analytics: {
     title: "التحليلات والعملاء المتكررين",
@@ -126,6 +132,7 @@ const TAB_PERMISSION_MAP: Record<AdminTabId, AdminPermission> = {
   overview: "dashboard",
   vehicles: "vehicles",
   bookings: "bookings",
+  branch_tasks: "branch_tasks",
   analytics: "analytics",
   coupons: "coupons",
   inquiries: "inquiries",
@@ -361,6 +368,11 @@ export function AdminDashboardApp() {
       label: "الحجوزات",
       icon: CalendarCheck,
       badge: pendingCount || undefined,
+    },
+    {
+      id: "branch_tasks",
+      label: "مهام الفروع والتسليم",
+      icon: Building2,
     },
     { id: "analytics", label: "التحليلات والعملاء", icon: BarChart3 },
     {
@@ -647,6 +659,18 @@ export function AdminDashboardApp() {
             />
           )}
 
+          {activeTab === "branch_tasks" && hasPerm("branch_tasks") && (
+            <BranchTasksPanel
+              onBookingUpdated={(updated) => {
+                setBookings((prev) =>
+                  prev.map((b) => (b.id === updated.id ? updated : b))
+                );
+                void adminApi.getDashboard().then(setStats);
+              }}
+              onNotify={notify}
+            />
+          )}
+
           {activeTab === "analytics" && hasPerm("analytics") && (
             <AnalyticsPanel
               onCreateCouponForCustomer={(cust) => {
@@ -803,6 +827,7 @@ export function AdminDashboardApp() {
             <UsersPanel
               currentUser={user}
               users={users}
+              cities={cities}
               onSaved={(saved, isNew) => {
                 setUsers((prev) =>
                   isNew

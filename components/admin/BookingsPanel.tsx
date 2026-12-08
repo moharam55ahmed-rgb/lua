@@ -8,11 +8,13 @@ import {
   FileSpreadsheet,
   Repeat,
   Search,
+  Send,
   TicketPercent,
   Trash2,
   X,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
+import { getIdTypeLabel } from "@/lib/identity";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import type { BookingRecord } from "@/types";
@@ -31,6 +33,7 @@ interface BookingsPanelProps {
 
 const STATUS_TABS: Array<{ id: BookingRecord["status"] | "all"; label: string }> = [
   { id: "all", label: "الكل" },
+  { id: "abandoned", label: "غير مكتمل (توقف عند الدفع)" },
   { id: "pending", label: "قيد المراجعة" },
   { id: "confirmed", label: "مؤكد" },
   { id: "completed", label: "مكتمل" },
@@ -38,6 +41,7 @@ const STATUS_TABS: Array<{ id: BookingRecord["status"] | "all"; label: string }>
 ];
 
 const STATUS_STYLE: Record<BookingRecord["status"], string> = {
+  abandoned: "bg-orange-50 text-orange-800 border-orange-200",
   pending: "bg-amber-50 text-amber-800 border-amber-200",
   confirmed: "bg-emerald-50 text-emerald-700 border-emerald-200",
   completed: "bg-sky-50 text-sky-700 border-sky-200",
@@ -213,10 +217,33 @@ export function BookingsPanel({
       });
       onUpdated(updated);
       if (selected?.id === bk.id) setSelected(updated);
-      onNotify(`تم تحديث حالة الحجز ${bk.reference}.`);
+      onNotify(
+        nextStatus === "confirmed" && bk.status !== "confirmed"
+          ? `تم تأكيد الحجز ${bk.reference} وإرسال إشعار واتساب 90200 والبريد للعميل.`
+          : `تم تحديث حالة الحجز ${bk.reference}.`
+      );
     } catch (err) {
       onNotify(
         err instanceof Error ? err.message : "تعذر تحديث الحجز.",
+        true
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleResendNotifications = async (bk: BookingRecord) => {
+    setBusyId(bk.id);
+    try {
+      const res = await adminApi.resendBookingNotifications(bk.id);
+      onUpdated(res.item);
+      if (selected?.id === bk.id) setSelected(res.item);
+      onNotify(
+        `تم إرسال تأكيد 90200 للعميل ${bk.customerName} (${res.notificationResults?.whatsapp?.status || "ok"}).`
+      );
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : "تعذر إرسال الإشعار.",
         true
       );
     } finally {
@@ -244,20 +271,39 @@ export function BookingsPanel({
       {/* Status Tabs + Search */}
       <div className="rounded-2xl bg-white border border-[#321537]/10 p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
-          {STATUS_TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setStatusFilter(t.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                statusFilter === t.id
-                  ? "bg-[#321537] text-[#f9cc10]"
-                  : "bg-[#f6f3f7] text-[#321537] hover:bg-[#ebe4ee]"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+          {STATUS_TABS.map((t) => {
+            const count =
+              t.id === "all"
+                ? bookings.length
+                : bookings.filter((b) => b.status === t.id).length;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setStatusFilter(t.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  statusFilter === t.id
+                    ? "bg-[#321537] text-[#f9cc10]"
+                    : t.id === "abandoned" && count > 0
+                    ? "bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100"
+                    : "bg-[#f6f3f7] text-[#321537] hover:bg-[#ebe4ee]"
+                }`}
+              >
+                <span>{t.label}</span>
+                {count > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                      statusFilter === t.id
+                        ? "bg-[#f9cc10] text-[#321537]"
+                        : "bg-white/80 text-[#321537]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative min-w-[240px] flex-1 max-w-sm">
@@ -416,10 +462,17 @@ export function BookingsPanel({
               {filtered.map((bk) => {
                 const repeatCount = getCustomerCount(bk);
                 const isRepeat = repeatCount >= 2;
-                const waUrl = buildWhatsAppUrl([
-                  `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
-                  `يسعدنا تأكيد حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} في ${bk.city} من ${bk.pickupDate} إلى ${bk.dropoffDate}.`,
-                ]);
+                const waUrl = buildWhatsAppUrl(
+                  bk.status === "abandoned"
+                    ? [
+                        `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات (90200).`,
+                        `لاحظنا أنك بدأت حجز سيارة ${bk.vehicleName} (${bk.pickupDate} ← ${bk.dropoffDate}) وتوقفت عند خطوة الدفع — يسعدنا مساعدتك لإتمامه الآن!`,
+                      ]
+                    : [
+                        `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
+                        `يسعدنا تأكيد حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} في ${bk.city} من ${bk.pickupDate} إلى ${bk.dropoffDate}.`,
+                      ]
+                );
                 return (
                   <tr key={bk.id} className="hover:bg-[#faf8fc]/70">
                     <td className="py-3.5 px-4 font-bold text-[#321537]" dir="ltr">
@@ -479,6 +532,7 @@ export function BookingsPanel({
                         }
                         className={`rounded-lg border px-2.5 py-1 text-xs font-bold ${STATUS_STYLE[bk.status]}`}
                       >
+                        <option value="abandoned">غير مكتمل (توقف عند الدفع)</option>
                         <option value="pending">قيد المراجعة</option>
                         <option value="confirmed">مؤكد</option>
                         <option value="completed">مكتمل</option>
@@ -636,7 +690,39 @@ export function BookingsPanel({
                   {selected.customerEmail || "—"}
                 </dd>
               </div>
+              <div>
+                <dt className="text-[#6c5c71]">نوع ورقم الهوية</dt>
+                <dd className="font-bold text-[#321537]">
+                  {getIdTypeLabel(selected.idType, false)}{" "}
+                  {selected.idNumber ? `(${selected.idNumber})` : ""}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[#6c5c71]">تاريخ الميلاد / الرخصة</dt>
+                <dd className="font-bold text-[#321537]" dir="ltr">
+                  {selected.dateOfBirth || "—"} • {selected.licenseNumber || "—"}
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-[#6c5c71]">الفرع المسند للتسليم</dt>
+                <dd className="font-bold text-[#823690]">
+                  {selected.assignedBranch || `${selected.city} — ${selected.pickupLocation || ""}`}
+                </dd>
+              </div>
             </dl>
+
+            {Array.isArray(selected.notificationLog) &&
+              selected.notificationLog.length > 0 && (
+                <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-[11px] space-y-1 text-emerald-950">
+                  <p className="font-bold">سجل إشعارات التأكيد التلقائية (واتساب 90200 + الإيميل):</p>
+                  {selected.notificationLog.slice(-2).map((entry, idx) => (
+                    <p key={idx}>
+                      • واتساب {entry.whatsapp?.from || "90200"}: {entry.whatsapp?.detail || entry.whatsapp?.status} | الإيميل:{" "}
+                      {entry.email?.detail || entry.email?.status}
+                    </p>
+                  ))}
+                </div>
+              )}
 
             {selected.notes && (
               <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-[#321537] whitespace-pre-line">
@@ -658,25 +744,36 @@ export function BookingsPanel({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              {onGrantCoupon ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onGrantCoupon({
-                      name: selected.customerName,
-                      phone: selected.customerPhone,
-                      email: selected.customerEmail,
-                    });
-                    setSelected(null);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f9cc10]/25 text-[#321537] text-xs font-bold cursor-pointer"
-                >
-                  <TicketPercent className="w-3.5 h-3.5" />
-                  <span>منح كوبون للعميل</span>
-                </button>
-              ) : (
-                <span />
-              )}
+              <div className="flex flex-wrap gap-2">
+                {selected.status === "confirmed" && (
+                  <button
+                    type="button"
+                    disabled={busyId === selected.id}
+                    onClick={() => void handleResendNotifications(selected)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>إعادة إرسال تأكيد 90200 والإيميل</span>
+                  </button>
+                )}
+                {onGrantCoupon && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onGrantCoupon({
+                        name: selected.customerName,
+                        phone: selected.customerPhone,
+                        email: selected.customerEmail,
+                      });
+                      setSelected(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f9cc10]/25 text-[#321537] text-xs font-bold cursor-pointer"
+                  >
+                    <TicketPercent className="w-3.5 h-3.5" />
+                    <span>منح كوبون للعميل</span>
+                  </button>
+                )}
+              </div>
 
               <div className="flex gap-2">
                 <button

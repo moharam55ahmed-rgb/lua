@@ -6,11 +6,26 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'permissions', 'is_active'])]
+#[Fillable([
+    'name',
+    'email',
+    'phone',
+    'id_type',
+    'id_number',
+    'date_of_birth',
+    'license_number',
+    'password',
+    'role',
+    'permissions',
+    'is_active',
+    'branch_city',
+    'branch_location',
+])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -21,6 +36,7 @@ class User extends Authenticatable
         'dashboard',
         'vehicles',
         'bookings',
+        'branch_tasks',
         'analytics',
         'coupons',
         'inquiries',
@@ -40,6 +56,7 @@ class User extends Authenticatable
             'dashboard',
             'vehicles',
             'bookings',
+            'branch_tasks',
             'analytics',
             'coupons',
             'inquiries',
@@ -61,9 +78,15 @@ class User extends Authenticatable
         'bookings_agent' => [
             'dashboard',
             'bookings',
+            'branch_tasks',
             'analytics',
             'coupons',
             'inquiries',
+        ],
+        'branch_agent' => [
+            'dashboard',
+            'branch_tasks',
+            'bookings',
         ],
         'viewer' => ['dashboard'],
     ];
@@ -78,8 +101,22 @@ class User extends Authenticatable
         ];
     }
 
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->role === 'customer';
+    }
+
     public function effectivePermissions(): array
     {
+        if ($this->role === 'customer') {
+            return [];
+        }
+
         if (in_array($this->role, ['super_admin', 'admin'], true)) {
             return self::ALL_PERMISSIONS;
         }

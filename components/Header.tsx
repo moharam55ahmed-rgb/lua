@@ -4,16 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Calendar, Globe, Menu, X } from "lucide-react";
+import { Calendar, Globe, Menu, UserCircle2, X } from "lucide-react";
 import { NAV_ITEMS } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
+import { useCustomerAuth } from "@/components/CustomerAuthProvider";
 
 export function Header() {
   const pathname = usePathname();
   const { isEn, toggleLocale } = useLanguage();
   const { site } = useSiteData();
+  const { customer } = useCustomerAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -88,6 +90,21 @@ export function Header() {
             })}
           </ul>
           <Link
+            href="/account"
+            className="lua-btn lua-btn--outline-light lua-nav__mobile-cta"
+          >
+            <UserCircle2 className="w-[18px] h-[18px]" aria-hidden="true" />
+            <span>
+              {customer
+                ? isEn
+                  ? "My Bookings"
+                  : "حسابي وطلباتي"
+                : isEn
+                ? "Sign In / Register"
+                : "دخول / حساب جديد"}
+            </span>
+          </Link>
+          <Link
             href="/booking"
             className="lua-btn lua-btn--outline-light lua-nav__mobile-cta"
           >
@@ -106,6 +123,22 @@ export function Header() {
             <Globe className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
             <span>{isEn ? "عربي" : "EN"}</span>
           </button>
+
+          <Link
+            href="/account"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-[10px] border border-white/35 text-sm font-semibold text-white hover:bg-white/15 hover:border-white transition-colors"
+          >
+            <UserCircle2 className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
+            <span>
+              {customer
+                ? isEn
+                  ? customer.name.split(" ")[0]
+                  : "حسابي"
+                : isEn
+                ? "Account"
+                : "دخول"}
+            </span>
+          </Link>
 
           <Link
             href="/booking"

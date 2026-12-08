@@ -42,8 +42,8 @@ class AdminAnalyticsController extends Controller
         $cancelledBookings = $bookings->where('status', 'cancelled')->count();
 
         $confirmedRevenue = (int) $activeBookingsList->sum('total');
-        $pipelineRevenue = (int) $bookings->where('status', '!=', 'cancelled')->sum('total');
-        $totalDaysBooked = (int) $bookings->where('status', '!=', 'cancelled')->sum('days');
+        $pipelineRevenue = (int) $bookings->whereNotIn('status', ['cancelled', 'abandoned'])->sum('total');
+        $totalDaysBooked = (int) $bookings->whereNotIn('status', ['cancelled', 'abandoned'])->sum('days');
         $totalDiscountGiven = (int) $bookings->sum('discount_amount');
         $couponsUsedCount = $bookings->filter(fn ($b) => ! empty($b->coupon_code))->count();
 
@@ -271,6 +271,7 @@ class AdminAnalyticsController extends Controller
             'topVehicles' => $topVehicles,
             'byCity' => $byCity,
             'byStatus' => [
+                'abandoned' => $bookings->where('status', 'abandoned')->count(),
                 'pending' => $pendingBookings,
                 'confirmed' => $bookings->where('status', 'confirmed')->count(),
                 'completed' => $bookings->where('status', 'completed')->count(),

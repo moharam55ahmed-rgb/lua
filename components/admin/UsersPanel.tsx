@@ -12,11 +12,17 @@ import {
   X,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
-import type { AdminPermission, AdminUser, AdminUserRecord } from "@/types";
+import type {
+  AdminPermission,
+  AdminUser,
+  AdminUserRecord,
+  CityItem,
+} from "@/types";
 
 interface UsersPanelProps {
   currentUser: AdminUser;
   users: AdminUserRecord[];
+  cities: CityItem[];
   onSaved: (user: AdminUserRecord, isNew: boolean) => void;
   onDeleted: (id: number) => void;
   onNotify: (msg: string, isError?: boolean) => void;
@@ -33,6 +39,7 @@ const ROLE_META: Record<
       "dashboard",
       "vehicles",
       "bookings",
+      "branch_tasks",
       "analytics",
       "coupons",
       "inquiries",
@@ -48,11 +55,12 @@ const ROLE_META: Record<
   },
   manager: {
     label: "مدير تشغيل (Operations Manager)",
-    desc: "إدارة الأسطول، الحجوزات، التحليلات، الكوبونات، الرسائل، وصفحات الموقع",
+    desc: "إدارة الأسطول، الحجوزات، الفروع، التحليلات، الكوبونات، الرسائل، وصفحات الموقع",
     perms: [
       "dashboard",
       "vehicles",
       "bookings",
+      "branch_tasks",
       "analytics",
       "coupons",
       "inquiries",
@@ -70,8 +78,13 @@ const ROLE_META: Record<
   },
   bookings_agent: {
     label: "موظف حجوزات (Bookings Agent)",
-    desc: "متابعة طلبات الحجز والتحليلات والكوبونات ورسائل التواصل",
-    perms: ["dashboard", "bookings", "analytics", "coupons", "inquiries"],
+    desc: "متابعة طلبات الحجز والفروع والتحليلات والكوبونات ورسائل التواصل",
+    perms: ["dashboard", "bookings", "branch_tasks", "analytics", "coupons", "inquiries"],
+  },
+  branch_agent: {
+    label: "مدير / موظف فرع (Branch / Agency)",
+    desc: "متابعة مهام التسليم والاستلام وبيانات العملاء الخاصة بفرعه فقط",
+    perms: ["dashboard", "branch_tasks", "bookings"],
   },
   viewer: {
     label: "مشاهد (Viewer)",
@@ -83,7 +96,8 @@ const ROLE_META: Record<
 const PERMISSION_LABELS: Array<{ id: AdminPermission; label: string }> = [
   { id: "dashboard", label: "نظرة عامة والإحصائيات" },
   { id: "vehicles", label: "الأسطول والمجسمات 3D" },
-  { id: "bookings", label: "طلبات الحجز" },
+  { id: "bookings", label: "طلبات الحجز والسلات المتروكة" },
+  { id: "branch_tasks", label: "بوابة الفروع ومهام التسليم" },
   { id: "analytics", label: "التحليلات والعملاء المتكررين" },
   { id: "coupons", label: "كوبونات الخصم والولاء" },
   { id: "inquiries", label: "رسائل التواصل" },
@@ -100,6 +114,7 @@ const PERMISSION_LABELS: Array<{ id: AdminPermission; label: string }> = [
 export function UsersPanel({
   currentUser,
   users,
+  cities,
   onSaved,
   onDeleted,
   onNotify,
@@ -116,6 +131,8 @@ export function UsersPanel({
   const [permissions, setPermissions] = useState<AdminPermission[]>(
     ROLE_META.bookings_agent.perms
   );
+  const [branchCity, setBranchCity] = useState("");
+  const [branchLocation, setBranchLocation] = useState("");
   const [isActive, setIsActive] = useState(true);
 
   const openModal = (rec: AdminUserRecord | null) => {
@@ -132,6 +149,8 @@ export function UsersPanel({
           : "editor";
       setRole(normalizedRole);
       setPermissions(rec.permissions);
+      setBranchCity(rec.branchCity ?? "");
+      setBranchLocation(rec.branchLocation ?? "");
       setIsActive(rec.isActive);
     } else {
       setName("");
@@ -139,6 +158,8 @@ export function UsersPanel({
       setPassword("");
       setRole("bookings_agent");
       setPermissions(ROLE_META.bookings_agent.perms);
+      setBranchCity("");
+      setBranchLocation("");
       setIsActive(true);
     }
     setModalOpen(true);
@@ -179,6 +200,8 @@ export function UsersPanel({
         permissions:
           role === "super_admin" ? ROLE_META.super_admin.perms : permissions,
         is_active: isActive,
+        branch_city: branchCity || null,
+        branch_location: branchLocation || null,
         ...(password.trim() ? { password: password.trim() } : {}),
       };
 
@@ -297,6 +320,12 @@ export function UsersPanel({
                   <Shield className="w-3.5 h-3.5" />
                   <span>{roleLabel}</span>
                 </p>
+                {u.branchCity && (
+                  <p className="text-[11px] font-bold text-[#321537]">
+                    الفرع المسند: {u.branchCity}
+                    {u.branchLocation ? ` — ${u.branchLocation}` : ""}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-1.5">
                   {u.permissions.map((p) => {
                     const lbl =
@@ -439,6 +468,60 @@ export function UsersPanel({
                     </option>
                   ))}
                 </select>
+              </div>
+            </div>
+
+            {/* Branch / Agency Assignment */}
+            <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-[#321537]">
+                  تخصيص فرع / وكالة للموظف (اختياري — إلزامي لدور مدير/موظف فرع)
+                </p>
+                <p className="text-[11px] text-[#6c5c71]">
+                  عند اختيار مدينة أو فرع معين لحساب <bdi dir="ltr">branch_agent</bdi> سيشاهد فقط طلبات ومهام العملاء المستلمين من هذا الفرع.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block font-bold text-[#321537] mb-1">
+                    المدينة المسندة
+                  </label>
+                  <select
+                    value={branchCity}
+                    onChange={(e) => {
+                      setBranchCity(e.target.value);
+                      setBranchLocation("");
+                    }}
+                    className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2"
+                  >
+                    <option value="">كل المدن والفروع</option>
+                    {cities.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-[#321537] mb-1">
+                    الفرع / نقطة الاستلام (اختياري)
+                  </label>
+                  <select
+                    disabled={!branchCity}
+                    value={branchLocation}
+                    onChange={(e) => setBranchLocation(e.target.value)}
+                    className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 disabled:opacity-50"
+                  >
+                    <option value="">جميع فروع المدينة</option>
+                    {(cities.find((c) => c.name === branchCity)?.locations ?? []).map(
+                      (loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </div>
               </div>
             </div>
 

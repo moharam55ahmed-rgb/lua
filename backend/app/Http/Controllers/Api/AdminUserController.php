@@ -19,6 +19,8 @@ class AdminUserController extends Controller
             'email' => $user->email,
             'role' => $user->role,
             'isActive' => (bool) $user->is_active,
+            'branchCity' => $user->branch_city,
+            'branchLocation' => $user->branch_location,
             'permissions' => $user->effectivePermissions(),
             'createdAt' => optional($user->created_at)->toIso8601String(),
         ];
@@ -26,7 +28,8 @@ class AdminUserController extends Controller
 
     public function index(): JsonResponse
     {
-        $items = User::orderBy('id')
+        $items = User::where('role', '!=', 'customer')
+            ->orderBy('id')
             ->get()
             ->map(fn ($u) => $this->transform($u))
             ->values()
@@ -45,6 +48,8 @@ class AdminUserController extends Controller
             'permissions' => 'nullable|array',
             'permissions.*' => ['string', Rule::in(User::ALL_PERMISSIONS)],
             'is_active' => 'nullable|boolean',
+            'branch_city' => 'nullable|string|max:120',
+            'branch_location' => 'nullable|string|max:255',
         ]);
 
         $perms = $data['role'] === 'super_admin'
@@ -58,6 +63,8 @@ class AdminUserController extends Controller
             'role' => $data['role'],
             'permissions' => $perms,
             'is_active' => (bool) ($data['is_active'] ?? true),
+            'branch_city' => ($data['branch_city'] ?? null) ?: null,
+            'branch_location' => ($data['branch_location'] ?? null) ?: null,
         ]);
 
         return response()->json(['item' => $this->transform($user)], 201);
@@ -75,6 +82,8 @@ class AdminUserController extends Controller
             'permissions' => 'nullable|array',
             'permissions.*' => ['string', Rule::in(User::ALL_PERMISSIONS)],
             'is_active' => 'nullable|boolean',
+            'branch_city' => 'nullable|string|max:120',
+            'branch_location' => 'nullable|string|max:255',
         ]);
 
         $nextActive = (bool) ($data['is_active'] ?? $user->is_active);
@@ -116,6 +125,8 @@ class AdminUserController extends Controller
             'role' => $data['role'],
             'permissions' => $nextPerms,
             'is_active' => $nextActive,
+            'branch_city' => array_key_exists('branch_city', $data) ? (($data['branch_city'] ?? null) ?: null) : $user->branch_city,
+            'branch_location' => array_key_exists('branch_location', $data) ? (($data['branch_location'] ?? null) ?: null) : $user->branch_location,
         ];
 
         if (! empty($data['password'])) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -13,14 +13,21 @@ import {
   ChevronDown,
   Clock,
   CreditCard,
+  IdCard,
   Loader2,
+  Lock,
   MapPin,
   ShieldCheck,
   TicketPercent,
   User,
   X,
 } from "lucide-react";
-import { submitBooking, validateCoupon } from "@/lib/api";
+import { customerApi, submitBooking, validateCoupon } from "@/lib/api";
+import {
+  ID_TYPE_OPTIONS,
+  calculateAgeYears,
+  validateCustomerIdentity,
+} from "@/lib/identity";
 import {
   addDaysISO,
   buildWhatsAppUrl,
@@ -41,8 +48,9 @@ import {
 } from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
+import { useCustomerAuth } from "@/components/CustomerAuthProvider";
 import { DatePickerField } from "@/components/DatePickerField";
-import type { CouponRecord } from "@/types";
+import type { CouponRecord, CustomerIdentityType } from "@/types";
 
 const PAYMENT_LOGO_MAP = {
   tabby: TabbyLogo,
@@ -159,12 +167,17 @@ interface BookingErrors {
   fullName?: string;
   phone?: string;
   email?: string;
+  idNumber?: string;
+  dateOfBirth?: string;
+  licenseNumber?: string;
   acceptedTerms?: string;
 }
 
 export function BookingFlow() {
   const { locale, isEn } = useLanguage();
   const { vehicles, vehiclesEn, cities, site, payments, bookingPricing } = useSiteData();
+  const { customer, login: customerLogin, register: customerRegister } =
+    useCustomerAuth();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const params = useSearchParams();
   const today = todayISO();
@@ -241,13 +254,40 @@ export function BookingFlow() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [idType, setIdType] = useState<CustomerIdentityType>("saudi");
   const [idNumber, setIdNumber] = useState("");
+  const [dateOfBirth, setDateOfBirth] = useState("");
+  const [licenseNumber, setLicenseNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+  // Inline Customer Auth Gate state (required before completing booking)
+  const [authMode, setAuthMode] = useState<"register" | "login">("register");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Abandoned Checkout Auto-Draft state
+  const initialDraftId = Number(params.get("draft")) || null;
+  const draftBookingIdRef = useRef<number | null>(initialDraftId);
+  const [reachedPaymentStep, setReachedPaymentStep] = useState(false);
+  const [draftSavedNotice, setDraftSavedNotice] = useState(false);
 
   const [errors, setErrors] = useState<BookingErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
+
+  // Auto-populate customer details whenever signed in
+  useEffect(() => {
+    if (!customer) return;
+    setFullName((prev) => prev || customer.name || "");
+    setPhone((prev) => prev || customer.phone || "");
+    setEmail((prev) => prev || customer.email || "");
+    if (customer.idType) setIdType(customer.idType);
+    setIdNumber((prev) => prev || customer.idNumber || "");
+    setDateOfBirth((prev) => prev || customer.dateOfBirth || "");
+    setLicenseNumber((prev) => prev || customer.licenseNumber || "");
+  }, [customer]);
 
   const pickupCityObj = useMemo(
     () => cities.find((c) => c.name === pickupCity) ?? cities[0],
@@ -378,8 +418,204 @@ export function BookingFlow() {
     setReturnLocationIdx(0);
   };
 
+  const buildDraftPayload = useCallback(() => {
+    const addonPayloads = selectedAddons
+      .map((id) => liveAddons.find((a) => a.id === id))
+      .filter((a): a is (typeof liveAddons)[number] => Boolean(a))
+      .map((a) => ({
+        id: a.id,
+        title: a.label,
+        pricePerDay: a.price,
+        flat: a.flat,
+      }));
+
+    return {
+      draft_id: draftBookingIdRef.current,
+      vehicle_slug: vehicle.slug,
+      vehicle_name: vehicle.name,
+      city: pickupCityObj.name,
+      pickup_location: pickupLocText,
+      pickup_date: pickupDate,
+      dropoff_date: returnDate,
+      days,
+      with_chauffeur: selectedAddons.includes("chauffeur"),
+      addons: addonPayloads,
+      payment_method: paymentMethod,
+      subtotal,
+      coupon_code: appliedCoupon && discountAmount > 0 ? appliedCoupon.code : null,
+      discount_amount: discountAmount,
+      vat_rate: vatRate,
+      vat,
+      total,
+      deposit: vehicle.deposit,
+      customer_name: fullName.trim() || customer?.name || "",
+      customer_phone: phone.trim() || customer?.phone || "",
+      customer_email: email.trim() || customer?.email || "",
+      id_type: idType,
+      id_number: idNumber.trim() || undefined,
+      date_of_birth: dateOfBirth || undefined,
+      license_number: licenseNumber.trim() || undefined,
+      notes: notes.trim() || undefined,
+    };
+  }, [
+    selectedAddons,
+    liveAddons,
+    vehicle,
+    pickupCityObj.name,
+    pickupLocText,
+    pickupDate,
+    returnDate,
+    days,
+    paymentMethod,
+    subtotal,
+    appliedCoupon,
+    discountAmount,
+    vatRate,
+    vat,
+    total,
+    fullName,
+    customer,
+    phone,
+    email,
+    idType,
+    idNumber,
+    dateOfBirth,
+    licenseNumber,
+    notes,
+  ]);
+
+  const flushDraft = useCallback(
+    async (keepalive = false) => {
+      if (!customer || confirmedRef) return;
+      const hasAnyProgress =
+        reachedPaymentStep ||
+        (fullName.trim().length >= 2 &&
+          phone.trim().length >= 8 &&
+          (idNumber.trim() !== "" || licenseNumber.trim() !== "" || dateOfBirth !== ""));
+      if (!hasAnyProgress) return;
+      try {
+        const saved = await customerApi.saveDraft(buildDraftPayload(), keepalive);
+        if (saved?.id) {
+          draftBookingIdRef.current = saved.id;
+          setDraftSavedNotice(true);
+        }
+      } catch {
+        // ignore draft save errors
+      }
+    },
+    [
+      customer,
+      confirmedRef,
+      reachedPaymentStep,
+      fullName,
+      phone,
+      idNumber,
+      licenseNumber,
+      dateOfBirth,
+      buildDraftPayload,
+    ]
+  );
+
+  // Auto-save abandoned checkout draft smoothly when payment section is reached or fields update
+  useEffect(() => {
+    if (!customer || confirmedRef) return;
+    const hasProgress =
+      reachedPaymentStep ||
+      (fullName.trim().length >= 2 &&
+        phone.trim().length >= 8 &&
+        idNumber.trim().length >= 4 &&
+        dateOfBirth !== "" &&
+        licenseNumber.trim().length >= 4);
+    if (!hasProgress) return;
+
+    const timer = window.setTimeout(() => {
+      void flushDraft(false);
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [customer, confirmedRef, reachedPaymentStep, fullName, phone, idNumber, dateOfBirth, licenseNumber, paymentMethod, flushDraft]);
+
+  // Capture page exit / hide as abandoned checkout with keepalive
+  useEffect(() => {
+    const onLeave = () => {
+      if (document.visibilityState === "hidden") {
+        void flushDraft(true);
+      }
+    };
+    const onPageHide = () => {
+      void flushDraft(true);
+    };
+    document.addEventListener("visibilitychange", onLeave);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onLeave);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [flushDraft]);
+
+  const handleInlineAuth = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    if (!email.trim() || !authPassword.trim()) {
+      setAuthError(
+        isEn
+          ? "Please enter your email and password."
+          : "يرجى إدخال البريد الإلكتروني وكلمة المرور."
+      );
+      return;
+    }
+    if (authMode === "register" && (fullName.trim().length < 2 || phone.trim().length < 8)) {
+      setAuthError(
+        isEn
+          ? "Please enter your full name and mobile number to create an account."
+          : "يرجى إدخال الاسم الكامل ورقم الجوال لإنشاء الحساب."
+      );
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      if (authMode === "login") {
+        await customerLogin(email.trim(), authPassword);
+      } else {
+        await customerRegister({
+          name: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password: authPassword,
+          id_type: idType,
+          id_number: idNumber.trim() || undefined,
+          date_of_birth: dateOfBirth || undefined,
+          license_number: licenseNumber.trim() || undefined,
+        });
+      }
+      setAuthPassword("");
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : isEn
+          ? "Could not sign in."
+          : "تعذر تسجيل الدخول أو إنشاء الحساب."
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!customer) {
+      setAuthError(
+        isEn
+          ? "Please sign in or create a customer account first to complete your booking."
+          : "يجب تسجيل الدخول أو إنشاء حساب عميل أولاً لإتمام الحجز ومتابعة طلبك."
+      );
+      document
+        .getElementById("bk-auth-gate")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
     const nextErrors: BookingErrors = {};
 
     if (!pickupCity)
@@ -420,6 +656,31 @@ export function BookingFlow() {
         ? "Please enter a valid email address."
         : "يرجى إدخال بريد إلكتروني صحيح.";
     }
+
+    const idErr = validateCustomerIdentity(idType, idNumber, isEn);
+    if (idErr) {
+      nextErrors.idNumber = idErr;
+    }
+
+    if (!dateOfBirth) {
+      nextErrors.dateOfBirth = isEn
+        ? "Date of birth is required."
+        : "يرجى إدخال تاريخ الميلاد (إجباري).";
+    } else {
+      const age = calculateAgeYears(dateOfBirth);
+      if (age === null || age < 18) {
+        nextErrors.dateOfBirth = isEn
+          ? "Driver must be at least 18 years old."
+          : "يجب ألا يقل عمر السائق عن 18 عامًا.";
+      }
+    }
+
+    if (licenseNumber.trim().length < 4) {
+      nextErrors.licenseNumber = isEn
+        ? "Driver's license number is required."
+        : "يرجى إدخال رقم رخصة القيادة السارية (إجباري).";
+    }
+
     if (!acceptedTerms) {
       nextErrors.acceptedTerms = isEn
         ? "Please agree to the Terms & Conditions to continue."
@@ -447,11 +708,11 @@ export function BookingFlow() {
       const noteParts = [
         `وقت الاستلام: ${pickupTime} | وقت التسليم: ${returnTime}`,
         !sameReturn ? `مدينة التسليم: ${returnCity} (${returnLocText})` : "",
-        idNumber.trim() ? `رقم الهوية/الجواز: ${idNumber.trim()}` : "",
         notes.trim(),
       ].filter(Boolean);
 
-      const res = await submitBooking({
+      const res = await customerApi.createBooking({
+        draft_id: draftBookingIdRef.current,
         vehicle_slug: vehicle.slug,
         vehicle_name: vehicle.name,
         city: pickupCityObj.name,
@@ -472,13 +733,45 @@ export function BookingFlow() {
         customer_name: fullName.trim(),
         customer_phone: phone.trim(),
         customer_email: email.trim(),
+        id_type: idType,
+        id_number: idNumber.trim(),
+        date_of_birth: dateOfBirth,
+        license_number: licenseNumber.trim(),
         notes: noteParts.join("\n"),
       });
       if (res?.reference) {
         finalCode = res.reference;
       }
     } catch {
-      // Fallback to local reference if backend API is temporarily offline
+      // Fallback to public endpoint if needed
+      try {
+        const res = await submitBooking({
+          vehicle_slug: vehicle.slug,
+          vehicle_name: vehicle.name,
+          city: pickupCityObj.name,
+          pickup_location: pickupLocText,
+          pickup_date: pickupDate,
+          dropoff_date: returnDate,
+          days,
+          with_chauffeur: selectedAddons.includes("chauffeur"),
+          addons: [],
+          payment_method: paymentMethod,
+          subtotal,
+          coupon_code: appliedCoupon && discountAmount > 0 ? appliedCoupon.code : null,
+          discount_amount: discountAmount,
+          vat_rate: vatRate,
+          vat,
+          total,
+          deposit: vehicle.deposit,
+          customer_name: fullName.trim(),
+          customer_phone: phone.trim(),
+          customer_email: email.trim(),
+          notes: notes.trim(),
+        });
+        if (res?.reference) finalCode = res.reference;
+      } catch {
+        // ignore offline fallback
+      }
     } finally {
       setSubmitting(false);
     }
@@ -635,29 +928,31 @@ export function BookingFlow() {
               </div>
             </dl>
 
-            <div className="flex flex-wrap gap-3 justify-center">
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="lua-btn lua-btn--whatsapp"
-              >
-                <WhatsAppIcon className="w-[18px] h-[18px]" />
-                <span>
-                  {isEn ? "Confirm Fast via WhatsApp" : "تأكيد سريع عبر واتساب"}
-                </span>
-              </a>
-              <button
-                type="button"
-                onClick={() => setConfirmedRef(null)}
-                className="lua-btn lua-btn--ghost"
-              >
-                {isEn ? "New Booking" : "إجراء حجز جديد"}
-              </button>
-              <Link href="/fleet" className="lua-btn lua-btn--primary">
-                <span>{isEn ? "Browse Fleet" : "تصفح الأسطول"}</span>
-              </Link>
-            </div>
+              <div className="flex flex-wrap gap-3 justify-center">
+                <Link href="/account" className="lua-btn lua-btn--primary">
+                  <span>
+                    {isEn ? "Track in My Account" : "متابعة طلبي في حسابي"}
+                  </span>
+                </Link>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lua-btn lua-btn--whatsapp"
+                >
+                  <WhatsAppIcon className="w-[18px] h-[18px]" />
+                  <span>
+                    {isEn ? "Confirm Fast via WhatsApp" : "تأكيد سريع عبر واتساب"}
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setConfirmedRef(null)}
+                  className="lua-btn lua-btn--ghost"
+                >
+                  {isEn ? "New Booking" : "إجراء حجز جديد"}
+                </button>
+              </div>
           </div>
         </div>
       </section>
@@ -1080,23 +1375,174 @@ export function BookingFlow() {
               </div>
             </div>
 
-            {/* 4. Customer Info */}
-            <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
-              <div className="flex items-center gap-3 mb-5">
-                <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
-                  4
-                </span>
-                <div>
-                  <h2 className="text-xl font-bold text-[#321537]">
-                    {isEn ? "Customer Information" : "بيانات العميل"}
-                  </h2>
-                  <p className="text-xs text-[#6c5c71]">
-                    {isEn
-                      ? "Used solely to confirm your reservation."
-                      : "نستخدم هذه البيانات للتواصل وتأكيد الحجز فقط."}
-                  </p>
+            {/* 4. Customer Account Gate & Mandatory Driver Info */}
+            <div
+              id="bk-auth-gate"
+              className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5 space-y-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
+                    4
+                  </span>
+                  <div>
+                    <h2 className="text-xl font-bold text-[#321537]">
+                      {isEn
+                        ? "Customer Account & Driver Info"
+                        : "بيانات العميل والهوية والرخصة"}
+                    </h2>
+                    <p className="text-xs text-[#6c5c71]">
+                      {customer
+                        ? isEn
+                          ? `Signed in as ${customer.name} — required for tracking & managing bookings.`
+                          : `مسجّل كـ ${customer.name} — لمتابعة حالة الحجز أو إلغائه من حسابك.`
+                        : isEn
+                        ? "Sign in or create an account to submit and track your booking."
+                        : "يتطلب الحجز إنشاء حساب أو تسجيل الدخول لمتابعة طلبك وحفظه."}
+                    </p>
+                  </div>
                 </div>
+                {customer && (
+                  <Link
+                    href="/account"
+                    className="text-xs font-bold text-[#823690] underline"
+                  >
+                    {isEn ? "My Bookings Portal" : "عرض حجوزاتي في حسابي"}
+                  </Link>
+                )}
               </div>
+
+              {!customer && (
+                <div className="rounded-2xl bg-[#321537] text-white p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#f9cc10]">
+                      <Lock className="w-4 h-4 shrink-0" />
+                      <span>
+                        {isEn
+                          ? "Customer Account Required to Book"
+                          : "إنشاء حساب أو تسجيل دخول قبل إتمام الحجز"}
+                      </span>
+                    </div>
+                    <div className="flex rounded-lg bg-white/10 p-1 text-xs font-bold">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthMode("register");
+                          setAuthError(null);
+                        }}
+                        className={cn(
+                          "px-3 py-1.5 rounded-md cursor-pointer",
+                          authMode === "register"
+                            ? "bg-[#f9cc10] text-[#321537]"
+                            : "text-white"
+                        )}
+                      >
+                        {isEn ? "New Account" : "إنشاء حساب جديد"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthMode("login");
+                          setAuthError(null);
+                        }}
+                        className={cn(
+                          "px-3 py-1.5 rounded-md cursor-pointer",
+                          authMode === "login"
+                            ? "bg-[#f9cc10] text-[#321537]"
+                            : "text-white"
+                        )}
+                      >
+                        {isEn ? "Sign In" : "لدي حساب بالفعل"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {authError && (
+                    <p className="p-2.5 rounded-lg bg-red-500/20 border border-red-300/40 text-xs font-bold text-white">
+                      {authError}
+                    </p>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {authMode === "register" && (
+                      <>
+                        <input
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder={isEn ? "Full Name *" : "الاسم الكامل *"}
+                          className="rounded-xl bg-white text-[#231327] px-3.5 py-2.5"
+                        />
+                        <input
+                          type="tel"
+                          dir="ltr"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="05XXXXXXXX *"
+                          className={cn(
+                            "rounded-xl bg-white text-[#231327] px-3.5 py-2.5",
+                            !isEn && "text-end"
+                          )}
+                        />
+                      </>
+                    )}
+                    <input
+                      type="email"
+                      dir="ltr"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={
+                        isEn ? "Email Address *" : "البريد الإلكتروني *"
+                      }
+                      className={cn(
+                        "rounded-xl bg-white text-[#231327] px-3.5 py-2.5",
+                        !isEn && "text-end"
+                      )}
+                    />
+                    <input
+                      type="password"
+                      dir="ltr"
+                      value={authPassword}
+                      onChange={(e) => setAuthPassword(e.target.value)}
+                      placeholder={
+                        isEn
+                          ? "Password (min 6 chars) *"
+                          : "كلمة المرور (6 أحرف على الأقل) *"
+                      }
+                      className={cn(
+                        "rounded-xl bg-white text-[#231327] px-3.5 py-2.5",
+                        !isEn && "text-end"
+                      )}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-white/75">
+                      {isEn
+                        ? "Your car & dates remain saved after signing in."
+                        : "تبقى السيارة والتواريخ محفوظة مباشرة بعد تسجيل الدخول."}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={authBusy}
+                      onClick={(e) => void handleInlineAuth(e)}
+                      className="px-4 py-2 rounded-xl bg-[#f9cc10] text-[#321537] text-xs font-extrabold hover:bg-[#ffd83d] cursor-pointer"
+                    >
+                      {authBusy
+                        ? isEn
+                          ? "Please wait..."
+                          : "جاري المتابعة..."
+                        : authMode === "register"
+                        ? isEn
+                          ? "Create Account & Continue"
+                          : "إنشاء الحساب والمتابعة للحجز"
+                        : isEn
+                        ? "Sign In & Continue"
+                        : "دخول والمتابعة للحجز"}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -1134,7 +1580,7 @@ export function BookingFlow() {
                     htmlFor="bk-phone"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
-                    {isEn ? "Mobile Number *" : "رقم الجوال *"}
+                    {isEn ? "Mobile Number *" : "رقم الجوال (واتساب) *"}
                   </label>
                   <input
                     id="bk-phone"
@@ -1158,7 +1604,7 @@ export function BookingFlow() {
                   )}
                 </div>
 
-                <div>
+                <div className="sm:col-span-2">
                   <label
                     htmlFor="bk-email"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
@@ -1187,28 +1633,146 @@ export function BookingFlow() {
                   )}
                 </div>
 
+                {/* Identity Type + Dynamic Number Validation */}
+                <div>
+                  <label
+                    htmlFor="bk-id-type"
+                    className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
+                  >
+                    <IdCard className="w-4 h-4 text-[#823690]" aria-hidden="true" />
+                    {isEn ? "Identity Type *" : "نوع الهوية *"}
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="bk-id-type"
+                      value={idType}
+                      onChange={(e) => {
+                        setIdType(e.target.value as CustomerIdentityType);
+                        setErrors((p) => ({ ...p, idNumber: undefined }));
+                      }}
+                      className="lua-input-field pe-10 appearance-none cursor-pointer"
+                    >
+                      {ID_TYPE_OPTIONS.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {isEn ? opt.labelEn : opt.labelAr}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      className="w-[18px] h-[18px] text-[#6c5c71] absolute end-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <label
                     htmlFor="bk-id"
                     className="block text-sm font-semibold text-[#321537] mb-1.5"
                   >
                     {isEn
-                      ? "National ID / Iqama / Passport"
-                      : "رقم الهوية / الإقامة / الجواز"}{" "}
-                    <span className="font-normal text-[#6c5c71]">
-                      ({isEn ? "Optional" : "اختياري"})
-                    </span>
+                      ? "ID / Iqama / Passport Number *"
+                      : "رقم الهوية / الإقامة / الجواز *"}
                   </label>
                   <input
                     id="bk-id"
                     type="text"
+                    dir="ltr"
+                    required
                     value={idNumber}
-                    onChange={(e) => setIdNumber(e.target.value)}
+                    onChange={(e) => {
+                      setIdNumber(e.target.value);
+                      setErrors((p) => ({ ...p, idNumber: undefined }));
+                    }}
                     placeholder={
-                      isEn ? "Verified at handover" : "يُتحقق منه عند الاستلام"
+                      isEn
+                        ? ID_TYPE_OPTIONS.find((o) => o.id === idType)
+                            ?.placeholderEn
+                        : ID_TYPE_OPTIONS.find((o) => o.id === idType)
+                            ?.placeholderAr
                     }
-                    className="lua-input-field"
+                    className={cn(
+                      "lua-input-field",
+                      !isEn && "text-end",
+                      errors.idNumber && "is-invalid"
+                    )}
                   />
+                  <p className="mt-1 text-[11px] text-[#6c5c71]">
+                    {isEn
+                      ? ID_TYPE_OPTIONS.find((o) => o.id === idType)?.hintEn
+                      : ID_TYPE_OPTIONS.find((o) => o.id === idType)?.hintAr}
+                  </p>
+                  {errors.idNumber && (
+                    <p className="mt-1 text-xs text-[#b42318]">
+                      {errors.idNumber}
+                    </p>
+                  )}
+                </div>
+
+                {/* Mandatory Date of Birth + Driver License */}
+                <div>
+                  <label
+                    htmlFor="bk-dob"
+                    className="block text-sm font-semibold text-[#321537] mb-1.5"
+                  >
+                    {isEn ? "Date of Birth *" : "تاريخ الميلاد (إجباري) *"}
+                  </label>
+                  <input
+                    id="bk-dob"
+                    type="date"
+                    dir="ltr"
+                    required
+                    max={today}
+                    value={dateOfBirth}
+                    onChange={(e) => {
+                      setDateOfBirth(e.target.value);
+                      setErrors((p) => ({ ...p, dateOfBirth: undefined }));
+                    }}
+                    className={cn(
+                      "lua-input-field",
+                      errors.dateOfBirth && "is-invalid"
+                    )}
+                  />
+                  {errors.dateOfBirth && (
+                    <p className="mt-1 text-xs text-[#b42318]">
+                      {errors.dateOfBirth}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="bk-license"
+                    className="block text-sm font-semibold text-[#321537] mb-1.5"
+                  >
+                    {isEn
+                      ? "Driver's License Number *"
+                      : "رقم رخصة القيادة (إجباري) *"}
+                  </label>
+                  <input
+                    id="bk-license"
+                    type="text"
+                    dir="ltr"
+                    required
+                    value={licenseNumber}
+                    onChange={(e) => {
+                      setLicenseNumber(e.target.value);
+                      setErrors((p) => ({ ...p, licenseNumber: undefined }));
+                    }}
+                    placeholder={
+                      isEn ? "Valid license number" : "أدخل رقم رخصة القيادة السارية"
+                    }
+                    className={cn(
+                      "lua-input-field",
+                      !isEn && "text-end",
+                      errors.licenseNumber && "is-invalid"
+                    )}
+                  />
+                  {errors.licenseNumber && (
+                    <p className="mt-1 text-xs text-[#b42318]">
+                      {errors.licenseNumber}
+                    </p>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -1238,23 +1802,34 @@ export function BookingFlow() {
             </div>
 
             {/* 5. Payment Methods (Tabby, Tamara, Tap, Moyasar) */}
-            <div className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5">
-              <div className="flex items-center gap-3 mb-5">
-                <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
-                  5
-                </span>
-                <div>
-                  <h2 className="text-xl font-bold text-[#321537]">
-                    {isEn
-                      ? "Payment & Installment Methods"
-                      : "وسائل الدفع والتقسيط"}
-                  </h2>
-                  <p className="text-xs text-[#6c5c71]">
-                    {isEn
-                      ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
-                      : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
-                  </p>
+            <div
+              onFocusCapture={() => setReachedPaymentStep(true)}
+              onClick={() => setReachedPaymentStep(true)}
+              className="rounded-[16px] bg-white border border-[rgba(50,21,55,0.1)] p-6 max-sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div className="flex items-center gap-3">
+                  <span className="w-8 h-8 rounded-full bg-[#321537] text-[#f9cc10] text-sm font-bold grid place-items-center shrink-0">
+                    5
+                  </span>
+                  <div>
+                    <h2 className="text-xl font-bold text-[#321537]">
+                      {isEn
+                        ? "Payment & Installment Methods"
+                        : "وسائل الدفع والتقسيط"}
+                    </h2>
+                    <p className="text-xs text-[#6c5c71]">
+                      {isEn
+                        ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
+                        : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
+                    </p>
+                  </div>
                 </div>
+                {draftSavedNotice && (
+                  <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                    {isEn ? "Draft saved" : "تم حفظ مسودة الحجز تلقائياً"}
+                  </span>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

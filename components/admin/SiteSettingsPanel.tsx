@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Globe, KeyRound, Languages, Loader2, Save } from "lucide-react";
+import { Bell, FileText, Globe, KeyRound, Languages, Loader2, Save } from "lucide-react";
 import { adminApi } from "@/lib/api";
 import { ImageUploadField } from "@/components/admin/ImageUploadField";
-import type { AdminUser, LegalCmsData, SiteAssets } from "@/types";
+import type {
+  AdminUser,
+  LegalCmsData,
+  NotificationChannelSettings,
+  SiteAssets,
+} from "@/types";
 
 interface SiteSettingsPanelProps {
   user: AdminUser;
@@ -13,7 +18,27 @@ interface SiteSettingsPanelProps {
   onNotify: (msg: string, isError?: boolean) => void;
 }
 
-type SettingsTab = "identity" | "legal" | "account";
+type SettingsTab = "identity" | "notifications" | "legal" | "account";
+
+const DEFAULT_NOTIFICATIONS: NotificationChannelSettings = {
+  whatsappEnabled: true,
+  whatsappFromNumber: "90200",
+  whatsappProvider: "log",
+  whatsappApiUrl: "",
+  whatsappPhoneNumberId: "",
+  whatsappToken: "",
+  whatsappTemplateAr:
+    "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• المرجع: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء الموحد: 90200",
+  emailEnabled: true,
+  emailFromName: "لوا لتأجير السيارات | LUA",
+  emailFromAddress: "reservations@luacar.sa",
+  smtpHost: "",
+  smtpPort: 587,
+  smtpEncryption: "tls",
+  smtpUsername: "",
+  smtpPassword: "",
+  emailSubjectAr: "تأكيد حجزك رقم {reference} — لوا لتأجير السيارات",
+};
 
 export function SiteSettingsPanel({
   user,
@@ -56,6 +81,8 @@ export function SiteSettingsPanel({
   });
 
   const [legal, setLegal] = useState<LegalCmsData | null>(null);
+  const [notifications, setNotifications] =
+    useState<NotificationChannelSettings>(DEFAULT_NOTIFICATIONS);
 
   // Account State
   const [adminName, setAdminName] = useState(user.name);
@@ -70,6 +97,12 @@ export function SiteSettingsPanel({
       .then((s) => {
         if (s.identity) setIdentity(s.identity as typeof identity);
         if (s.legal) setLegal(s.legal as LegalCmsData);
+        if (s.notifications) {
+          setNotifications({
+            ...DEFAULT_NOTIFICATIONS,
+            ...(s.notifications as Partial<NotificationChannelSettings>),
+          });
+        }
       })
       .catch(() => {
         onNotify("تعذر تحميل إعدادات الموقع.", true);
@@ -106,10 +139,11 @@ export function SiteSettingsPanel({
     try {
       await adminApi.updateSettings({
         identity,
+        notifications,
         ...(legal ? { legal } : {}),
       });
       onSavedSettings();
-      onNotify("تم حفظ الهوية والسياسات وتحديث الموقع فورًا.");
+      onNotify("تم حفظ الهوية وإعدادات واتساب 90200 والإيميل والسياسات بنجاح.");
     } catch (err) {
       onNotify(
         err instanceof Error ? err.message : "تعذر حفظ الإعدادات.",
@@ -163,6 +197,7 @@ export function SiteSettingsPanel({
       <div className="rounded-2xl bg-white border border-[#321537]/10 p-3 flex flex-wrap gap-2">
         {[
           { id: "identity", label: "الهوية والشعارات والصور", icon: Globe },
+          { id: "notifications", label: "إشعارات واتساب 90200 والإيميل", icon: Bell },
           { id: "legal", label: "الشروط والأحكام والخصوصية", icon: FileText },
           { id: "account", label: "إعدادات حسابي", icon: KeyRound },
         ].map((t) => {
@@ -332,6 +367,318 @@ export function SiteSettingsPanel({
                   }
                   folder="site"
                 />
+              </div>
+            </div>
+          )}
+
+          {tab === "notifications" && (
+            <div className="rounded-2xl bg-white border border-[#321537]/10 p-6 space-y-6">
+              <div>
+                <h3 className="font-bold text-[#321537] text-base">
+                  الربط التلقائي للواتساب الموحد (90200) وبريد تأكيد الحجز
+                </h3>
+                <p className="text-xs text-[#6c5c71] mt-1 leading-relaxed">
+                  عند تغيير حالة أي طلب حجز إلى <strong className="text-[#321537]">«مؤكد»</strong>، يقوم الباك إند تلقائياً بإرسال رسالة واتساب من الرقم الموحد (90200) إلى رقم جوال العميل وإرسال بريد إلكتروني إلى إيميله المسجل.
+                </p>
+              </div>
+
+              {/* WhatsApp 90200 Config */}
+              <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-sm text-[#321537]">
+                    إعدادات WhatsApp Business API (الرقم الموحد 90200)
+                  </p>
+                  <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={notifications.whatsappEnabled}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappEnabled: e.target.checked,
+                        })
+                      }
+                      className="w-4 h-4 accent-[#823690]"
+                    />
+                    <span>تفعيل الإرسال التلقائي عبر واتساب</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      الرقم المرسل (WhatsApp Number)
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={notifications.whatsappFromNumber}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappFromNumber: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono font-bold"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      مزود الإرسال (Provider)
+                    </label>
+                    <select
+                      value={notifications.whatsappProvider}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappProvider: e.target
+                            .value as NotificationChannelSettings["whatsappProvider"],
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-semibold"
+                    >
+                      <option value="log">وضع التسجيل المحلي (تجهيز الرسالة بدون API فعلي)</option>
+                      <option value="meta_cloud">Meta WhatsApp Cloud API (رسمي)</option>
+                      <option value="webhook">Webhook مخصص (Unifonic / Ultramsg / Wati)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      Phone Number ID (لـ Meta API)
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={notifications.whatsappPhoneNumberId}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappPhoneNumberId: e.target.value,
+                        })
+                      }
+                      placeholder="e.g. 123456789012345"
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block font-bold text-[#321537] mb-1">
+                      رابط Webhook API (إن اخترت مزود مخصص)
+                    </label>
+                    <input
+                      type="url"
+                      dir="ltr"
+                      value={notifications.whatsappApiUrl}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappApiUrl: e.target.value,
+                        })
+                      }
+                      placeholder="https://api.provider.com/whatsapp/send"
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      Bearer Token / API Key
+                    </label>
+                    <input
+                      type="password"
+                      dir="ltr"
+                      value={notifications.whatsappToken}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          whatsappToken: e.target.value,
+                        })
+                      }
+                      placeholder="EAAG..."
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#321537] mb-1">
+                    قالب رسالة تأكيد الطلب للعميل (المتغيرات المتاحة: {"{customer_name}"}، {"{reference}"}، {"{vehicle_name}"}، {"{city}"}، {"{pickup_location}"}، {"{pickup_date}"}، {"{total}"})
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={notifications.whatsappTemplateAr}
+                    onChange={(e) =>
+                      setNotifications({
+                        ...notifications,
+                        whatsappTemplateAr: e.target.value,
+                      })
+                    }
+                    className="w-full rounded-xl border border-[#321537]/15 bg-white p-3 text-xs leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Email / SMTP Config */}
+              <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-sm text-[#321537]">
+                    إعدادات إرسال البريد الإلكتروني التلقائي (SMTP)
+                  </p>
+                  <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={notifications.emailEnabled}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          emailEnabled: e.target.checked,
+                        })
+                      }
+                      className="w-4 h-4 accent-[#823690]"
+                    />
+                    <span>تفعيل إرسال إيميل التأكيد تلقائياً</span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      اسم المرسل
+                    </label>
+                    <input
+                      type="text"
+                      value={notifications.emailFromName}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          emailFromName: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      بريد المرسل
+                    </label>
+                    <input
+                      type="email"
+                      dir="ltr"
+                      value={notifications.emailFromAddress}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          emailFromAddress: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      عنوان الإيميل (Subject)
+                    </label>
+                    <input
+                      type="text"
+                      value={notifications.emailSubjectAr}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          emailSubjectAr: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      SMTP Host (اختياري)
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={notifications.smtpHost}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          smtpHost: e.target.value,
+                        })
+                      }
+                      placeholder="smtp.luacar.sa"
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      SMTP Port & Encryption
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="number"
+                        dir="ltr"
+                        value={notifications.smtpPort}
+                        onChange={(e) =>
+                          setNotifications({
+                            ...notifications,
+                            smtpPort: Number(e.target.value) || 587,
+                          })
+                        }
+                        className="w-24 rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                      />
+                      <select
+                        value={notifications.smtpEncryption}
+                        onChange={(e) =>
+                          setNotifications({
+                            ...notifications,
+                            smtpEncryption: e.target
+                              .value as NotificationChannelSettings["smtpEncryption"],
+                          })
+                        }
+                        className="flex-1 rounded-xl border border-[#321537]/15 bg-white px-2.5 py-2"
+                      >
+                        <option value="tls">TLS</option>
+                        <option value="ssl">SSL</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-bold text-[#321537] mb-1">
+                      SMTP Username
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={notifications.smtpUsername}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          smtpUsername: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+                  <div className="sm:col-span-3">
+                    <label className="block font-bold text-[#321537] mb-1">
+                      SMTP Password (يُحفظ في قاعدة البيانات ولا يظهر للعامة)
+                    </label>
+                    <input
+                      type="password"
+                      dir="ltr"
+                      value={notifications.smtpPassword}
+                      onChange={(e) =>
+                        setNotifications({
+                          ...notifications,
+                          smtpPassword: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           )}

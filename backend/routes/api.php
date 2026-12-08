@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\AdminTranslateController;
 use App\Http\Controllers\Api\AdminUploadController;
 use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AdminVehicleController;
+use App\Http\Controllers\Api\CustomerAuthController;
+use App\Http\Controllers\Api\CustomerBookingController;
 use App\Http\Controllers\Api\PublicApiController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +28,19 @@ Route::prefix('v1')->group(function () {
     Route::post('/coupons/validate', [PublicApiController::class, 'validateCoupon']);
     Route::post('/inquiries', [PublicApiController::class, 'storeInquiry']);
     Route::post('/vehicles/{slug}/reviews', [PublicApiController::class, 'storeReview']);
+
+    // Customer Auth & Bookings
+    Route::post('/customer/register', [CustomerAuthController::class, 'register']);
+    Route::post('/customer/login', [CustomerAuthController::class, 'login']);
+    Route::prefix('customer')->middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [CustomerAuthController::class, 'me']);
+        Route::post('/logout', [CustomerAuthController::class, 'logout']);
+        Route::put('/profile', [CustomerAuthController::class, 'updateProfile']);
+        Route::get('/bookings', [CustomerBookingController::class, 'index']);
+        Route::post('/bookings/draft', [CustomerBookingController::class, 'saveDraft']);
+        Route::post('/bookings', [CustomerBookingController::class, 'store']);
+        Route::post('/bookings/{booking}/cancel', [CustomerBookingController::class, 'cancel']);
+    });
 
     // Admin Authentication
     Route::post('/admin/login', [AdminAuthController::class, 'login']);
@@ -54,7 +69,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/bookings/export', [AdminBookingController::class, 'export']);
             Route::get('/bookings', [AdminBookingController::class, 'index']);
             Route::put('/bookings/{booking}', [AdminBookingController::class, 'update']);
+            Route::post('/bookings/{booking}/resend-notifications', [AdminBookingController::class, 'resendNotifications']);
             Route::delete('/bookings/{booking}', [AdminBookingController::class, 'destroy']);
+        });
+
+        Route::middleware('perm:branch_tasks')->group(function () {
+            Route::get('/branch-tasks', [AdminBookingController::class, 'branchTasks']);
         });
 
         Route::middleware('perm:analytics')->group(function () {
