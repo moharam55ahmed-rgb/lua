@@ -275,15 +275,22 @@ export function Vehicle360Viewer({
   const { isEn } = useLanguage();
   const sketchfabUid = showcase360?.sketchfabUid;
   const parsedVideo = parseVideoSource(showcase360?.videoUrl);
-  const has3d = Boolean(sketchfabUid);
-  const hasVideo = Boolean(parsedVideo);
-  const defaultMode: ViewerMode =
-    hasVideo && (showcase360?.displayMode === "video" || !has3d)
-      ? "video"
-      : "exterior";
+  const activeDisplayMode = showcase360?.displayMode ?? "photos";
+  const show3d = activeDisplayMode === "3d" && Boolean(sketchfabUid);
+  const showVideo = activeDisplayMode === "video" && Boolean(parsedVideo);
+  const defaultMode: ViewerMode = showVideo
+    ? "video"
+    : show3d
+    ? "exterior"
+    : "gallery";
 
   const [mode, setMode] = useState<ViewerMode>(defaultMode);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const galleryDragRef = useRef<{ active: boolean; startX: number }>({
+    active: false,
+    startX: 0,
+  });
+  const [galleryDragging, setGalleryDragging] = useState(false);
 
   useEffect(() => {
     setMode(defaultMode);
@@ -335,7 +342,13 @@ export function Vehicle360Viewer({
   } | null>(null);
 
   const hasInterior = Boolean(showcase360?.interior);
-  const currentGallery = gallery[galleryIndex] ?? gallery[0];
+  const currentGallery = gallery[galleryIndex] ??
+    gallery[0] ?? {
+      src: studioImage,
+      alt: studioAlt,
+      caption: vehicleName,
+      kind: "studio" as const,
+    };
   const currentAmbient =
     AMBIENT_MOODS.find((m) => m.id === ambientMood) ?? AMBIENT_MOODS[0];
 
@@ -364,10 +377,11 @@ export function Vehicle360Viewer({
     return () => observer.disconnect();
   }, []);
 
-  // Initialize Sketchfab Viewer API lazily only when 3D view is visible
+  // Initialize Sketchfab Viewer API lazily only when 3D showcase is active and visible
   useEffect(() => {
     if (
       !inView ||
+      !show3d ||
       mode !== "exterior" ||
       !sketchfabUid ||
       useFallbackEmbed ||
@@ -520,7 +534,7 @@ export function Vehicle360Viewer({
     return () => {
       cancelled = true;
     };
-  }, [inView, mode, sketchfabUid, useFallbackEmbed]);
+  }, [inView, show3d, mode, sketchfabUid, useFallbackEmbed]);
 
   const moveCameraPreset = useCallback((preset: PresetId) => {
     const api = apiRef.current;
@@ -633,6 +647,36 @@ export function Vehicle360Viewer({
     }
   }, [hasInterior]);
 
+  // Horizontal drag / swipe rotation across multi-angle gallery photos
+  const stepGalleryAngle = (delta: number) => {
+    if (gallery.length <= 1) return;
+    setGalleryIndex((i) => (i + delta + gallery.length) % gallery.length);
+  };
+
+  const handleGalleryPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (gallery.length <= 1) return;
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    galleryDragRef.current = { active: true, startX: e.clientX };
+    setGalleryDragging(true);
+  };
+
+  const handleGalleryPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!galleryDragRef.current.active || gallery.length <= 1) return;
+    const dx = e.clientX - galleryDragRef.current.startX;
+    if (Math.abs(dx) >= 65) {
+      stepGalleryAngle(dx > 0 ? -1 : 1);
+      galleryDragRef.current.startX = e.clientX;
+    }
+  };
+
+  const handleGalleryPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!galleryDragRef.current.active) return;
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
+    galleryDragRef.current.active = false;
+    setGalleryDragging(false);
+  };
+
   // Interior pan handlers (active only when zoomed in)
   const handleInteriorPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (mode !== "interior" || !interiorZoomed) return;
@@ -680,7 +724,7 @@ export function Vehicle360Viewer({
         <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 bg-[#120616]/90 border-b border-white/10 backdrop-blur-md">
           {/* Mode Pill Switcher */}
           <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#1b0b20] text-white border border-white/12 shadow-md">
-            {hasVideo && (
+            {showVideo && (
               <button
                 type="button"
                 onClick={() => setMode("video")}
@@ -696,7 +740,7 @@ export function Vehicle360Viewer({
               </button>
             )}
 
-            {(has3d || !hasVideo) && (
+            {show3d && (
               <button
                 type="button"
                 onClick={() => setMode("exterior")}
@@ -1041,7 +1085,7 @@ export function Vehicle360Viewer({
         </div>
 
         {/* Viewport: REAL VEHICLE VIDEO */}
-        {mode === "video" && parsedVideo && (
+        {mode === "video" && showVideo && parsedVideo && (
           <div className="relative h-[340px] sm:h-[415px] lg:h-[465px] w-full bg-[#0d0510] flex items-center justify-center">
             {parsedVideo.kind === "iframe" ? (
               <iframe
@@ -1127,15 +1171,33 @@ export function Vehicle360Viewer({
 
         {/* Viewport: PHOTO GALLERY */}
         {mode === "gallery" && (
-          <div className="relative h-[340px] sm:h-[415px] lg:h-[465px] flex items-center justify-center pb-11 sm:pb-12">
+          <div
+            onPointerDown={handleGalleryPointerDown}
+            onPointerMove={handleGalleryPointerMove}
+            onPointerUp={handleGalleryPointerUp}
+            onPointerCancel={handleGalleryPointerUp}
+            style={{ touchAction: "pan-y" }}
+            className={cn(
+              "relative h-[340px] sm:h-[415px] lg:h-[465px] flex items-center justify-center pb-11 sm:pb-12 select-none",
+              gallery.length > 1 &&
+                (galleryDragging ? "cursor-grabbing" : "cursor-grab")
+            )}
+          >
+            {currentGallery.kind === "studio" && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-12 bottom-16 h-16 rounded-full bg-radial from-white/15 via-white/5 to-transparent blur-xl"
+              />
+            )}
             <Image
               src={currentGallery.src}
               alt={currentGallery.alt}
               width={1536}
               height={1024}
+              draggable={false}
               sizes="(max-width: 1023px) 100vw, 1000px"
               className={cn(
-                "w-full h-full max-h-[340px] sm:max-h-[370px]",
+                "relative z-[1] w-full h-full max-h-[340px] sm:max-h-[370px] pointer-events-none",
                 currentGallery.kind === "studio"
                   ? "object-contain p-5 sm:p-8 drop-shadow-[0_14px_20px_rgba(0,0,0,0.6)]"
                   : "object-contain px-4"
@@ -1146,11 +1208,7 @@ export function Vehicle360Viewer({
               <>
                 <button
                   type="button"
-                  onClick={() =>
-                    setGalleryIndex((i) =>
-                      i === 0 ? gallery.length - 1 : i - 1
-                    )
-                  }
+                  onClick={() => stepGalleryAngle(-1)}
                   aria-label={isEn ? "Previous photo" : "الصورة السابقة"}
                   className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/92 text-[#321537] shadow-lg hover:bg-[#f9cc10] transition-colors cursor-pointer"
                 >
@@ -1158,11 +1216,7 @@ export function Vehicle360Viewer({
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setGalleryIndex((i) =>
-                      i === gallery.length - 1 ? 0 : i + 1
-                    )
-                  }
+                  onClick={() => stepGalleryAngle(1)}
                   aria-label={isEn ? "Next photo" : "الصورة التالية"}
                   className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/92 text-[#321537] shadow-lg hover:bg-[#f9cc10] transition-colors cursor-pointer"
                 >
@@ -1175,6 +1229,12 @@ export function Vehicle360Viewer({
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-[#16091a]/88 text-white backdrop-blur-sm">
                 {currentGallery.caption}
               </span>
+              {gallery.length > 1 && (
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-[#16091a]/75 text-white/80 backdrop-blur-sm">
+                  <span aria-hidden="true">↔</span>
+                  {isEn ? "Drag or tap angles" : "اسحب للتدوير بين الزوايا"}
+                </span>
+              )}
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#16091a]/88 text-white backdrop-blur-sm">
                 {galleryIndex + 1} / {gallery.length}
               </span>
@@ -1186,7 +1246,7 @@ export function Vehicle360Viewer({
       {/* Compact Overlapping Bottom Thumbnail Strip */}
       <div className="relative z-20 -mt-7 sm:-mt-8 px-4 flex justify-center">
         <div className="inline-flex items-center gap-2 p-1.5 sm:p-2 rounded-[14px] bg-white/95 backdrop-blur-md border border-[rgba(50,21,55,0.12)] shadow-[0_14px_38px_-14px_rgba(30,10,34,0.35)] overflow-x-auto max-w-full">
-          {hasVideo && (
+          {showVideo && (
             <button
               type="button"
               onClick={() => setMode("video")}
@@ -1206,7 +1266,7 @@ export function Vehicle360Viewer({
           )}
 
           {/* Interactive 3D 360° Tile */}
-          {(has3d || !hasVideo) && (
+          {show3d && (
             <button
               type="button"
               onClick={() => setMode("exterior")}

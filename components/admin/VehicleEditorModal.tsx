@@ -135,9 +135,9 @@ export function VehicleEditorModal({
   const [interiorImage, setInteriorImage] = useState("");
   const [gallery, setGallery] = useState<GalleryDraft[]>([]);
 
-  // 3D Showcase & Vehicle Video
+  // Showcase Mode (Photos, Video, or 3D)
   const videoInputRef = useRef<HTMLInputElement>(null);
-  const [displayMode, setDisplayMode] = useState<"3d" | "video">("3d");
+  const [displayMode, setDisplayMode] = useState<"photos" | "video" | "3d">("photos");
   const [sketchfabUid, setSketchfabUid] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [uploadingVideo, setUploadingVideo] = useState(false);
@@ -218,10 +218,11 @@ export function VehicleEditorModal({
 
       const savedUid = v.showcase360?.sketchfabUid || "";
       const savedVideo = v.showcase360?.videoUrl || "";
-      const savedMode =
-        v.showcase360?.displayMode === "video" || (savedVideo && !savedUid)
-          ? "video"
-          : "3d";
+      const rawMode = v.showcase360?.displayMode;
+      const savedMode: "photos" | "video" | "3d" =
+        rawMode === "photos" || rawMode === "video" || rawMode === "3d"
+          ? rawMode
+          : "photos";
       setDisplayMode(savedMode);
       setSketchfabUid(savedUid);
       setVideoUrl(savedVideo);
@@ -276,7 +277,7 @@ export function VehicleEditorModal({
       setImage("");
       setInteriorImage("");
       setGallery([]);
-      setDisplayMode("3d");
+      setDisplayMode("photos");
       setSketchfabUid("");
       setVideoUrl("");
       setVideoError(null);
@@ -551,7 +552,7 @@ export function VehicleEditorModal({
     { id: "basic", label: "الأساسية والأسعار", icon: Car },
     { id: "specs", label: "المواصفات والمميزات", icon: Settings2 },
     { id: "gallery", label: "الصور والمعرض", icon: ImageIcon },
-    { id: "3d", label: "العرض التفاعلي (3D / فيديو)", icon: Box },
+    { id: "3d", label: "العرض (صور / فيديو / 3D)", icon: Box },
     { id: "seo", label: "الظهور في جوجل (SEO)", icon: Globe },
   ];
 
@@ -1142,41 +1143,36 @@ export function VehicleEditorModal({
 
           {tab === "3d" && (
             <div className="space-y-5">
-              {/* Showcase Type Chooser: 3D Model vs Real Video */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Showcase Type Chooser: Photos vs Video vs 3D */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
                   type="button"
-                  onClick={() => setDisplayMode("3d")}
+                  onClick={() => setDisplayMode("photos")}
                   className={`flex items-start gap-3 p-4 rounded-2xl border text-start transition-all cursor-pointer ${
-                    displayMode === "3d"
+                    displayMode === "photos"
                       ? "bg-[#321537] text-white border-[#321537] shadow-md"
                       : "bg-[#faf8fc] text-[#321537] border-[#321537]/12 hover:border-[#823690]"
                   }`}
                 >
                   <div
                     className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
-                      displayMode === "3d"
+                      displayMode === "photos"
                         ? "bg-[#f9cc10] text-[#321537]"
                         : "bg-white text-[#823690] border border-[#321537]/10"
                     }`}
                   >
-                    <Box className="w-5 h-5" />
+                    <ImageIcon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-sm flex items-center gap-2">
-                      <span>عرض مجسم 3D تفاعلي</span>
-                      {previewUid && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
-                          مفعّل
-                        </span>
-                      )}
+                      <span>عرض الصور والمعرض</span>
                     </p>
                     <p
                       className={`text-[11px] mt-0.5 leading-relaxed ${
-                        displayMode === "3d" ? "text-white/80" : "text-[#6c5c71]"
+                        displayMode === "photos" ? "text-white/80" : "text-[#6c5c71]"
                       }`}
                     >
-                      يتيح للعميل تدوير السيارة 360° وتقريب التفاصيل وتغيير اللون
+                      يعرض صور السيارة والمقصورة الداخلية للعميل بدلاً من الـ 3D
                     </p>
                   </div>
                 </button>
@@ -1201,10 +1197,10 @@ export function VehicleEditorModal({
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-sm flex items-center gap-2">
-                      <span>عرض فيديو حقيقي للسيارة</span>
+                      <span>عرض فيديو للسيارة</span>
                       {videoPreview && (
                         <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
-                          مضاف
+                          محفوظ
                         </span>
                       )}
                     </p>
@@ -1213,13 +1209,84 @@ export function VehicleEditorModal({
                         displayMode === "video" ? "text-white/80" : "text-[#6c5c71]"
                       }`}
                     >
-                      ارفع فيديو تصوير للسيارة من جهازك أو أضف رابط يوتيوب / MP4 بدل الـ 3D
+                      ارفع فيديو تصوير أو رابط يوتيوب / MP4 بدل الـ 3D
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDisplayMode("3d")}
+                  className={`flex items-start gap-3 p-4 rounded-2xl border text-start transition-all cursor-pointer ${
+                    displayMode === "3d"
+                      ? "bg-[#321537] text-white border-[#321537] shadow-md"
+                      : "bg-[#faf8fc] text-[#321537] border-[#321537]/12 hover:border-[#823690]"
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                      displayMode === "3d"
+                        ? "bg-[#f9cc10] text-[#321537]"
+                        : "bg-white text-[#823690] border border-[#321537]/10"
+                    }`}
+                  >
+                    <Box className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm flex items-center gap-2">
+                      <span>عرض مجسم 3D تفاعلي</span>
+                      {previewUid && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
+                          محفوظ
+                        </span>
+                      )}
+                    </p>
+                    <p
+                      className={`text-[11px] mt-0.5 leading-relaxed ${
+                        displayMode === "3d" ? "text-white/80" : "text-[#6c5c71]"
+                      }`}
+                    >
+                      يتيح للعميل تدوير السيارة 360° وتقريب التفاصيل
                     </p>
                   </div>
                 </button>
               </div>
 
-              {displayMode === "video" ? (
+              {displayMode === "photos" ? (
+                <div className="p-5 rounded-2xl bg-[#faf8fc] border border-[#321537]/12 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-[#321537]">
+                        العرض الحالي للعميل: الصور والمعرض ({gallery.length} صورة)
+                      </p>
+                      <p className="text-xs text-[#6c5c71] mt-1 leading-relaxed">
+                        ستظهر للعميل الصور الرئيسية ومعرض الصور والمقصورة الداخلية فقط بدون تحميل مجسم 3D.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setTab("gallery")}
+                      className="px-4 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold hover:bg-[#491e52] cursor-pointer"
+                    >
+                      تعديل الصور والمعرض
+                    </button>
+                  </div>
+                  {previewUid && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
+                      <span>
+                        مجسم 3D محفوظ وجاهز لهذه السيارة — يمكنك إعادة تفعيله في أي وقت بالضغط على خيار «عرض مجسم 3D تفاعلي».
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDisplayMode("3d")}
+                        className="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        تفعيل الـ 3D
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : displayMode === "video" ? (
                 <div className="space-y-4">
                   <div className="p-4 rounded-2xl bg-gradient-to-l from-[#321537] to-[#4b1f53] text-white flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1 max-w-xl">

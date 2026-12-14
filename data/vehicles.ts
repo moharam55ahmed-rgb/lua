@@ -68,6 +68,12 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/mercedes-s-class/rear.webp",
+        alt: "سيارة مرسيدس S-Class سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
+        kind: "studio",
+      },
+      {
         src: "/images/cars/360/mercedes-s-class/interior.webp",
         alt: "المقصورة الداخلية لسيارة مرسيدس S-Class",
         caption: "المقصورة الداخلية",
@@ -80,6 +86,7 @@ export const VEHICLES: Vehicle[] = [
       front34: "/images/cars/mercedes-s-class.webp",
       side: "/images/cars/360/mercedes-s-class/side.webp",
       rear34: "/images/cars/360/mercedes-s-class/rear-34.webp",
+      rear: "/images/cars/360/mercedes-s-class/rear.webp",
       interior: "/images/cars/360/mercedes-s-class/interior.webp",
     },
   },
@@ -144,6 +151,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/bmw-5-series/rear-34.webp",
+        alt: "سيارة بي إم دبليو الفئة الخامسة سوداء — الزاوية الخلفية",
+        caption: "الزاوية الخلفية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/bmw-5-series/rear.webp",
+        alt: "سيارة بي إم دبليو الفئة الخامسة سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
+        kind: "studio",
+      },
+      {
         src: "/images/cars/360/bmw-5-series/interior.webp",
         alt: "المقصورة الداخلية لسيارة BMW 5 Series",
         caption: "المقصورة الداخلية",
@@ -155,6 +174,8 @@ export const VEHICLES: Vehicle[] = [
       front: "/images/cars/360/bmw-5-series/front.webp",
       front34: "/images/cars/bmw-5-series.webp",
       side: "/images/cars/360/bmw-5-series/side.webp",
+      rear34: "/images/cars/360/bmw-5-series/rear-34.webp",
+      rear: "/images/cars/360/bmw-5-series/rear.webp",
       interior: "/images/cars/360/bmw-5-series/interior.webp",
     },
   },
@@ -219,6 +240,18 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/gmc-yukon/rear-34.webp",
+        alt: "سيارة جي إم سي يوكن سوداء — الزاوية الخلفية",
+        caption: "الزاوية الخلفية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/gmc-yukon/rear.webp",
+        alt: "سيارة جي إم سي يوكن سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
+        kind: "studio",
+      },
+      {
         src: "/images/cars/360/gmc-yukon/interior.webp",
         alt: "المقصورة الداخلية لسيارة GMC Yukon Denali",
         caption: "المقصورة الداخلية",
@@ -230,6 +263,8 @@ export const VEHICLES: Vehicle[] = [
       front: "/images/cars/360/gmc-yukon/front.webp",
       front34: "/images/cars/gmc-yukon.webp",
       side: "/images/cars/360/gmc-yukon/side.webp",
+      rear34: "/images/cars/360/gmc-yukon/rear-34.webp",
+      rear: "/images/cars/360/gmc-yukon/rear.webp",
       interior: "/images/cars/360/gmc-yukon/interior.webp",
     },
   },
@@ -389,6 +424,12 @@ export const VEHICLES: Vehicle[] = [
         kind: "studio",
       },
       {
+        src: "/images/cars/360/bmw-7-series/rear.webp",
+        alt: "سيارة بي إم دبليو الفئة السابعة — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
+        kind: "studio",
+      },
+      {
         src: "/images/cars/360/bmw-7-series/interior.webp",
         alt: "المقصورة الداخلية لسيارة BMW 7 Series",
         caption: "المقصورة الداخلية",
@@ -401,6 +442,7 @@ export const VEHICLES: Vehicle[] = [
       front34: "/images/cars/bmw-7-series.webp",
       side: "/images/cars/360/bmw-7-series/side.webp",
       rear34: "/images/cars/360/bmw-7-series/rear-34.webp",
+      rear: "/images/cars/360/bmw-7-series/rear.webp",
       interior: "/images/cars/360/bmw-7-series/interior.webp",
     },
   },
@@ -449,7 +491,25 @@ export const VEHICLES: Vehicle[] = [
       {
         src: "/images/cars/chevrolet-tahoe.webp",
         alt: "سيارة شفروليه تاهو سوداء — منظر أمامي جانبي",
-        caption: "الشكل الخارجي",
+        caption: "منظر أمامي جانبي",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/chevrolet-tahoe/front.webp",
+        alt: "سيارة شفروليه تاهو سوداء — الواجهة الأمامية",
+        caption: "الواجهة الأمامية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/chevrolet-tahoe/rear-34.webp",
+        alt: "سيارة شفروليه تاهو سوداء — الزاوية الخلفية",
+        caption: "الزاوية الخلفية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/chevrolet-tahoe/rear.webp",
+        alt: "سيارة شفروليه تاهو سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
         kind: "studio",
       },
       {
@@ -461,7 +521,10 @@ export const VEHICLES: Vehicle[] = [
     ],
     showcase360: {
       sketchfabUid: "0daeaf28a0134fcaaa11eb98e190ee51",
+      front: "/images/cars/360/chevrolet-tahoe/front.webp",
       front34: "/images/cars/chevrolet-tahoe.webp",
+      rear34: "/images/cars/360/chevrolet-tahoe/rear-34.webp",
+      rear: "/images/cars/360/chevrolet-tahoe/rear.webp",
       interior: "/images/cars/360/chevrolet-tahoe/interior.webp",
     },
   },
@@ -510,7 +573,13 @@ export const VEHICLES: Vehicle[] = [
       {
         src: "/images/cars/lexus-es-250.webp",
         alt: "سيارة لكزس ES 250 سوداء — منظر أمامي جانبي",
-        caption: "الشكل الخارجي",
+        caption: "منظر أمامي جانبي",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/lexus-es-250/front.webp",
+        alt: "سيارة لكزس ES 250 سوداء — الواجهة الأمامية",
+        caption: "الواجهة الأمامية",
         kind: "studio",
       },
       {
@@ -522,6 +591,7 @@ export const VEHICLES: Vehicle[] = [
     ],
     showcase360: {
       sketchfabUid: "71e1a01dd61343cda07cb02fb55bbd9d",
+      front: "/images/cars/360/lexus-es-250/front.webp",
       front34: "/images/cars/lexus-es-250.webp",
       interior: "/images/cars/360/lexus-es-250/interior.webp",
     },
@@ -571,7 +641,13 @@ export const VEHICLES: Vehicle[] = [
       {
         src: "/images/cars/ford-taurus.webp",
         alt: "سيارة فورد توروس سوداء — منظر أمامي جانبي",
-        caption: "الشكل الخارجي",
+        caption: "منظر أمامي جانبي",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/ford-taurus/front.webp",
+        alt: "سيارة فورد توروس سوداء — الواجهة الأمامية",
+        caption: "الواجهة الأمامية",
         kind: "studio",
       },
       {
@@ -583,6 +659,7 @@ export const VEHICLES: Vehicle[] = [
     ],
     showcase360: {
       sketchfabUid: "068f77710c214093aa91c31c34445e4d",
+      front: "/images/cars/360/ford-taurus/front.webp",
       front34: "/images/cars/ford-taurus.webp",
       interior: "/images/cars/360/ford-taurus/interior.webp",
     },
@@ -632,7 +709,25 @@ export const VEHICLES: Vehicle[] = [
       {
         src: "/images/cars/mercedes-vito.webp",
         alt: "سيارة مرسيدس فيتو فان سوداء — منظر أمامي جانبي",
-        caption: "الشكل الخارجي",
+        caption: "منظر أمامي جانبي",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/mercedes-vito/front.webp",
+        alt: "سيارة مرسيدس فيتو فان سوداء — الواجهة الأمامية",
+        caption: "الواجهة الأمامية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/mercedes-vito/rear-34.webp",
+        alt: "سيارة مرسيدس فيتو فان سوداء — الزاوية الخلفية",
+        caption: "الزاوية الخلفية",
+        kind: "studio",
+      },
+      {
+        src: "/images/cars/360/mercedes-vito/rear.webp",
+        alt: "سيارة مرسيدس فيتو فان سوداء — الواجهة الخلفية",
+        caption: "الواجهة الخلفية",
         kind: "studio",
       },
       {
@@ -644,7 +739,10 @@ export const VEHICLES: Vehicle[] = [
     ],
     showcase360: {
       sketchfabUid: "631d3b92b755434a825af88284ef2afe",
+      front: "/images/cars/360/mercedes-vito/front.webp",
       front34: "/images/cars/mercedes-vito.webp",
+      rear34: "/images/cars/360/mercedes-vito/rear-34.webp",
+      rear: "/images/cars/360/mercedes-vito/rear.webp",
       interior: "/images/cars/360/mercedes-vito/interior.webp",
     },
   },

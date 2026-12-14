@@ -358,7 +358,16 @@ export function CompareContent() {
                       className="lua-btn lua-btn--ghost lua-btn--sm w-full"
                     >
                       <RotateCw className="w-3.5 h-3.5 text-[#823690]" aria-hidden="true" />
-                      <span>{isEn ? "360° View" : "عرض 360°"}</span>
+                      <span>
+                        {vehicle.showcase360?.displayMode === "3d" &&
+                        vehicle.showcase360?.sketchfabUid
+                          ? isEn
+                            ? "360° View"
+                            : "عرض 360°"
+                          : isEn
+                          ? "Details"
+                          : "التفاصيل"}
+                      </span>
                     </Link>
                     <Link
                       href={`/booking?vehicle=${vehicle.slug}`}

@@ -6,6 +6,7 @@ import {
   Box,
   Edit3,
   ExternalLink,
+  Image as ImageIcon,
   Plus,
   Search,
   Trash2,
@@ -166,8 +167,9 @@ export function VehiclesPanel({
           const avail = AVAILABILITY_META[v.availability];
           const has3d = Boolean(v.showcase360?.sketchfabUid);
           const hasVideo = Boolean(v.showcase360?.videoUrl);
-          const prefersVideo =
-            hasVideo && (v.showcase360?.displayMode === "video" || !has3d);
+          const activeMode = v.showcase360?.displayMode ?? "photos";
+          const isActive3d = activeMode === "3d" && has3d;
+          const isActiveVideo = activeMode === "video" && hasVideo;
 
           return (
             <article
@@ -194,24 +196,26 @@ export function VehiclesPanel({
                 <div className="absolute top-3 end-3">
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      has3d || hasVideo
+                      isActive3d || isActiveVideo
                         ? "bg-[#321537] text-[#f9cc10]"
-                        : "bg-slate-200 text-slate-600"
+                        : "bg-white/90 text-[#321537] border border-[#321537]/15"
                     }`}
                   >
-                    {prefersVideo ? (
+                    {isActiveVideo ? (
                       <Video className="w-3 h-3" />
-                    ) : (
+                    ) : isActive3d ? (
                       <Box className="w-3 h-3" />
+                    ) : (
+                      <ImageIcon className="w-3 h-3" />
                     )}
                     <span>
-                      {has3d && hasVideo
-                        ? "3D + فيديو"
-                        : hasVideo
+                      {isActiveVideo
                         ? "فيديو"
+                        : isActive3d
+                        ? "3D مفعّل"
                         : has3d
-                        ? "3D تفاعلي"
-                        : "صور فقط"}
+                        ? "صور (3D محفوظ)"
+                        : "صور"}
                     </span>
                   </span>
                 </div>

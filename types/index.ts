@@ -46,7 +46,7 @@ export interface VehicleReview {
 export interface VehicleShowcase360 {
   sketchfabUid?: string;
   videoUrl?: string;
-  displayMode?: "3d" | "video";
+  displayMode?: "photos" | "video" | "3d";
   front?: string;
   front34?: string;
   side?: string;

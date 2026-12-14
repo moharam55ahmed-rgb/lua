@@ -21,6 +21,7 @@ import {
   Star,
   Tag,
   UserCheck,
+  Video,
 } from "lucide-react";
 import { FLEET_CATEGORIES } from "@/data/site";
 import type { FleetCategoryId, Service, Vehicle } from "@/types";
@@ -605,14 +606,28 @@ export function HomeClient() {
                 >
                   <div className="lua-car__media">
                     <div className="absolute top-3 end-3 z-10 flex items-center gap-1.5">
-                      <Link
-                        href={`/fleet/${vehicle.slug}`}
-                        title={isEn ? "360° View" : "عرض 360°"}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#321537]/90 text-[#f9cc10] backdrop-blur-xs hover:bg-[#321537] transition-colors"
-                      >
-                        <RotateCw className="w-3 h-3" aria-hidden="true" />
-                        <span>360°</span>
-                      </Link>
+                      {vehicle.showcase360?.displayMode === "3d" &&
+                        vehicle.showcase360?.sketchfabUid && (
+                          <Link
+                            href={`/fleet/${vehicle.slug}`}
+                            title={isEn ? "360° View" : "عرض 360°"}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#321537]/90 text-[#f9cc10] backdrop-blur-xs hover:bg-[#321537] transition-colors"
+                          >
+                            <RotateCw className="w-3 h-3" aria-hidden="true" />
+                            <span>360°</span>
+                          </Link>
+                        )}
+                      {vehicle.showcase360?.displayMode === "video" &&
+                        vehicle.showcase360?.videoUrl && (
+                          <Link
+                            href={`/fleet/${vehicle.slug}`}
+                            title={isEn ? "Vehicle Video" : "فيديو السيارة"}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#321537]/90 text-[#f9cc10] backdrop-blur-xs hover:bg-[#321537] transition-colors"
+                          >
+                            <Video className="w-3 h-3" aria-hidden="true" />
+                            <span>{isEn ? "Video" : "فيديو"}</span>
+                          </Link>
+                        )}
                       <button
                         type="button"
                         onClick={() => toggle(vehicle.slug)}

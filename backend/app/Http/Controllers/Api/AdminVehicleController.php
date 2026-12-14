@@ -139,10 +139,10 @@ class AdminVehicleController extends Controller
         } else {
             unset($showcase['videoUrl']);
         }
-        $displayMode = (string) ($showcase['displayMode'] ?? '3d');
-        $showcase['displayMode'] = in_array($displayMode, ['3d', 'video'], true)
+        $displayMode = (string) ($showcase['displayMode'] ?? 'photos');
+        $showcase['displayMode'] = in_array($displayMode, ['photos', 'video', '3d'], true)
             ? $displayMode
-            : '3d';
+            : 'photos';
         $showcase['front34'] = $data['image'];
 
         $gallery = $data['gallery'] ?? [];
