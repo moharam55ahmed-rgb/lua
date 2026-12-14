@@ -126,3 +126,26 @@
 .lua-admin-dark .lua-invoice-paper [class*="border-\[\#321537\]"] {
   border-color: rgba(50, 21, 55, 0.14) !important;
 }
+
+/* Flush dark scrollbar for the Admin Sidebar */
+.lua-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.lua-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.lua-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lua-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.lua-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(249, 204, 16, 0.45);
+}

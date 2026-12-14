@@ -442,7 +442,7 @@ export function AdminDashboardApp() {
             : "max-lg:translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="p-5 space-y-5 overflow-y-auto">
+        <div className="flex-1 min-h-0 p-5 space-y-5 overflow-y-auto lua-sidebar-scroll">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-white/10 border border-[#f9cc10]/30 p-1.5 flex items-center justify-center shrink-0">
@@ -505,7 +505,7 @@ export function AdminDashboardApp() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-white/10 space-y-2.5">
+        <div className="p-4 border-t border-white/10 space-y-2.5 shrink-0">
           <div className="px-3 py-2 rounded-xl bg-white/6 text-xs">
             <p className="font-bold text-white truncate">{user.name}</p>
             <p className="text-[11px] text-white/60 truncate" dir="ltr">
