@@ -14,7 +14,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
-import { adminApi } from "@/lib/api";
+import { API_BASE_URL, adminApi } from "@/lib/api";
 import { DEFAULT_BOOKING_PRICING } from "@/components/SiteDataProvider";
 import type {
   BookingAddonConfig,
@@ -551,18 +551,18 @@ export function PaymentsPanel({
         </form>
       ) : (
         <form onSubmit={handleSaveGateways} className="space-y-5">
-          {/* Architecture Explainer */}
+          {/* Payments Overview */}
           <div className="rounded-2xl bg-gradient-to-l from-[#321537] to-[#471c4f] text-white p-5 flex items-start gap-3.5">
             <Info className="w-5 h-5 text-[#f9cc10] shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs leading-relaxed">
               <p className="font-bold text-sm text-[#f9cc10]">
-                ربط بوابات الدفع والتقسيط مباشرة من لوحة التحكم (في قاعدة البيانات — وليس ملف JSON)
+                إدارة بوابات الدفع والتقسيط المعتمدة في الموقع
               </p>
               <p className="text-white/85">
-                تُحفظ مفاتيح الربط (Public Key / Secret Key / Merchant Code) وإعدادات
-                التفعيل ووضع التشغيل (تجريبي Sandbox أو فعلي Live) في قاعدة بيانات
-                Laravel، وتُخفى المفاتيح السرية تلقائيًا عن واجهة العميل، بينما ينعكس
-                التفعيل/الإيقاف والنصوص فورًا على صفحة الحجز.
+                أضف بيانات الربط الخاصة بحسابك في كل بوابة وحدد وضع التشغيل (تجربة أو تشغيل فعلي)، وتظهر البوابات المفعّلة للعملاء في صفحة الحجز فوراً.
+              </p>
+              <p className="text-[#f9cc10]/95 font-semibold pt-1">
+                دورة الحالة التلقائية: عند نجاح الدفع يتحول الحجز تلقائيًا إلى «مؤكد + مدفوع ✅» مع إرسال رسالة واتساب 90200 والإيميل للعميل، ويُغلق كـ «مكتمل» عند استلام السيارة في الفرع.
               </p>
             </div>
           </div>
@@ -617,8 +617,8 @@ export function PaymentsPanel({
                         }
                         className="w-full rounded-xl border border-[#321537]/15 px-3 py-2 text-xs font-semibold bg-white"
                       >
-                        <option value="sandbox">وضع الاختبار (Sandbox)</option>
-                        <option value="live">تشغيل فعلي (Live Production)</option>
+                        <option value="sandbox">وضع التجربة (للاختبار)</option>
+                        <option value="live">التشغيل الفعلي (مباشر)</option>
                       </select>
                     </div>
 
@@ -729,6 +729,19 @@ export function PaymentsPanel({
                         value={gw.subEn}
                         onChange={(e) => updateGw(idx, { subEn: e.target.value })}
                         className="w-full rounded-xl border border-[#321537]/15 px-3 py-2 text-xs"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="block text-[11px] font-bold text-[#321537] mb-1">
+                        رابط إشعارات الدفع التلقائي (يُنسخ في حساب البوابة)
+                      </label>
+                      <input
+                        type="text"
+                        readOnly
+                        dir="ltr"
+                        value={`${API_BASE_URL}/payments/webhook/${gw.id}`}
+                        onClick={(e) => e.currentTarget.select()}
+                        className="w-full rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-3 py-2 text-[11px] font-mono text-[#6c5c71]"
                       />
                     </div>
                   </div>

@@ -45,6 +45,8 @@ export interface VehicleReview {
 
 export interface VehicleShowcase360 {
   sketchfabUid?: string;
+  videoUrl?: string;
+  displayMode?: "3d" | "video";
   front?: string;
   front34?: string;
   side?: string;
@@ -643,6 +645,9 @@ export interface BookingRecord {
   withChauffeur: boolean;
   addons: BookingAddonRecord[];
   paymentMethod: string;
+  paymentStatus?: "unpaid" | "pending" | "paid" | "failed" | "refunded";
+  paymentGateway?: string | null;
+  paymentTransactionId?: string | null;
   subtotal: number;
   couponCode?: string | null;
   discountAmount?: number;
@@ -664,6 +669,8 @@ export interface BookingRecord {
   adminNotes?: string | null;
   abandonedAt?: string | null;
   confirmedAt?: string | null;
+  paidAt?: string | null;
+  returnedAt?: string | null;
   notificationLog?: BookingNotificationEntry[];
   createdAt?: string;
 }

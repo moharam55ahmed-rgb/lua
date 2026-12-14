@@ -11,8 +11,8 @@ class AdminUploadController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => 'required|file|mimes:jpg,jpeg,png,webp,svg|max:8192',
-            'folder' => 'nullable|string|in:cars,services,brands,site,general',
+            'file' => 'required|file|mimes:jpg,jpeg,png,webp,svg,mp4,webm,mov,m4v|max:51200',
+            'folder' => 'nullable|string|in:cars,videos,services,brands,site,general',
         ]);
 
         $folder = $request->input('folder', 'general');

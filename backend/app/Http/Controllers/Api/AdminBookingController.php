@@ -428,16 +428,24 @@ XML;
         $data = $request->validate([
             'status' => 'required|string|in:abandoned,pending,confirmed,completed,cancelled',
             'handover_status' => 'nullable|string|in:pending,preparing,ready,handed_over,returned',
+            'payment_status' => 'nullable|string|in:unpaid,pending,paid,failed,refunded',
             'assigned_branch' => 'nullable|string|max:255',
             'admin_notes' => 'nullable|string|max:2000',
         ]);
 
         $previousStatus = $booking->status;
         $nextStatus = $data['status'];
+        $nextHandover = $data['handover_status'] ?? $booking->handover_status ?? 'pending';
+
+        // Close out as completed & record return timestamp when vehicle is returned or marked completed
+        if ($nextHandover === 'returned' || $nextStatus === 'completed') {
+            $nextStatus = 'completed';
+            $nextHandover = 'returned';
+        }
 
         $updatePayload = [
             'status' => $nextStatus,
-            'handover_status' => $data['handover_status'] ?? $booking->handover_status ?? 'pending',
+            'handover_status' => $nextHandover,
             'assigned_branch' => array_key_exists('assigned_branch', $data)
                 ? ($data['assigned_branch'] ?: $booking->assigned_branch)
                 : $booking->assigned_branch,
@@ -446,9 +454,20 @@ XML;
                 : $booking->admin_notes,
         ];
 
+        if (! empty($data['payment_status'])) {
+            $updatePayload['payment_status'] = $data['payment_status'];
+            if ($data['payment_status'] === 'paid' && $booking->paid_at === null) {
+                $updatePayload['paid_at'] = now();
+            }
+        }
+
         if ($nextStatus === 'confirmed' && $previousStatus !== 'confirmed') {
             $updatePayload['confirmed_at'] = now();
             $updatePayload['abandoned_at'] = null;
+        }
+
+        if ($nextStatus === 'completed' && $booking->returned_at === null) {
+            $updatePayload['returned_at'] = now();
         }
 
         $booking->update($updatePayload);

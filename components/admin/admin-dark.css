@@ -72,3 +72,57 @@
 .lua-admin-dark .divide-\[\#321537\]\/8 > :not(:last-child) {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
+
+/* Preserve crisp paper white styling for live invoice previews in dark mode */
+.lua-admin-dark .lua-invoice-paper,
+.lua-admin-dark .lua-invoice-paper .bg-white {
+  background-color: #ffffff !important;
+  color: #231327 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .bg-\[\#faf8fc\],
+.lua-admin-dark .lua-invoice-paper .bg-\[\#fcfafd\],
+.lua-admin-dark .lua-invoice-paper .bg-\[\#f6f1f9\] {
+  background-color: #faf8fc !important;
+  border-color: #ede4f1 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .bg-\[\#321537\] {
+  background-color: #321537 !important;
+  color: #ffffff !important;
+}
+
+.lua-admin-dark .lua-invoice-paper thead tr {
+  background-color: #321537 !important;
+  color: #f9cc10 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper tbody tr:hover {
+  background-color: transparent !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .text-\[\#321537\],
+.lua-admin-dark .lua-invoice-paper .text-\[\#231327\] {
+  color: #231327 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .text-\[\#6c5c71\],
+.lua-admin-dark .lua-invoice-paper .text-\[\#5c4d61\] {
+  color: #6c5c71 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .text-\[\#823690\] {
+  color: #823690 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .text-white {
+  color: #ffffff !important;
+}
+
+.lua-admin-dark .lua-invoice-paper .text-\[\#f9cc10\] {
+  color: #f9cc10 !important;
+}
+
+.lua-admin-dark .lua-invoice-paper [class*="border-\[\#321537\]"] {
+  border-color: rgba(50, 21, 55, 0.14) !important;
+}

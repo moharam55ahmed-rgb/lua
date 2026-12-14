@@ -161,15 +161,15 @@ export function OverviewPanel({
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9cc10] text-[#321537] text-sm font-bold hover:bg-[#ffd83d] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>إضافة سيارة جديدة + مجسم 3D</span>
+            <span>إضافة سيارة جديدة</span>
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
-              title: "الأسطول والـ 3D",
-              desc: "إضافة وتعديل السيارات وربط مجسمات Sketchfab 3D",
+              title: "الأسطول والعرض التفاعلي",
+              desc: "إضافة وتعديل السيارات وإدارة الصور والفيديو والـ 3D",
               icon: Box,
               action: () => onNavigate("vehicles"),
             },

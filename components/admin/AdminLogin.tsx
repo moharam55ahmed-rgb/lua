@@ -45,7 +45,7 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
       setError(
         err instanceof Error
           ? err.message
-          : "تعذر تسجيل الدخول. تأكد من تشغيل خادم Laravel على المنفذ 8000."
+          : "تعذر تسجيل الدخول حاليًا، يرجى التحقق من البيانات والمحاولة مرة أخرى."
       );
     } finally {
       setLoading(false);
@@ -96,25 +96,22 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
           </Link>
         </div>
 
-        {/* Live API Connection Pill */}
+        {/* Live System Status Pill */}
         <div className="mb-6">
           {apiOnline === true && (
             <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>خادم Laravel API متصل وجاهز للعمل</span>
+              <span>النظام متصل وجاهز للعمل</span>
             </div>
           )}
           {apiOnline === false && (
             <div className="px-3.5 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1">
               <div className="flex items-center gap-2 font-bold">
                 <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>خادم Laravel غير متصل حاليًا</span>
+                <span>الخدمة غير متصلة حاليًا</span>
               </div>
               <p className="text-[11px] leading-relaxed text-amber-800">
-                شغّل الخادم بالأمر:{" "}
-                <code dir="ltr" className="px-1.5 py-0.5 rounded bg-amber-100 font-mono">
-                  cd backend; php artisan serve
-                </code>
+                تعذر الوصول للنظام حاليًا، يرجى المحاولة بعد قليل أو مراجعة فريق الدعم الفني.
               </p>
             </div>
           )}

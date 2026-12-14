@@ -77,14 +77,13 @@ export function InquiriesPanel({
 
   return (
     <div className="space-y-5">
-      {/* Info Banner explaining Contact Inbox source & reply channels */}
+      {/* Contact Inbox Overview */}
       <div className="rounded-2xl bg-gradient-to-l from-[#321537] to-[#471c4f] text-white p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-[#f9cc10] shrink-0 mt-0.5" />
         <p className="text-xs leading-relaxed text-white/90">
-          <strong className="text-[#f9cc10]">مصدر هذه الرسائل:</strong> تصل هنا
-          تلقائيًا جميع الرسائل التي يرسلها العملاء من{" "}
-          <strong>نموذج التواصل في الموقع (/contact)</strong> وتُحفظ في قاعدة
-          بيانات Laravel — ويمكنك الرد على أي عميل بضغطة واحدة عبر{" "}
+          <strong className="text-[#f9cc10]">صندوق الرسائل:</strong> تصل هنا
+          تلقائيًا جميع استفسارات العملاء الواردة من صفحة{" "}
+          <strong>تواصل معنا</strong> — ويمكنك الرد على أي عميل بضغطة واحدة عبر{" "}
           <strong>الواتساب</strong> أو <strong>البريد الإلكتروني</strong>.
         </p>
       </div>

@@ -82,6 +82,35 @@ class PublicApiController extends Controller
         ]);
     }
 
+    public function vehicleAvailability(Request $request, string $slug): JsonResponse
+    {
+        $data = $request->validate([
+            'pickup' => 'required|date_format:Y-m-d',
+            'dropoff' => 'required|date_format:Y-m-d',
+        ]);
+
+        $pickup = $data['pickup'];
+        $dropoff = $data['dropoff'];
+
+        // Only confirmed, not-yet-returned bookings reserve vehicle dates;
+        // cancelled, abandoned, and returned/completed bookings free dates immediately.
+        $conflicts = Booking::where('vehicle_slug', $slug)
+            ->where('status', 'confirmed')
+            ->where(function ($q) {
+                $q->whereNull('handover_status')
+                    ->orWhere('handover_status', '!=', 'returned');
+            })
+            ->where('pickup_date', '<=', $dropoff)
+            ->where('dropoff_date', '>=', $pickup)
+            ->get(['pickup_date', 'dropoff_date']);
+
+        return response()->json([
+            'available' => $conflicts->isEmpty(),
+            'conflictingCount' => $conflicts->count(),
+            'nextAvailableDate' => $conflicts->max('dropoff_date'),
+        ]);
+    }
+
     public function validateCoupon(Request $request): JsonResponse
     {
         $data = $request->validate([

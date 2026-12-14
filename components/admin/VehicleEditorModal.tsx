@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Box,
   Check,
   Car,
+  Film,
   Globe,
   Image as ImageIcon,
   Languages,
@@ -14,6 +15,8 @@ import {
   Settings2,
   Sparkles,
   Trash2,
+  Upload,
+  Video,
   X,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
@@ -40,6 +43,34 @@ interface GalleryDraft {
   caption: string;
   captionEn: string;
   kind: "studio" | "scene";
+}
+
+function getAdminVideoPreview(rawUrl: string): {
+  kind: "video" | "iframe";
+  src: string;
+} | null {
+  const url = rawUrl.trim();
+  if (!url) return null;
+
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+  );
+  if (ytMatch?.[1]) {
+    return {
+      kind: "iframe",
+      src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1`,
+    };
+  }
+
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vimeoMatch?.[1]) {
+    return {
+      kind: "iframe",
+      src: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+    };
+  }
+
+  return { kind: "video", src: url };
 }
 
 function linesToArray(text: string): string[] {
@@ -104,8 +135,13 @@ export function VehicleEditorModal({
   const [interiorImage, setInteriorImage] = useState("");
   const [gallery, setGallery] = useState<GalleryDraft[]>([]);
 
-  // 3D Sketchfab
+  // 3D Showcase & Vehicle Video
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const [displayMode, setDisplayMode] = useState<"3d" | "video">("3d");
   const [sketchfabUid, setSketchfabUid] = useState("");
+  const [videoUrl, setVideoUrl] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const [sfQuery, setSfQuery] = useState("");
   const [sfLoading, setSfLoading] = useState(false);
   const [sfError, setSfError] = useState<string | null>(null);
@@ -180,7 +216,16 @@ export function VehicleEditorModal({
         }))
       );
 
-      setSketchfabUid(v.showcase360?.sketchfabUid || "");
+      const savedUid = v.showcase360?.sketchfabUid || "";
+      const savedVideo = v.showcase360?.videoUrl || "";
+      const savedMode =
+        v.showcase360?.displayMode === "video" || (savedVideo && !savedUid)
+          ? "video"
+          : "3d";
+      setDisplayMode(savedMode);
+      setSketchfabUid(savedUid);
+      setVideoUrl(savedVideo);
+      setVideoError(null);
       setSfQuery(`${v.make} ${v.model}`.trim());
 
       setSeoTitleAr(v.seo?.metaTitleAr || "");
@@ -231,7 +276,10 @@ export function VehicleEditorModal({
       setImage("");
       setInteriorImage("");
       setGallery([]);
+      setDisplayMode("3d");
       setSketchfabUid("");
+      setVideoUrl("");
+      setVideoError(null);
       setSfQuery("");
       setSeoTitleAr("");
       setSeoTitleEn("");
@@ -250,6 +298,25 @@ export function VehicleEditorModal({
   }, [make, model, editing, sfQuery]);
 
   if (!open) return null;
+
+  const handleVideoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setVideoError(null);
+    setUploadingVideo(true);
+    try {
+      const res = await adminApi.uploadVideo(file);
+      setVideoUrl(res.url);
+      setDisplayMode("video");
+    } catch (err) {
+      setVideoError(
+        err instanceof Error ? err.message : "تعذر رفع ملف الفيديو، تأكد أن الصيغة MP4/WebM وحجمه مناسب."
+      );
+    } finally {
+      setUploadingVideo(false);
+      if (videoInputRef.current) videoInputRef.current.value = "";
+    }
+  };
 
   const handleSketchfabSearch = async (customQuery?: string) => {
     const q = (customQuery ?? sfQuery).trim() || `${make} ${model}`.trim() || name.trim();
@@ -440,7 +507,9 @@ export function VehicleEditorModal({
       features_en: nextFeaturesEn,
       gallery: cleanGallery,
       showcase360: {
+        displayMode,
         ...(sketchfabUid.trim() ? { sketchfabUid: sketchfabUid.trim() } : {}),
+        ...(videoUrl.trim() ? { videoUrl: videoUrl.trim() } : {}),
         front34: image.trim(),
         ...(interiorImage.trim() ? { interior: interiorImage.trim() } : {}),
       },
@@ -482,12 +551,13 @@ export function VehicleEditorModal({
     { id: "basic", label: "الأساسية والأسعار", icon: Car },
     { id: "specs", label: "المواصفات والمميزات", icon: Settings2 },
     { id: "gallery", label: "الصور والمعرض", icon: ImageIcon },
-    { id: "3d", label: "المجسم 3D التفاعلي", icon: Box },
-    { id: "seo", label: "السيو (SEO)", icon: Globe },
+    { id: "3d", label: "العرض التفاعلي (3D / فيديو)", icon: Box },
+    { id: "seo", label: "الظهور في جوجل (SEO)", icon: Globe },
   ];
 
   const cleanUidMatch = sketchfabUid.trim().match(/([a-f0-9]{32})/i);
   const previewUid = cleanUidMatch ? cleanUidMatch[1].toLowerCase() : "";
+  const videoPreview = getAdminVideoPreview(videoUrl);
 
   return (
     <div
@@ -553,7 +623,7 @@ export function VehicleEditorModal({
               >
                 <Icon className="w-4 h-4" />
                 <span>{t.label}</span>
-                {t.id === "3d" && previewUid && (
+                {t.id === "3d" && (previewUid || videoPreview) && (
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
                 )}
               </button>
@@ -1072,164 +1142,349 @@ export function VehicleEditorModal({
 
           {tab === "3d" && (
             <div className="space-y-5">
-              {/* Explainer Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-l from-[#321537] to-[#4b1f53] text-white flex flex-wrap items-center justify-between gap-4">
-                <div className="space-y-1 max-w-xl">
-                  <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f9cc10]">
-                    <Sparkles className="w-4 h-4" />
-                    <span>مختار المجسم التفاعلي 3D لأي سيارة</span>
-                  </p>
-                  <p className="text-xs text-white/85 leading-relaxed">
-                    ابحث باسم السيارة بالإنجليزية واضغط على المجسم المناسب ليظهر
-                    للعميل في صفحة السيارة مع إمكانية التدوير 360° وتغيير اللون
-                    وزوايا الكاميرا تلقائيًا.
-                  </p>
-                </div>
-                {previewUid && (
-                  <button
-                    type="button"
-                    onClick={() => setSketchfabUid("")}
-                    className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
-                  >
-                    إزالة المجسم الحالي
-                  </button>
-                )}
-              </div>
-
-              {/* Search Bar */}
-              <div className="flex flex-wrap gap-2.5">
-                <div className="relative flex-1 min-w-[220px]">
-                  <Search
-                    className="w-4 h-4 text-[#823690] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    type="text"
-                    dir="ltr"
-                    value={sfQuery}
-                    onChange={(e) => setSfQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        void handleSketchfabSearch();
-                      }
-                    }}
-                    placeholder="e.g. Range Rover Sport, Mercedes G63, Porsche Cayenne..."
-                    className="w-full rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-10 py-3 text-sm"
-                  />
-                </div>
+              {/* Showcase Type Chooser: 3D Model vs Real Video */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
-                  disabled={sfLoading}
-                  onClick={() => void handleSketchfabSearch()}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#321537] text-[#f9cc10] text-sm font-bold hover:bg-[#491e52] transition-colors disabled:opacity-60 cursor-pointer"
+                  onClick={() => setDisplayMode("3d")}
+                  className={`flex items-start gap-3 p-4 rounded-2xl border text-start transition-all cursor-pointer ${
+                    displayMode === "3d"
+                      ? "bg-[#321537] text-white border-[#321537] shadow-md"
+                      : "bg-[#faf8fc] text-[#321537] border-[#321537]/12 hover:border-[#823690]"
+                  }`}
                 >
-                  {sfLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Search className="w-4 h-4" />
-                  )}
-                  <span>{sfLoading ? "جاري البحث..." : "بحث عن مجسم 3D"}</span>
+                  <div
+                    className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                      displayMode === "3d"
+                        ? "bg-[#f9cc10] text-[#321537]"
+                        : "bg-white text-[#823690] border border-[#321537]/10"
+                    }`}
+                  >
+                    <Box className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm flex items-center gap-2">
+                      <span>عرض مجسم 3D تفاعلي</span>
+                      {previewUid && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
+                          مفعّل
+                        </span>
+                      )}
+                    </p>
+                    <p
+                      className={`text-[11px] mt-0.5 leading-relaxed ${
+                        displayMode === "3d" ? "text-white/80" : "text-[#6c5c71]"
+                      }`}
+                    >
+                      يتيح للعميل تدوير السيارة 360° وتقريب التفاصيل وتغيير اللون
+                    </p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setDisplayMode("video")}
+                  className={`flex items-start gap-3 p-4 rounded-2xl border text-start transition-all cursor-pointer ${
+                    displayMode === "video"
+                      ? "bg-[#321537] text-white border-[#321537] shadow-md"
+                      : "bg-[#faf8fc] text-[#321537] border-[#321537]/12 hover:border-[#823690]"
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-xl grid place-items-center shrink-0 ${
+                      displayMode === "video"
+                        ? "bg-[#f9cc10] text-[#321537]"
+                        : "bg-white text-[#823690] border border-[#321537]/10"
+                    }`}
+                  >
+                    <Video className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm flex items-center gap-2">
+                      <span>عرض فيديو حقيقي للسيارة</span>
+                      {videoPreview && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px]">
+                          مضاف
+                        </span>
+                      )}
+                    </p>
+                    <p
+                      className={`text-[11px] mt-0.5 leading-relaxed ${
+                        displayMode === "video" ? "text-white/80" : "text-[#6c5c71]"
+                      }`}
+                    >
+                      ارفع فيديو تصوير للسيارة من جهازك أو أضف رابط يوتيوب / MP4 بدل الـ 3D
+                    </p>
+                  </div>
                 </button>
               </div>
 
-              {sfError && (
-                <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                  {sfError}
-                </p>
-              )}
-
-              {/* Results Grid */}
-              {sfResults.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  {sfResults.map((item) => {
-                    const selected = previewUid === item.uid.toLowerCase();
-                    return (
+              {displayMode === "video" ? (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-gradient-to-l from-[#321537] to-[#4b1f53] text-white flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1 max-w-xl">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f9cc10]">
+                        <Film className="w-4 h-4" />
+                        <span>عرض فيديو السيارة بدل المجسم 3D</span>
+                      </p>
+                      <p className="text-xs text-white/85 leading-relaxed">
+                        صوّر السيارة فيديو من الخارج والداخل وارفعه مباشرة هنا (MP4 / WebM حتى 50 ميجا) أو ألصق رابط يوتيوب ليظهر للعميل في واجهة العرض الرئيسية.
+                      </p>
+                    </div>
+                    {videoUrl.trim() && (
                       <button
-                        key={item.uid}
                         type="button"
-                        onClick={() => setSketchfabUid(item.uid)}
-                        className={`text-start rounded-2xl overflow-hidden border transition-all cursor-pointer bg-white ${
-                          selected
-                            ? "border-[#823690] ring-2 ring-[#823690]/25 shadow-md"
-                            : "border-[#321537]/12 hover:border-[#823690]/50"
-                        }`}
+                        onClick={() => setVideoUrl("")}
+                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
                       >
-                        <div className="aspect-[16/10] bg-[#1a0a1e] relative overflow-hidden">
-                          {item.thumbnail ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={item.thumbnail}
-                              alt={item.name}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-full h-full grid place-items-center text-white/40">
-                              <Box className="w-8 h-8" />
-                            </div>
-                          )}
-                          {selected && (
-                            <span className="absolute top-2 end-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f9cc10] text-[#321537] text-[11px] font-bold">
-                              <Check className="w-3 h-3" />
-                              مختار
-                            </span>
-                          )}
-                        </div>
-                        <div className="p-3">
-                          <p
-                            dir="ltr"
-                            className="text-xs font-bold text-[#321537] truncate"
-                          >
-                            {item.name}
-                          </p>
-                          <p className="text-[11px] text-[#6c5c71] mt-1">
-                            {(item.faceCount / 1000).toFixed(0)}k مضلع •{" "}
-                            <span className="text-[#823690] font-semibold">
-                              اختيار هذا المجسم
-                            </span>
-                          </p>
-                        </div>
+                        إزالة الفيديو
                       </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Direct Sketchfab UID / URL Paste */}
-              <div>
-                <label className="block text-xs font-bold text-[#321537] mb-1">
-                  معرّف Sketchfab 3D أو رابط الموديل مباشرة (اختياري)
-                </label>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={sketchfabUid}
-                  onChange={(e) => setSketchfabUid(e.target.value)}
-                  placeholder="مثال: 54b717eea6ab44f9820736cbbc4dd566 أو رابط sketchfab.com/3d-models/..."
-                  className="w-full rounded-xl border border-[#321537]/15 px-3.5 py-2.5 text-sm font-mono"
-                />
-              </div>
-
-              {/* Live 3D Interactive Preview */}
-              {previewUid && (
-                <div className="rounded-2xl overflow-hidden border border-[#321537]/15 bg-[#120616]">
-                  <div className="px-4 py-2.5 bg-[#240d28] text-white flex items-center justify-between text-xs">
-                    <span className="font-bold text-[#f9cc10]">
-                      معاينة حية للمجسم 3D (اسحب للتدوير)
-                    </span>
-                    <span dir="ltr" className="font-mono text-white/65">
-                      UID: {previewUid}
-                    </span>
+                    )}
                   </div>
-                  <div className="aspect-[16/9] w-full">
-                    <iframe
-                      title="Sketchfab 3D Preview"
-                      src={`https://sketchfab.com/models/${previewUid}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark=0`}
-                      allow="autoplay; fullscreen; xr-spatial-tracking"
-                      className="w-full h-full border-0"
+
+                  <div className="rounded-2xl border border-[#321537]/12 bg-[#faf8fc] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-bold text-[#321537]">
+                        ملف الفيديو أو الرابط المباشر
+                      </label>
+                      <div>
+                        <input
+                          ref={videoInputRef}
+                          type="file"
+                          accept="video/mp4,video/webm,video/quicktime"
+                          onChange={handleVideoFile}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          disabled={uploadingVideo}
+                          onClick={() => videoInputRef.current?.click()}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold hover:bg-[#491e52] transition-colors disabled:opacity-60 cursor-pointer"
+                        >
+                          {uploadingVideo ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5" />
+                          )}
+                          <span>
+                            {uploadingVideo ? "جاري رفع الفيديو..." : "رفع فيديو من جهازك"}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={videoUrl}
+                      onChange={(e) => {
+                        setVideoUrl(e.target.value);
+                        setVideoError(null);
+                      }}
+                      placeholder="https://www.youtube.com/watch?v=... أو رابط ملف MP4 مباشر"
+                      className="w-full rounded-xl border border-[#321537]/15 bg-white px-3.5 py-2.5 text-sm"
+                    />
+                    <p className="text-[11px] text-[#6c5c71]">
+                      يدعم: الفيديوهات المرفوعة من الجهاز (MP4 / WebM / MOV) أو روابط YouTube وYouTube Shorts وVimeo.
+                    </p>
+                    {videoError && (
+                      <p className="text-xs font-semibold text-red-600">{videoError}</p>
+                    )}
+                  </div>
+
+                  {videoPreview && (
+                    <div className="rounded-2xl overflow-hidden border border-[#321537]/15 bg-[#120616]">
+                      <div className="px-4 py-2.5 bg-[#240d28] text-white flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#f9cc10]">
+                          معاينة فيديو السيارة
+                        </span>
+                        <span className="text-white/75 text-[11px]">
+                          سيظهر للعميل كعرض افتراضي في صفحة السيارة
+                        </span>
+                      </div>
+                      <div className="aspect-[16/9] w-full bg-black">
+                        {videoPreview.kind === "iframe" ? (
+                          <iframe
+                            title="Vehicle Video Preview"
+                            src={videoPreview.src}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="w-full h-full border-0"
+                          />
+                        ) : (
+                          <video
+                            src={videoPreview.src}
+                            controls
+                            playsInline
+                            className="w-full h-full object-contain"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {/* Explainer Banner */}
+                  <div className="p-4 rounded-2xl bg-gradient-to-l from-[#321537] to-[#4b1f53] text-white flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1 max-w-xl">
+                      <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f9cc10]">
+                        <Sparkles className="w-4 h-4" />
+                        <span>مختار المجسم التفاعلي 3D لأي سيارة</span>
+                      </p>
+                      <p className="text-xs text-white/85 leading-relaxed">
+                        ابحث باسم السيارة بالإنجليزية واضغط على المجسم المناسب ليظهر
+                        للعميل في صفحة السيارة مع إمكانية التدوير 360° وتغيير اللون
+                        وزوايا الكاميرا تلقائيًا.
+                      </p>
+                    </div>
+                    {previewUid && (
+                      <button
+                        type="button"
+                        onClick={() => setSketchfabUid("")}
+                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+                      >
+                        إزالة المجسم الحالي
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Search Bar */}
+                  <div className="flex flex-wrap gap-2.5">
+                    <div className="relative flex-1 min-w-[220px]">
+                      <Search
+                        className="w-4 h-4 text-[#823690] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        dir="ltr"
+                        value={sfQuery}
+                        onChange={(e) => setSfQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            void handleSketchfabSearch();
+                          }
+                        }}
+                        placeholder="e.g. Range Rover Sport, Mercedes G63, Porsche Cayenne..."
+                        className="w-full rounded-xl border border-[#321537]/15 bg-[#faf8fc] px-10 py-3 text-sm"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={sfLoading}
+                      onClick={() => void handleSketchfabSearch()}
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#321537] text-[#f9cc10] text-sm font-bold hover:bg-[#491e52] transition-colors disabled:opacity-60 cursor-pointer"
+                    >
+                      {sfLoading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Search className="w-4 h-4" />
+                      )}
+                      <span>{sfLoading ? "جاري البحث..." : "بحث عن مجسم 3D"}</span>
+                    </button>
+                  </div>
+
+                  {sfError && (
+                    <p className="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
+                      {sfError}
+                    </p>
+                  )}
+
+                  {/* Results Grid */}
+                  {sfResults.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                      {sfResults.map((item) => {
+                        const selected = previewUid === item.uid.toLowerCase();
+                        return (
+                          <button
+                            key={item.uid}
+                            type="button"
+                            onClick={() => setSketchfabUid(item.uid)}
+                            className={`text-start rounded-2xl overflow-hidden border transition-all cursor-pointer bg-white ${
+                              selected
+                                ? "border-[#823690] ring-2 ring-[#823690]/25 shadow-md"
+                                : "border-[#321537]/12 hover:border-[#823690]/50"
+                            }`}
+                          >
+                            <div className="aspect-[16/10] bg-[#1a0a1e] relative overflow-hidden">
+                              {item.thumbnail ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={item.thumbnail}
+                                  alt={item.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <div className="w-full h-full grid place-items-center text-white/40">
+                                  <Box className="w-8 h-8" />
+                                </div>
+                              )}
+                              {selected && (
+                                <span className="absolute top-2 end-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f9cc10] text-[#321537] text-[11px] font-bold">
+                                  <Check className="w-3 h-3" />
+                                  مختار
+                                </span>
+                              )}
+                            </div>
+                            <div className="p-3">
+                              <p
+                                dir="ltr"
+                                className="text-xs font-bold text-[#321537] truncate"
+                              >
+                                {item.name}
+                              </p>
+                              <p className="text-[11px] text-[#6c5c71] mt-1">
+                                {(item.faceCount / 1000).toFixed(0)}k مضلع •{" "}
+                                <span className="text-[#823690] font-semibold">
+                                  اختيار هذا المجسم
+                                </span>
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Direct Model Link or Code Paste */}
+                  <div>
+                    <label className="block text-xs font-bold text-[#321537] mb-1">
+                      رابط المجسم التفاعلي 3D مباشرة (اختياري)
+                    </label>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={sketchfabUid}
+                      onChange={(e) => setSketchfabUid(e.target.value)}
+                      placeholder="ألصق رابط المجسم أو الكود التعريفي الخاص به هنا..."
+                      className="w-full rounded-xl border border-[#321537]/15 px-3.5 py-2.5 text-sm font-mono"
                     />
                   </div>
-                </div>
+
+                  {/* Live 3D Interactive Preview */}
+                  {previewUid && (
+                    <div className="rounded-2xl overflow-hidden border border-[#321537]/15 bg-[#120616]">
+                      <div className="px-4 py-2.5 bg-[#240d28] text-white flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#f9cc10]">
+                          معاينة حية للمجسم 3D (اسحب للتدوير)
+                        </span>
+                        <span className="text-white/70 text-[11px]">
+                          معاينة تفاعلية جاهزة للعرض
+                        </span>
+                      </div>
+                      <div className="aspect-[16/9] w-full">
+                        <iframe
+                          title="Interactive 3D Preview"
+                          src={`https://sketchfab.com/models/${previewUid}/embed?autostart=1&ui_theme=dark&ui_infos=0&ui_watermark=0`}
+                          allow="autoplay; fullscreen; xr-spatial-tracking"
+                          className="w-full h-full border-0"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -1256,7 +1511,7 @@ export function VehicleEditorModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-bold text-[#321537] mb-1">
-                    عنوان السيو Meta Title (عربي — اختياري)
+                    عنوان الظهور في جوجل (عربي — اختياري)
                   </label>
                   <input
                     type="text"
@@ -1280,7 +1535,7 @@ export function VehicleEditorModal({
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[#321537] mb-1">
-                    وصف السيو Meta Description (عربي)
+                    وصف الظهور في جوجل (عربي)
                   </label>
                   <textarea
                     rows={3}
@@ -1322,7 +1577,7 @@ export function VehicleEditorModal({
                     className="w-4 h-4 accent-[#823690]"
                   />
                   <span className="text-xs font-bold text-[#321537]">
-                    إخفاء السيارة من محركات البحث (NoIndex)
+                    إخفاء السيارة من نتائج جوجل
                   </span>
                 </label>
               </div>
@@ -1340,7 +1595,7 @@ export function VehicleEditorModal({
           {/* Footer Actions */}
           <div className="pt-4 border-t border-[#321537]/10 flex flex-wrap items-center justify-between gap-3">
             <p className="text-xs text-[#6c5c71]">
-              تأكد من إضافة الصورة الرئيسية وربط المجسم 3D قبل الحفظ.
+              تأكد من إضافة الصورة الرئيسية واختيار طريقة العرض (مجسم 3D أو فيديو) قبل الحفظ.
             </p>
             <div className="flex items-center gap-2.5">
               <button

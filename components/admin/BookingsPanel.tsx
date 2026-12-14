@@ -6,17 +6,16 @@ import {
   Download,
   Eye,
   FileSpreadsheet,
+  Printer,
   Repeat,
   Search,
-  Send,
   TicketPercent,
   Trash2,
-  X,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
-import { getIdTypeLabel } from "@/lib/identity";
-import { buildWhatsAppUrl, formatCurrency } from "@/lib/utils";
+import { buildWhatsAppUrl, formatCurrency, todayISO } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
+import { BookingDetailModal } from "@/components/admin/BookingDetailModal";
 import type { BookingRecord } from "@/types";
 
 interface BookingsPanelProps {
@@ -84,7 +83,7 @@ export function BookingsPanel({
   const [exporting, setExporting] = useState<"xls" | "csv" | null>(null);
 
   const [selected, setSelected] = useState<BookingRecord | null>(null);
-  const [adminNotes, setAdminNotes] = useState("");
+  const [modalTab, setModalTab] = useState<"summary" | "invoice">("summary");
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
@@ -462,6 +461,11 @@ export function BookingsPanel({
               {filtered.map((bk) => {
                 const repeatCount = getCustomerCount(bk);
                 const isRepeat = repeatCount >= 2;
+                const isOverdueReturn =
+                  bk.status === "confirmed" &&
+                  bk.handoverStatus !== "returned" &&
+                  Boolean(bk.dropoffDate) &&
+                  bk.dropoffDate < todayISO();
                 const waUrl = buildWhatsAppUrl(
                   bk.status === "abandoned"
                     ? [
@@ -512,6 +516,16 @@ export function BookingsPanel({
                       <p className="font-extrabold text-[#823690]">
                         {formatCurrency(bk.total, "ar")}
                       </p>
+                      {bk.paymentStatus === "paid" && (
+                        <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                          مدفوع ✅
+                        </span>
+                      )}
+                      {isOverdueReturn && (
+                        <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                          انتهى الموعد — بانتظار الإرجاع
+                        </span>
+                      )}
                       {bk.couponCode && (
                         <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
                           <TicketPercent className="w-2.5 h-2.5" />
@@ -545,12 +559,23 @@ export function BookingsPanel({
                           type="button"
                           onClick={() => {
                             setSelected(bk);
-                            setAdminNotes(bk.adminNotes ?? "");
+                            setModalTab("summary");
                           }}
-                          title="تفاصيل الفاتورة"
+                          title="تفاصيل الحجز"
                           className="p-2 rounded-lg bg-[#f6f3f7] text-[#321537] hover:bg-[#ebe4ee] cursor-pointer"
                         >
                           <Eye className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelected(bk);
+                            setModalTab("invoice");
+                          }}
+                          title="معاينة / طباعة الفاتورة"
+                          className="p-2 rounded-lg bg-[#823690]/10 text-[#823690] hover:bg-[#823690] hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Printer className="w-4 h-4" />
                         </button>
                         {onGrantCoupon && (
                           <button
@@ -624,178 +649,19 @@ export function BookingsPanel({
         </div>
       </div>
 
-      {/* Receipt & Notes Modal */}
+      {/* Redesigned Booking Details & Branded Invoice Modal */}
       {selected && (
-        <div className="fixed inset-0 z-[300] bg-[#140818]/65 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-white p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#321537]/10 pb-3">
-              <div>
-                <p className="text-xs font-bold text-[#823690]" dir="ltr">
-                  {selected.reference}
-                </p>
-                <h3 className="text-lg font-bold text-[#321537]">
-                  تفاصيل الحجز — {selected.customerName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelected(null)}
-                className="w-9 h-9 rounded-full bg-[#f6f3f7] grid place-items-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <dl className="grid grid-cols-2 gap-3 text-xs bg-[#faf8fc] p-4 rounded-2xl">
-              <div>
-                <dt className="text-[#6c5c71]">السيارة</dt>
-                <dd className="font-bold text-[#321537]">{selected.vehicleName}</dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">المدينة ونقطة الاستلام</dt>
-                <dd className="font-bold text-[#321537]">
-                  {selected.city} — {selected.pickupLocation || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">الفترة</dt>
-                <dd className="font-bold text-[#321537]" dir="ltr">
-                  {selected.pickupDate} → {selected.dropoffDate} ({selected.days} أيام)
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">
-                  الإجمالي + الضريبة ({selected.vatRate ?? 15}%)
-                </dt>
-                <dd className="font-extrabold text-[#823690]">
-                  {formatCurrency(selected.total, "ar")} (شامل الضريبة{" "}
-                  {formatCurrency(selected.vat, "ar")})
-                </dd>
-                {selected.couponCode && (
-                  <p className="text-[11px] text-emerald-700 font-bold mt-0.5">
-                    كوبون {selected.couponCode}: خصم{" "}
-                    {formatCurrency(selected.discountAmount ?? 0, "ar")}
-                  </p>
-                )}
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">الجوال</dt>
-                <dd className="font-bold text-[#321537]" dir="ltr">
-                  {selected.customerPhone}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">البريد</dt>
-                <dd className="font-bold text-[#321537]" dir="ltr">
-                  {selected.customerEmail || "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">نوع ورقم الهوية</dt>
-                <dd className="font-bold text-[#321537]">
-                  {getIdTypeLabel(selected.idType, false)}{" "}
-                  {selected.idNumber ? `(${selected.idNumber})` : ""}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[#6c5c71]">تاريخ الميلاد / الرخصة</dt>
-                <dd className="font-bold text-[#321537]" dir="ltr">
-                  {selected.dateOfBirth || "—"} • {selected.licenseNumber || "—"}
-                </dd>
-              </div>
-              <div className="col-span-2">
-                <dt className="text-[#6c5c71]">الفرع المسند للتسليم</dt>
-                <dd className="font-bold text-[#823690]">
-                  {selected.assignedBranch || `${selected.city} — ${selected.pickupLocation || ""}`}
-                </dd>
-              </div>
-            </dl>
-
-            {Array.isArray(selected.notificationLog) &&
-              selected.notificationLog.length > 0 && (
-                <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70 text-[11px] space-y-1 text-emerald-950">
-                  <p className="font-bold">سجل إشعارات التأكيد التلقائية (واتساب 90200 + الإيميل):</p>
-                  {selected.notificationLog.slice(-2).map((entry, idx) => (
-                    <p key={idx}>
-                      • واتساب {entry.whatsapp?.from || "90200"}: {entry.whatsapp?.detail || entry.whatsapp?.status} | الإيميل:{" "}
-                      {entry.email?.detail || entry.email?.status}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-            {selected.notes && (
-              <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/70 text-xs text-[#321537] whitespace-pre-line">
-                <strong>ملاحظات العميل:</strong> {selected.notes}
-              </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-bold text-[#321537] mb-1">
-                ملاحظات الإدارة / السائق
-              </label>
-              <textarea
-                rows={3}
-                value={adminNotes}
-                onChange={(e) => setAdminNotes(e.target.value)}
-                placeholder="مثال: تم تعيين السائق محمد وإرسال رابط الدفع..."
-                className="w-full rounded-xl border border-[#321537]/15 p-3 text-xs"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-2">
-                {selected.status === "confirmed" && (
-                  <button
-                    type="button"
-                    disabled={busyId === selected.id}
-                    onClick={() => void handleResendNotifications(selected)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>إعادة إرسال تأكيد 90200 والإيميل</span>
-                  </button>
-                )}
-                {onGrantCoupon && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onGrantCoupon({
-                        name: selected.customerName,
-                        phone: selected.customerPhone,
-                        email: selected.customerEmail,
-                      });
-                      setSelected(null);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#f9cc10]/25 text-[#321537] text-xs font-bold cursor-pointer"
-                  >
-                    <TicketPercent className="w-3.5 h-3.5" />
-                    <span>منح كوبون للعميل</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  className="px-4 py-2 rounded-xl border border-[#321537]/15 text-xs font-semibold cursor-pointer"
-                >
-                  إغلاق
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void handleStatusChange(selected, selected.status, adminNotes)
-                  }
-                  className="px-5 py-2 rounded-xl bg-[#321537] text-[#f9cc10] text-xs font-bold cursor-pointer"
-                >
-                  حفظ الملاحظات
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <BookingDetailModal
+          booking={selected}
+          initialTab={modalTab}
+          busy={busyId === selected.id}
+          onClose={() => setSelected(null)}
+          onSaveNotes={(bk, nextNotes) =>
+            handleStatusChange(bk, bk.status, nextNotes)
+          }
+          onResendNotifications={handleResendNotifications}
+          onGrantCoupon={onGrantCoupon}
+        />
       )}
     </div>
   );

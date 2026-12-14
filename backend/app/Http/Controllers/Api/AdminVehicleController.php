@@ -133,6 +133,16 @@ class AdminVehicleController extends Controller
                 unset($showcase['sketchfabUid']);
             }
         }
+        $videoUrl = trim((string) ($showcase['videoUrl'] ?? ''));
+        if ($videoUrl !== '') {
+            $showcase['videoUrl'] = $videoUrl;
+        } else {
+            unset($showcase['videoUrl']);
+        }
+        $displayMode = (string) ($showcase['displayMode'] ?? '3d');
+        $showcase['displayMode'] = in_array($displayMode, ['3d', 'video'], true)
+            ? $displayMode
+            : '3d';
         $showcase['front34'] = $data['image'];
 
         $gallery = $data['gallery'] ?? [];

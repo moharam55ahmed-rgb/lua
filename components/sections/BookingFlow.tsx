@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Calendar,
@@ -22,7 +23,11 @@ import {
   User,
   X,
 } from "lucide-react";
-import { customerApi, submitBooking, validateCoupon } from "@/lib/api";
+import {
+  checkVehicleAvailability,
+  customerApi,
+  validateCoupon,
+} from "@/lib/api";
 import {
   ID_TYPE_OPTIONS,
   calculateAgeYears,
@@ -275,7 +280,13 @@ export function BookingFlow() {
 
   const [errors, setErrors] = useState<BookingErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
+  const [availabilityInfo, setAvailabilityInfo] = useState<{
+    available: boolean;
+    conflictingCount: number;
+    nextAvailableDate: string | null;
+  } | null>(null);
 
   // Auto-populate customer details whenever signed in
   useEffect(() => {
@@ -308,6 +319,25 @@ export function BookingFlow() {
   const returnLocText = isEn
     ? returnCityObj.locationsEn[returnLocationIdx] ?? returnCityObj.locationsEn[0]
     : returnCityObj.locations[returnLocationIdx] ?? returnCityObj.locations[0];
+
+  // Live check for overlapping confirmed (not-yet-returned) bookings on this vehicle
+  useEffect(() => {
+    if (!vehicle?.slug || !pickupDate || !returnDate || returnDate < pickupDate) {
+      setAvailabilityInfo(null);
+      return;
+    }
+    let cancelled = false;
+    checkVehicleAvailability(vehicle.slug, pickupDate, returnDate)
+      .then((res) => {
+        if (!cancelled) setAvailabilityInfo(res);
+      })
+      .catch(() => {
+        if (!cancelled) setAvailabilityInfo(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [vehicle?.slug, pickupDate, returnDate]);
 
   const days = diffDays(pickupDate, returnDate);
   const baseRental = vehicle.pricePerDay * days;
@@ -688,11 +718,22 @@ export function BookingFlow() {
     }
 
     setErrors(nextErrors);
+    setSubmitError(null);
     if (Object.keys(nextErrors).length > 0) return;
 
-    const fallbackCode = `LUA-${Math.floor(100000 + Math.random() * 900000)}`;
+    if (availabilityInfo && !availabilityInfo.available) {
+      setSubmitError(
+        isEn
+          ? "This vehicle already has a confirmed reservation overlapping these dates. Please choose different dates or another vehicle."
+          : "هذه السيارة محجوزة ومؤكدة حالياً خلال هذه التواريخ. يرجى اختيار تواريخ أخرى أو سيارة بديلة."
+      );
+      return;
+    }
+
+    const isGatewayPayment = ["moyasar", "tabby", "tamara", "tap"].includes(
+      paymentMethod
+    );
     setSubmitting(true);
-    let finalCode = fallbackCode;
 
     try {
       const addonPayloads = selectedAddons
@@ -738,46 +779,36 @@ export function BookingFlow() {
         date_of_birth: dateOfBirth,
         license_number: licenseNumber.trim(),
         notes: noteParts.join("\n"),
+        initiate_payment: isGatewayPayment,
       });
-      if (res?.reference) {
-        finalCode = res.reference;
+
+      if (res.booking?.id) {
+        draftBookingIdRef.current = res.booking.id;
       }
-    } catch {
-      // Fallback to public endpoint if needed
-      try {
-        const res = await submitBooking({
-          vehicle_slug: vehicle.slug,
-          vehicle_name: vehicle.name,
-          city: pickupCityObj.name,
-          pickup_location: pickupLocText,
-          pickup_date: pickupDate,
-          dropoff_date: returnDate,
-          days,
-          with_chauffeur: selectedAddons.includes("chauffeur"),
-          addons: [],
-          payment_method: paymentMethod,
-          subtotal,
-          coupon_code: appliedCoupon && discountAmount > 0 ? appliedCoupon.code : null,
-          discount_amount: discountAmount,
-          vat_rate: vatRate,
-          vat,
-          total,
-          deposit: vehicle.deposit,
-          customer_name: fullName.trim(),
-          customer_phone: phone.trim(),
-          customer_email: email.trim(),
-          notes: notes.trim(),
+
+      if (isGatewayPayment) {
+        const init = await customerApi.initiatePayment({
+          reference: res.reference,
+          gateway: paymentMethod,
+          frontend_origin: window.location.origin,
         });
-        if (res?.reference) finalCode = res.reference;
-      } catch {
-        // ignore offline fallback
+        window.location.href = init.checkoutUrl;
+        return;
       }
+
+      setConfirmedRef(res.reference);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : isEn
+          ? "Could not process your booking request. Please try again."
+          : "تعذر إتمام طلب الحجز أو فتح بوابة الدفع. يرجى المحاولة مرة أخرى."
+      );
     } finally {
       setSubmitting(false);
     }
-
-    setConfirmedRef(finalCode);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (confirmedRef) {
@@ -1252,6 +1283,26 @@ export function BookingFlow() {
                   </div>
                 </div>
               </div>
+
+              {availabilityInfo && !availabilityInfo.available && (
+                <div className="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-bold">
+                      {isEn
+                        ? "This vehicle is currently reserved during the selected dates."
+                        : "تنبيه: هذه السيارة محجوزة ومؤكدة خلال التواريخ المختارة."}
+                    </p>
+                    {availabilityInfo.nextAvailableDate && (
+                      <p className="mt-0.5 text-[11px] text-amber-900">
+                        {isEn
+                          ? `Current reservation ends on ${availabilityInfo.nextAvailableDate}.`
+                          : `ينتهي الحجز الحالي بتاريخ ${availabilityInfo.nextAvailableDate} — يمكنك تغيير التواريخ أو اختيار سيارة أخرى.`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 2. Vehicle Selection */}
@@ -2128,6 +2179,12 @@ export function BookingFlow() {
             {/* Tabby / Tamara / Tap / Moyasar Payment Info inside Summary */}
             <PaymentBadges compact className="mb-5" />
 
+            {submitError && (
+              <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-semibold">
+                {submitError}
+              </div>
+            )}
+
             <button
               type="submit"
               disabled={submitting}
@@ -2136,8 +2193,12 @@ export function BookingFlow() {
               <span>
                 {submitting
                   ? isEn
-                    ? "Submitting Booking..."
-                    : "جاري إرسال الحجز..."
+                    ? "Redirecting to Payment..."
+                    : "جاري التحويل للدفع..."
+                  : ["moyasar", "tabby", "tamara", "tap"].includes(paymentMethod)
+                  ? isEn
+                    ? "Proceed to Payment & Auto-Confirm"
+                    : "الدفع وتأكيد الحجز تلقائياً"
                   : isEn
                   ? "Confirm Booking Request"
                   : "تأكيد طلب الحجز"}
@@ -2155,8 +2216,8 @@ export function BookingFlow() {
               />
               <span>
                 {isEn
-                  ? "No online charge yet — our team confirms availability and sends your preferred Tabby, Tamara, Tap, or Moyasar payment link."
-                  : "لا يُخصم أي مبلغ إلكترونيًا الآن — يؤكد فريق لوا التوفر ويرسل لك رابط الدفع عبر تابي أو تمارا أو تاب أو ميسر."}
+                  ? "Once payment is verified with Moyasar, Tabby, Tamara, or Tap, your reservation is automatically confirmed with instant 90200 WhatsApp & Email dispatch."
+                  : "بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا أو تاب، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب 90200 والبريد الإلكتروني فوراً."}
               </span>
             </p>
           </aside>

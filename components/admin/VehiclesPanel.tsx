@@ -9,6 +9,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Video,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
 import { AVAILABILITY_META, CATEGORY_LABELS, formatCurrency } from "@/lib/utils";
@@ -154,7 +155,7 @@ export function VehiclesPanel({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#321537] text-[#f9cc10] text-sm font-bold hover:bg-[#491e52] transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>إضافة سيارة + 3D</span>
+          <span>إضافة سيارة جديدة</span>
         </button>
       </div>
 
@@ -164,6 +165,9 @@ export function VehiclesPanel({
           const v = record.vehicle;
           const avail = AVAILABILITY_META[v.availability];
           const has3d = Boolean(v.showcase360?.sketchfabUid);
+          const hasVideo = Boolean(v.showcase360?.videoUrl);
+          const prefersVideo =
+            hasVideo && (v.showcase360?.displayMode === "video" || !has3d);
 
           return (
             <article
@@ -190,13 +194,25 @@ export function VehiclesPanel({
                 <div className="absolute top-3 end-3">
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      has3d
+                      has3d || hasVideo
                         ? "bg-[#321537] text-[#f9cc10]"
                         : "bg-slate-200 text-slate-600"
                     }`}
                   >
-                    <Box className="w-3 h-3" />
-                    <span>{has3d ? "3D تفاعلي" : "بدون 3D"}</span>
+                    {prefersVideo ? (
+                      <Video className="w-3 h-3" />
+                    ) : (
+                      <Box className="w-3 h-3" />
+                    )}
+                    <span>
+                      {has3d && hasVideo
+                        ? "3D + فيديو"
+                        : hasVideo
+                        ? "فيديو"
+                        : has3d
+                        ? "3D تفاعلي"
+                        : "صور فقط"}
+                    </span>
                   </span>
                 </div>
               </div>

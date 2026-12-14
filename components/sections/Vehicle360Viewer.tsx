@@ -13,6 +13,7 @@ import {
   Palette,
   RotateCcw,
   Sparkles,
+  Video,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -30,9 +31,37 @@ interface Vehicle360ViewerProps {
   features?: string[];
 }
 
-type ViewerMode = "exterior" | "interior" | "gallery";
+type ViewerMode = "exterior" | "video" | "interior" | "gallery";
 type AmbientMood = "natural" | "purple" | "gold" | "blue";
 type PresetId = "hero" | "side" | "rear" | "opposite" | "top";
+
+function parseVideoSource(rawUrl?: string): {
+  kind: "video" | "iframe";
+  src: string;
+} | null {
+  const url = (rawUrl || "").trim();
+  if (!url) return null;
+
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+  );
+  if (ytMatch?.[1]) {
+    return {
+      kind: "iframe",
+      src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1`,
+    };
+  }
+
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vimeoMatch?.[1]) {
+    return {
+      kind: "iframe",
+      src: `https://player.vimeo.com/video/${vimeoMatch[1]}`,
+    };
+  }
+
+  return { kind: "video", src: url };
+}
 
 interface SketchfabNode {
   instanceID: number;
@@ -244,8 +273,21 @@ export function Vehicle360Viewer({
   showcase360,
 }: Vehicle360ViewerProps) {
   const { isEn } = useLanguage();
-  const [mode, setMode] = useState<ViewerMode>("exterior");
+  const sketchfabUid = showcase360?.sketchfabUid;
+  const parsedVideo = parseVideoSource(showcase360?.videoUrl);
+  const has3d = Boolean(sketchfabUid);
+  const hasVideo = Boolean(parsedVideo);
+  const defaultMode: ViewerMode =
+    hasVideo && (showcase360?.displayMode === "video" || !has3d)
+      ? "video"
+      : "exterior";
+
+  const [mode, setMode] = useState<ViewerMode>(defaultMode);
   const [galleryIndex, setGalleryIndex] = useState(0);
+
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode, sketchfabUid, showcase360?.videoUrl]);
 
   // Lazy-init & Interactive 3D Viewer API state
   const stageRef = useRef<HTMLDivElement>(null);
@@ -292,7 +334,6 @@ export function Vehicle360Viewer({
     startY: number;
   } | null>(null);
 
-  const sketchfabUid = showcase360?.sketchfabUid;
   const hasInterior = Boolean(showcase360?.interior);
   const currentGallery = gallery[galleryIndex] ?? gallery[0];
   const currentAmbient =
@@ -323,9 +364,16 @@ export function Vehicle360Viewer({
     return () => observer.disconnect();
   }, []);
 
-  // Initialize Sketchfab Viewer API lazily only inside vehicle detail pages
+  // Initialize Sketchfab Viewer API lazily only when 3D view is visible
   useEffect(() => {
-    if (!inView || !sketchfabUid || useFallbackEmbed || !iframeRef.current) {
+    if (
+      !inView ||
+      mode !== "exterior" ||
+      !sketchfabUid ||
+      useFallbackEmbed ||
+      !iframeRef.current ||
+      apiRef.current
+    ) {
       return;
     }
 
@@ -472,7 +520,7 @@ export function Vehicle360Viewer({
     return () => {
       cancelled = true;
     };
-  }, [inView, sketchfabUid, useFallbackEmbed]);
+  }, [inView, mode, sketchfabUid, useFallbackEmbed]);
 
   const moveCameraPreset = useCallback((preset: PresetId) => {
     const api = apiRef.current;
@@ -630,21 +678,39 @@ export function Vehicle360Viewer({
       >
         {/* Top Glassmorphism Controls HUD */}
         <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 bg-[#120616]/90 border-b border-white/10 backdrop-blur-md">
-          {/* 3-Mode Pill Switcher */}
+          {/* Mode Pill Switcher */}
           <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#1b0b20] text-white border border-white/12 shadow-md">
-            <button
-              type="button"
-              onClick={() => setMode("exterior")}
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
-                mode === "exterior"
-                  ? "bg-[#f9cc10] text-[#321537]"
-                  : "text-white/80 hover:text-white"
-              )}
-            >
-              <Box className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isEn ? "360° 3D Model" : "360° مجسم 3D"}</span>
-            </button>
+            {hasVideo && (
+              <button
+                type="button"
+                onClick={() => setMode("video")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
+                  mode === "video"
+                    ? "bg-[#f9cc10] text-[#321537]"
+                    : "text-white/85 hover:text-white"
+                )}
+              >
+                <Video className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isEn ? "Vehicle Video" : "فيديو السيارة"}</span>
+              </button>
+            )}
+
+            {(has3d || !hasVideo) && (
+              <button
+                type="button"
+                onClick={() => setMode("exterior")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
+                  mode === "exterior"
+                    ? "bg-[#f9cc10] text-[#321537]"
+                    : "text-white/80 hover:text-white"
+                )}
+              >
+                <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isEn ? "360° 3D Model" : "360° مجسم 3D"}</span>
+              </button>
+            )}
 
             {hasInterior && (
               <button
@@ -974,6 +1040,30 @@ export function Vehicle360Viewer({
           )}
         </div>
 
+        {/* Viewport: REAL VEHICLE VIDEO */}
+        {mode === "video" && parsedVideo && (
+          <div className="relative h-[340px] sm:h-[415px] lg:h-[465px] w-full bg-[#0d0510] flex items-center justify-center">
+            {parsedVideo.kind === "iframe" ? (
+              <iframe
+                title={isEn ? `${vehicleName} Video` : `فيديو ${vehicleName}`}
+                src={parsedVideo.src}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            ) : (
+              <video
+                src={parsedVideo.src}
+                poster={studioImage}
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full h-full object-contain pb-10 sm:pb-11"
+              />
+            )}
+          </div>
+        )}
+
         {/* Viewport: FULL-FRAME UNCROPPED INTERIOR VIEW */}
         {mode === "interior" && showcase360?.interior && (
           <div
@@ -1096,21 +1186,42 @@ export function Vehicle360Viewer({
       {/* Compact Overlapping Bottom Thumbnail Strip */}
       <div className="relative z-20 -mt-7 sm:-mt-8 px-4 flex justify-center">
         <div className="inline-flex items-center gap-2 p-1.5 sm:p-2 rounded-[14px] bg-white/95 backdrop-blur-md border border-[rgba(50,21,55,0.12)] shadow-[0_14px_38px_-14px_rgba(30,10,34,0.35)] overflow-x-auto max-w-full">
+          {hasVideo && (
+            <button
+              type="button"
+              onClick={() => setMode("video")}
+              aria-pressed={mode === "video"}
+              className={cn(
+                "relative w-[76px] sm:w-[94px] aspect-[3/2] rounded-[10px] overflow-hidden border-2 shrink-0 flex flex-col items-center justify-center gap-0.5 bg-[#230e29] text-white transition-all cursor-pointer",
+                mode === "video"
+                  ? "border-[#f9cc10] ring-2 ring-[#f9cc10]/40"
+                  : "border-transparent opacity-85 hover:opacity-100"
+              )}
+            >
+              <Video className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
+              <span className="text-[11px] font-bold tracking-wider">
+                {isEn ? "Video" : "فيديو"}
+              </span>
+            </button>
+          )}
+
           {/* Interactive 3D 360° Tile */}
-          <button
-            type="button"
-            onClick={() => setMode("exterior")}
-            aria-pressed={mode === "exterior"}
-            className={cn(
-              "relative w-[76px] sm:w-[94px] aspect-[3/2] rounded-[10px] overflow-hidden border-2 shrink-0 flex flex-col items-center justify-center gap-0.5 bg-[#230e29] text-white transition-all cursor-pointer",
-              mode === "exterior"
-                ? "border-[#f9cc10] ring-2 ring-[#f9cc10]/40"
-                : "border-transparent opacity-85 hover:opacity-100"
-            )}
-          >
-            <Box className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
-            <span className="text-[11px] font-bold tracking-wider">3D 360°</span>
-          </button>
+          {(has3d || !hasVideo) && (
+            <button
+              type="button"
+              onClick={() => setMode("exterior")}
+              aria-pressed={mode === "exterior"}
+              className={cn(
+                "relative w-[76px] sm:w-[94px] aspect-[3/2] rounded-[10px] overflow-hidden border-2 shrink-0 flex flex-col items-center justify-center gap-0.5 bg-[#230e29] text-white transition-all cursor-pointer",
+                mode === "exterior"
+                  ? "border-[#f9cc10] ring-2 ring-[#f9cc10]/40"
+                  : "border-transparent opacity-85 hover:opacity-100"
+              )}
+            >
+              <Box className="w-4 h-4 text-[#f9cc10]" aria-hidden="true" />
+              <span className="text-[11px] font-bold tracking-wider">3D 360°</span>
+            </button>
+          )}
 
           {/* Vehicle Gallery Thumbnails */}
           {gallery.map((img, idx) => {

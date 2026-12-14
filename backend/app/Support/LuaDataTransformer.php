@@ -237,6 +237,9 @@ class LuaDataTransformer
             'withChauffeur' => (bool) $b->with_chauffeur,
             'addons' => $b->addons ?? [],
             'paymentMethod' => $b->payment_method,
+            'paymentStatus' => $b->payment_status ?: 'unpaid',
+            'paymentGateway' => $b->payment_gateway,
+            'paymentTransactionId' => $b->payment_transaction_id,
             'subtotal' => (int) $b->subtotal,
             'couponCode' => $b->coupon_code,
             'discountAmount' => (int) ($b->discount_amount ?? 0),
@@ -258,6 +261,8 @@ class LuaDataTransformer
             'adminNotes' => $b->admin_notes,
             'abandonedAt' => optional($b->abandoned_at)->toIso8601String(),
             'confirmedAt' => optional($b->confirmed_at)->toIso8601String(),
+            'paidAt' => optional($b->paid_at)->toIso8601String(),
+            'returnedAt' => optional($b->returned_at)->toIso8601String(),
             'notificationLog' => $b->notification_log ?? [],
             'createdAt' => optional($b->created_at)->toIso8601String(),
         ];

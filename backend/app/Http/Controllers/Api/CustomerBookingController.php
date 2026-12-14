@@ -170,6 +170,7 @@ class CustomerBookingController extends Controller
             'license_number' => 'required|string|min:4|max:60',
             'flight_number' => 'nullable|string|max:60',
             'notes' => 'nullable|string|max:2000',
+            'initiate_payment' => 'nullable|boolean',
         ]);
 
         $idErr = Booking::validateIdentity($data['id_type'], $data['id_number']);
@@ -236,6 +237,10 @@ class CustomerBookingController extends Controller
             'license_number' => trim($data['license_number']),
         ]);
 
+        $paymentMethod = $data['payment_method'] ?? 'tabby';
+        $isOnlineGateway = ! empty($data['initiate_payment'])
+            && in_array($paymentMethod, ['moyasar', 'tabby', 'tamara', 'tap'], true);
+
         $bookingFields = [
             'user_id' => $user->id,
             'vehicle_id' => $vehicle?->id,
@@ -249,7 +254,9 @@ class CustomerBookingController extends Controller
             'days' => $data['days'] ?? 1,
             'with_chauffeur' => (bool) ($data['with_chauffeur'] ?? false),
             'addons' => $data['addons'] ?? [],
-            'payment_method' => $data['payment_method'] ?? 'tabby',
+            'payment_method' => $paymentMethod,
+            'payment_gateway' => $isOnlineGateway ? $paymentMethod : null,
+            'payment_status' => $isOnlineGateway ? 'pending' : 'unpaid',
             'subtotal' => $subtotal,
             'coupon_code' => $couponCode,
             'discount_amount' => $discountAmount,
@@ -266,9 +273,9 @@ class CustomerBookingController extends Controller
             'license_number' => trim($data['license_number']),
             'flight_number' => $data['flight_number'] ?? null,
             'notes' => $data['notes'] ?? null,
-            'status' => 'pending',
+            'status' => $isOnlineGateway ? 'abandoned' : 'pending',
             'handover_status' => 'pending',
-            'abandoned_at' => null,
+            'abandoned_at' => $isOnlineGateway ? now() : null,
         ];
 
         $existingDraft = null;

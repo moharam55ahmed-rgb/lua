@@ -8,13 +8,16 @@ import {
   CheckCircle2,
   IdCard,
   MapPin,
+  Printer,
   RefreshCw,
   ShieldCheck,
   User,
 } from "lucide-react";
 import { adminApi } from "@/lib/api";
+import { useSiteData } from "@/components/SiteDataProvider";
+import { printBookingInvoice } from "@/lib/bookingInvoice";
 import { getIdTypeLabel } from "@/lib/identity";
-import { buildWhatsAppUrl, formatCurrency } from "@/lib/utils";
+import { buildWhatsAppUrl, formatCurrency, todayISO } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import type { BookingRecord } from "@/types";
 
@@ -53,6 +56,7 @@ export function BranchTasksPanel({
   onBookingUpdated,
   onNotify,
 }: BranchTasksPanelProps) {
+  const { site } = useSiteData();
   const [items, setItems] = useState<BookingRecord[]>([]);
   const [branches, setBranches] = useState<
     Array<{ city: string; locations: string[] }>
@@ -217,6 +221,11 @@ export function BranchTasksPanel({
             BookingRecord["handoverStatus"]
           >;
           const meta = HANDOVER_LABELS[ho] ?? HANDOVER_LABELS.pending;
+          const isOverdueReturn =
+            bk.status === "confirmed" &&
+            ho !== "returned" &&
+            Boolean(bk.dropoffDate) &&
+            bk.dropoffDate < todayISO();
           const waUrl = buildWhatsAppUrl([
             `مرحبًا ${bk.customerName}، معك فريق فرع ${bk.assignedBranch || bk.city} في لوا لتأجير السيارات.`,
             `بخصوص استلام سيارة ${bk.vehicleName} (مرجع ${bk.reference}) بتاريخ ${bk.pickupDate}.`,
@@ -248,6 +257,16 @@ export function BranchTasksPanel({
                         ? "مكتمل"
                         : "بانتظار التأكيد"}
                     </span>
+                    {bk.paymentStatus === "paid" && (
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                        مدفوع ✅
+                      </span>
+                    )}
+                    {isOverdueReturn && (
+                      <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                        انتهى موعد الإيجار — تأكيد الإرجاع
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-base font-extrabold text-[#321537] mt-2 flex items-center gap-2">
                     <Car className="w-4 h-4 text-[#823690]" />
@@ -378,6 +397,27 @@ export function BranchTasksPanel({
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>حفظ</span>
+                </button>
+
+                {ho !== "returned" && bk.status !== "completed" && (
+                  <button
+                    type="button"
+                    disabled={busyId === bk.id}
+                    onClick={() => void handleUpdateTask(bk, "returned", "completed")}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>إرجاع السيارة وإغلاق كمكتمل</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => printBookingInvoice(bk, site)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6f3f7] text-[#321537] hover:bg-[#ebe4ee] text-xs font-bold cursor-pointer transition-colors"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>طباعة الفاتورة</span>
                 </button>
 
                 <a

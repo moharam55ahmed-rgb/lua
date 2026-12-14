@@ -196,6 +196,22 @@ export async function fetchVehicle(slug: string): Promise<{
   });
 }
 
+export async function checkVehicleAvailability(
+  slug: string,
+  pickup: string,
+  dropoff: string
+): Promise<{
+  available: boolean;
+  conflictingCount: number;
+  nextAvailableDate: string | null;
+}> {
+  const qs = new URLSearchParams({ pickup, dropoff }).toString();
+  return apiRequest(`/vehicles/${encodeURIComponent(slug)}/availability?${qs}`, {
+    timeoutMs: 6000,
+    cache: "no-store",
+  });
+}
+
 export async function validateCoupon(payload: {
   code: string;
   subtotal: number;
@@ -425,12 +441,59 @@ export const customerApi = {
     license_number: string;
     flight_number?: string;
     notes?: string;
+    initiate_payment?: boolean;
   }): Promise<{ reference: string; booking: BookingRecord }> {
     const token = customerTokenOrThrow();
     return apiRequest("/customer/bookings", {
       method: "POST",
       token,
       timeoutMs: 12000,
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async initiatePayment(payload: {
+    reference?: string;
+    booking_id?: number;
+    gateway: string;
+    frontend_origin?: string;
+  }): Promise<{
+    mode: "demo_sandbox" | "gateway";
+    checkoutUrl: string;
+    gateway: string;
+    transactionId: string | null;
+    reference: string;
+    booking: BookingRecord;
+  }> {
+    const token = customerTokenOrThrow();
+    return apiRequest("/customer/payments/initiate", {
+      method: "POST",
+      token,
+      timeoutMs: 15000,
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async verifyPayment(payload: {
+    reference: string;
+    gateway: string;
+    transaction_id?: string | null;
+    demo_result?: "paid" | "failed" | "cancelled";
+  }): Promise<{
+    verified: boolean;
+    alreadyPaid: boolean;
+    message: string;
+    booking: BookingRecord;
+    notificationResults?: {
+      whatsapp?: { status: string; from?: string; detail?: string };
+      email?: { status: string; to?: string | null; detail?: string };
+    } | null;
+  }> {
+    const token = customerTokenOrThrow();
+    return apiRequest("/customer/payments/verify", {
+      method: "POST",
+      token,
+      timeoutMs: 15000,
       body: JSON.stringify(payload),
     });
   },
@@ -662,7 +725,7 @@ export const adminApi = {
 
   async uploadImage(
     file: File,
-    folder: "cars" | "services" | "brands" | "site" | "general" = "general"
+    folder: "cars" | "videos" | "services" | "brands" | "site" | "general" = "general"
   ): Promise<{ path: string; url: string }> {
     const token = authTokenOrThrow();
     const form = new FormData();
@@ -673,6 +736,19 @@ export const adminApi = {
       token,
       body: form,
       timeoutMs: 25000,
+    });
+  },
+
+  async uploadVideo(file: File): Promise<{ path: string; url: string }> {
+    const token = authTokenOrThrow();
+    const form = new FormData();
+    form.append("file", file);
+    form.append("folder", "videos");
+    return apiRequest<{ path: string; url: string }>("/admin/upload", {
+      method: "POST",
+      token,
+      body: form,
+      timeoutMs: 90000,
     });
   },
 
@@ -872,6 +948,7 @@ export const adminApi = {
     payload: {
       status: BookingRecord["status"];
       handover_status?: BookingRecord["handoverStatus"];
+      payment_status?: BookingRecord["paymentStatus"];
       assigned_branch?: string;
       admin_notes?: string;
     }

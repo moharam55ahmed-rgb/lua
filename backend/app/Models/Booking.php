@@ -24,6 +24,9 @@ class Booking extends Model
         'with_chauffeur',
         'addons',
         'payment_method',
+        'payment_status',
+        'payment_gateway',
+        'payment_transaction_id',
         'subtotal',
         'coupon_code',
         'discount_amount',
@@ -45,7 +48,10 @@ class Booking extends Model
         'admin_notes',
         'abandoned_at',
         'confirmed_at',
+        'paid_at',
+        'returned_at',
         'notification_log',
+        'payment_meta',
     ];
 
     protected function casts(): array
@@ -63,8 +69,11 @@ class Booking extends Model
             'total' => 'integer',
             'deposit' => 'integer',
             'notification_log' => 'array',
+            'payment_meta' => 'array',
             'abandoned_at' => 'datetime',
             'confirmed_at' => 'datetime',
+            'paid_at' => 'datetime',
+            'returned_at' => 'datetime',
         ];
     }
 

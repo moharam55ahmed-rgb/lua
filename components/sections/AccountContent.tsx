@@ -13,12 +13,14 @@ import {
   IdCard,
   LogOut,
   MapPin,
+  Printer,
   RefreshCw,
   ShieldCheck,
   User,
   XCircle,
 } from "lucide-react";
 import { customerApi } from "@/lib/api";
+import { printBookingInvoice } from "@/lib/bookingInvoice";
 import {
   ID_TYPE_OPTIONS,
   getIdTypeLabel,
@@ -654,6 +656,11 @@ export function AccountContent() {
                             >
                               {isEn ? st.labelEn : st.labelAr}
                             </span>
+                            {bk.paymentStatus === "paid" && (
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                                {isEn ? "Paid Online ✅" : "مدفوع ✅"}
+                              </span>
+                            )}
                             {bk.status === "confirmed" && bk.handoverStatus && (
                               <span className="px-2.5 py-1 rounded-full bg-[#f6eef8] text-[#823690] text-[11px] font-bold">
                                 {bk.handoverStatus === "ready"
@@ -814,6 +821,16 @@ export function AccountContent() {
                                   : "استكمال الحجز والدفع"}
                               </span>
                             </Link>
+                          )}
+                          {bk.status !== "cancelled" && (
+                            <button
+                              type="button"
+                              onClick={() => printBookingInvoice(bk, site)}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6f3f7] text-[#321537] hover:bg-[#ebe4ee] text-xs font-bold cursor-pointer transition-colors"
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              <span>{isEn ? "Invoice PDF" : "الفاتورة PDF"}</span>
+                            </button>
                           )}
                           <a
                             href={waUrl}

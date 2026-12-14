@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\AdminUserController;
 use App\Http\Controllers\Api\AdminVehicleController;
 use App\Http\Controllers\Api\CustomerAuthController;
 use App\Http\Controllers\Api\CustomerBookingController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PublicApiController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,10 +25,13 @@ Route::prefix('v1')->group(function () {
     Route::get('/bootstrap', [PublicApiController::class, 'bootstrap']);
     Route::get('/vehicles', [PublicApiController::class, 'vehicles']);
     Route::get('/vehicles/{slug}', [PublicApiController::class, 'vehicle']);
+    Route::get('/vehicles/{slug}/availability', [PublicApiController::class, 'vehicleAvailability']);
     Route::post('/bookings', [PublicApiController::class, 'storeBooking']);
     Route::post('/coupons/validate', [PublicApiController::class, 'validateCoupon']);
     Route::post('/inquiries', [PublicApiController::class, 'storeInquiry']);
     Route::post('/vehicles/{slug}/reviews', [PublicApiController::class, 'storeReview']);
+    Route::post('/payments/webhook/{gateway}', [PaymentController::class, 'webhook'])
+        ->whereIn('gateway', ['moyasar', 'tabby', 'tamara', 'tap']);
 
     // Customer Auth & Bookings
     Route::post('/customer/register', [CustomerAuthController::class, 'register']);
@@ -40,6 +44,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/bookings/draft', [CustomerBookingController::class, 'saveDraft']);
         Route::post('/bookings', [CustomerBookingController::class, 'store']);
         Route::post('/bookings/{booking}/cancel', [CustomerBookingController::class, 'cancel']);
+        Route::post('/payments/initiate', [PaymentController::class, 'initiate']);
+        Route::post('/payments/verify', [PaymentController::class, 'verify']);
     });
 
     // Admin Authentication

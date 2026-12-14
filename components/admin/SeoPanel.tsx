@@ -157,17 +157,17 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
         {[
           {
             id: "global",
-            label: "الإعدادات العامة وأكواد التتبع",
+            label: "الإعدادات العامة وأكواد الإعلانات",
             icon: Globe,
           },
           {
             id: "pages",
-            label: "سيو الصفحات (عربي + إنجليزي)",
+            label: "عناوين وأوصاف الصفحات",
             icon: FileSearch,
           },
           {
             id: "technical",
-            label: "السيو التقني و Sitemap & Schema",
+            label: "الأرشفة والظهور في جوجل",
             icon: Activity,
           },
         ].map((t) => {
@@ -197,10 +197,10 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-bold text-[#321537] text-base">
-                  الإعدادات العامة لمحركات البحث (Global SEO)
+                  إعدادات الظهور الافتراضية في محركات البحث
                 </h3>
                 <p className="text-xs text-[#6c5c71]">
-                  الرابط الأساسي Canonical وقالب العنوان والوصف الافتراضي والكلمات المفتاحية.
+                  الرابط الرسمي للموقع وقالب العنوان والوصف الافتراضي والكلمات المفتاحية للحملات والبحث.
                 </p>
               </div>
               <button
@@ -221,7 +221,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label className="block text-xs font-bold text-[#321537] mb-1">
-                  الرابط الأساسي للموقع (Canonical Base URL)
+                  الرابط الرسمي للموقع (الدومين المعتمد)
                 </label>
                 <input
                   type="url"
@@ -292,7 +292,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
 
               <div>
                 <label className="block text-xs font-bold text-[#321537] mb-1">
-                  الوصف الافتراضي Meta Description (عربي)
+                  الوصف الافتراضي في جوجل (عربي)
                 </label>
                 <textarea
                   rows={2}
@@ -357,7 +357,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
               <ImageUploadField
-                label="صورة المشاركة الافتراضية (OpenGraph 1200×630)"
+                label="صورة المشاركة الافتراضية على واتساب والمنصات (1200×630)"
                 value={seo.global.ogImage}
                 onChange={(url) =>
                   setSeo({
@@ -383,20 +383,20 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
                 />
                 <div>
                   <span className="block text-xs font-bold text-[#321537]">
-                    السماح لجوجل ومحركات البحث بأرشفة الموقع (Index / Follow)
+                    السماح لمحركات البحث بأرشفة صفحات الموقع
                   </span>
                   <span className="block text-[11px] text-[#6c5c71]">
-                    إغلاقه يمنع الأرشفة مؤقتًا عبر robots.txt و meta robots.
+                    إغلاقه يوقف أرشفة صفحات الموقع مؤقتًا أثناء التجهيز أو التعديلات.
                   </span>
                 </div>
               </label>
             </div>
           </div>
 
-          {/* Analytics, Webmaster Verification & Schema Details */}
+          {/* Analytics & Ad Pixels */}
           <div className="rounded-2xl bg-white border border-[#321537]/10 p-6 space-y-4">
             <h3 className="font-bold text-[#321537] text-base">
-              أكواد التحقق والتتبع وبيانات Schema.org
+              أكواد الحملات الإعلانية وإحصائيات الزوار
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               <div>
@@ -480,7 +480,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
 
               <div>
                 <label className="block text-xs font-bold text-[#321537] mb-1">
-                  نطاق الأسعار في Schema.org
+                  نطاق الأسعار الظاهر في جوجل
                 </label>
                 <input
                   type="text"
@@ -498,7 +498,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
 
               <div>
                 <label className="block text-xs font-bold text-[#321537] mb-1">
-                  ساعات العمل في Schema.org
+                  ساعات العمل المعتمدة في البحث
                 </label>
                 <input
                   type="text"
@@ -559,7 +559,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
             <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-1.5">
               <p className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#823690]">
                 <Search className="w-3.5 h-3.5" />
-                <span>معاينة نتيجة البحث في جوجل (Google SERP Preview)</span>
+                <span>معاينة شكل الصفحة في نتائج بحث جوجل</span>
               </p>
               <p className="text-xs text-emerald-700 font-mono truncate" dir="ltr">
                 {previewUrl}
@@ -575,7 +575,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <div className="flex justify-between text-xs font-bold text-[#321537] mb-1">
-                  <span>عنوان الصفحة Meta Title (عربي)</span>
+                  <span>عنوان الصفحة في جوجل (عربي)</span>
                   <span
                     className={
                       pageEntry.titleAr.length > 65
@@ -634,7 +634,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
 
               <div>
                 <div className="flex justify-between text-xs font-bold text-[#321537] mb-1">
-                  <span>وصف الصفحة Meta Description (عربي)</span>
+                  <span>وصف الصفحة في جوجل (عربي)</span>
                   <span
                     className={
                       pageEntry.descriptionAr.length > 165
@@ -733,7 +733,7 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
                   className="w-4 h-4 accent-[#823690]"
                 />
                 <span className="text-xs font-bold text-[#321537]">
-                  استبعاد هذه الصفحة من الأرشفة (NoIndex)
+                  إخفاء هذه الصفحة من نتائج البحث
                 </span>
               </label>
             </div>
@@ -764,12 +764,10 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
             <Sparkles className="w-5 h-5 text-[#f9cc10] shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs leading-relaxed">
               <p className="font-bold text-sm text-[#f9cc10]">
-                منظومة السيو التقني (Technical SEO) مفعلة تلقائيًا بالكامل
+                تحديث خريطة الموقع ونتائج جوجل يتم تلقائياً
               </p>
               <p className="text-white/85">
-                أي سيارة أو صفحة تضيفها أو تعدلها من الداش بورد تُحدّث تلقائيًا
-                في خريطة الموقع (sitemap.xml) وفي البيانات المهيكلة (JSON-LD
-                Schema) لمحركات البحث.
+                أي سيارة جديدة أو تعديل على الصفحات ينعكس مباشرة في خريطة الموقع وفي بطاقات الظهور الغنية على محركات البحث لتسهيل تصدّر النتائج.
               </p>
             </div>
           </div>
@@ -777,30 +775,30 @@ export function SeoPanel({ onSaved, onNotify }: SeoPanelProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
               {
-                title: "خريطة الموقع الديناميكية (sitemap.xml)",
-                desc: "تتضمن جميع الصفحات + جميع السيارات المضافة من الداش بورد تلقائيًا.",
+                title: "خريطة الموقع المحدّثة (Sitemap)",
+                desc: "تشمل كل صفحات الموقع وكل السيارات المضافة لسرعة أرشفة الروابط الجديدة في جوجل.",
                 href: "/sitemap.xml",
               },
               {
-                title: "ملف robots.txt",
-                desc: "يسمح بأرشفة الصفحات العامة ويمنع أرشفة /admin و/api تلقائيًا.",
+                title: "ملف توجيه محركات البحث (robots.txt)",
+                desc: "يتيح أرشفة صفحات العملاء والأسطول ويحمي صفحات الإدارة من الظهور في نتائج البحث.",
                 href: "/robots.txt",
               },
               {
-                title: "AutoRental Schema (JSON-LD)",
-                desc: "يعرّف شركة لوا لتأجير السيارات والمدن والهاتف والحسابات الرسمية لجوجل.",
+                title: "بطاقة النشاط التجاري في جوجل",
+                desc: "تُظهر اسم شركة لوا والمدن وأرقام التواصل والحسابات الرسمية بشكل منسّق لمحركات البحث.",
               },
               {
-                title: "Car + AggregateRating Schema",
-                desc: "يعرض السعر بالريال وتقييمات العملاء (النجوم) لكل سيارة في نتائج جوجل.",
+                title: "بطاقات الأسعار والتقييمات للسيارات",
+                desc: "تعرض السعر اليومي بالريال ومتوسط تقييمات العملاء بالنجوم لكل سيارة في البحث.",
               },
               {
-                title: "FAQPage Schema (JSON-LD)",
-                desc: "يجعل الأسئلة الشائعة تظهر كأسئلة منسدلة مباشرة في بحث جوجل.",
+                title: "ظهور الأسئلة الشائعة في النتائج",
+                desc: "تساعد جوجل على عرض الأسئلة والأجوبة مباشرة أسفل رابط الموقع لزيادة نسبة النقر.",
               },
               {
-                title: "Canonical URLs + OpenGraph",
-                desc: "روابط Canonical نظيفة لكل صفحة وسيارة مع صور معاينة احترافية للواتساب ومنصات التواصل.",
+                title: "صور وروابط المشاركة للمنصات",
+                desc: "تضمن ظهور صورة وعنوان ووصف جذاب عند مشاركة روابط الموقع في واتساب ومنصات التواصل.",
               },
             ].map((item) => (
               <div

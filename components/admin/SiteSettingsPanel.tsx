@@ -375,10 +375,10 @@ export function SiteSettingsPanel({
             <div className="rounded-2xl bg-white border border-[#321537]/10 p-6 space-y-6">
               <div>
                 <h3 className="font-bold text-[#321537] text-base">
-                  الربط التلقائي للواتساب الموحد (90200) وبريد تأكيد الحجز
+                  إشعارات التأكيد التلقائية للعملاء (واتساب 90200 والبريد الإلكتروني)
                 </h3>
                 <p className="text-xs text-[#6c5c71] mt-1 leading-relaxed">
-                  عند تغيير حالة أي طلب حجز إلى <strong className="text-[#321537]">«مؤكد»</strong>، يقوم الباك إند تلقائياً بإرسال رسالة واتساب من الرقم الموحد (90200) إلى رقم جوال العميل وإرسال بريد إلكتروني إلى إيميله المسجل.
+                  عند تأكيد أي حجز من الإدارة أو عبر الدفع الإلكتروني، يرسل النظام تلقائياً رسالة تأكيد عبر واتساب الرقم الموحد (90200) وبريداً إلكترونياً إلى العميل بالتفاصيل الكاملة.
                 </p>
               </div>
 
@@ -386,7 +386,7 @@ export function SiteSettingsPanel({
               <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold text-sm text-[#321537]">
-                    إعدادات WhatsApp Business API (الرقم الموحد 90200)
+                    إعدادات إرسال واتساب الأعمال (الرقم الموحد 90200)
                   </p>
                   <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
                     <input
@@ -425,7 +425,7 @@ export function SiteSettingsPanel({
 
                   <div>
                     <label className="block font-bold text-[#321537] mb-1">
-                      مزود الإرسال (Provider)
+                      قناة الإرسال المعتمدة
                     </label>
                     <select
                       value={notifications.whatsappProvider}
@@ -438,15 +438,15 @@ export function SiteSettingsPanel({
                       }
                       className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-semibold"
                     >
-                      <option value="log">وضع التسجيل المحلي (تجهيز الرسالة بدون API فعلي)</option>
-                      <option value="meta_cloud">Meta WhatsApp Cloud API (رسمي)</option>
-                      <option value="webhook">Webhook مخصص (Unifonic / Ultramsg / Wati)</option>
+                      <option value="log">تسجيل الإشعارات في السجل الداخلي (تجهيز الرسالة)</option>
+                      <option value="meta_cloud">ربط واتساب الأعمال الرسمي (Meta Cloud)</option>
+                      <option value="webhook">شركة إرسال رسائل خارجية (Unifonic / Ultramsg / Wati)</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block font-bold text-[#321537] mb-1">
-                      Phone Number ID (لـ Meta API)
+                      معرّف رقم واتساب (Phone Number ID)
                     </label>
                     <input
                       type="text"
@@ -465,7 +465,7 @@ export function SiteSettingsPanel({
 
                   <div className="sm:col-span-2">
                     <label className="block font-bold text-[#321537] mb-1">
-                      رابط Webhook API (إن اخترت مزود مخصص)
+                      رابط الإرسال لشركة الرسائل (إن وجد)
                     </label>
                     <input
                       type="url"
@@ -484,7 +484,7 @@ export function SiteSettingsPanel({
 
                   <div>
                     <label className="block font-bold text-[#321537] mb-1">
-                      Bearer Token / API Key
+                      رمز الربط السري للواتساب
                     </label>
                     <input
                       type="password"
