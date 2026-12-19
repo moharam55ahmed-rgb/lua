@@ -9,7 +9,7 @@ export const SITE = {
     "لوا لتأجير السيارات — حلول تأجير السيارات الفاخرة والعائلية للأفراد والشركات والجهات الحكومية في المملكة العربية السعودية.",
   descriptionEn:
     "LUA Car Rental — Luxury and family car rental solutions for individuals, businesses, and government entities across Saudi Arabia.",
-  url: "https://luacar.sa",
+  url: "https://lua.sa",
   linktree: "https://linktr.ee/luacar",
   assets: {
     logoHorizontal: "/images/brand/logo-horizontal.webp",

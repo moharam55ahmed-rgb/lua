@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     dangerouslyAllowSVG: true,
-    unoptimized: process.env.NODE_ENV === "development",
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     deviceSizes: [390, 640, 768, 1024, 1280, 1440, 1920],
     imageSizes: [64, 128, 256, 384, 512],

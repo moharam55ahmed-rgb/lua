@@ -13,3 +13,9 @@ backend/.env
 backend/database/database.sqlite
 backend/storage/logs/*.log
 backend/public/storage
+lua-backend-cpanel.zip
+lua-admin-update-cpanel.zip
+lua-sa-backend-cpanel.zip
+lua-sa-frontend-cpanel.zip
+lua-sa-frontend-cpanel.tar.gz
+LUA_Handover_Report_QEEMATECH.pdf
