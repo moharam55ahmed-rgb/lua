@@ -82,7 +82,13 @@ export function AccountContent() {
   } = useCustomerAuth();
   const Arrow = isEn ? ArrowRight : ArrowLeft;
 
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [authMode, setAuthMode] = useState<"login" | "register" | "forgot">(
+    "login"
+  );
+  const [resetStep, setResetStep] = useState<"email" | "code">("email");
+  const [resetCode, setResetCode] = useState("");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [regName, setRegName] = useState("");
@@ -129,6 +135,16 @@ export function AccountContent() {
   }, [customer]);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "forgot") {
+        setAuthMode("forgot");
+        setResetStep("email");
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     if (!customer) return;
     setProfName(customer.name || "");
     setProfPhone(customer.phone || "");
@@ -153,10 +169,37 @@ export function AccountContent() {
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    setAuthSuccess(null);
     setAuthBusy(true);
     try {
       if (authMode === "login") {
         await login(authEmail.trim(), authPassword);
+      } else if (authMode === "forgot") {
+        if (resetStep === "email") {
+          const res = await customerApi.forgotPassword(authEmail.trim());
+          setAuthSuccess(
+            isEn
+              ? "If that email is registered, a 6-digit verification code has been sent (valid for 15 minutes)."
+              : res.message
+          );
+          setResetStep("code");
+        } else {
+          const res = await customerApi.resetPassword({
+            email: authEmail.trim(),
+            code: resetCode.trim(),
+            password: resetNewPassword,
+          });
+          setAuthSuccess(
+            isEn
+              ? "Password updated successfully. You can now sign in."
+              : res.message
+          );
+          setAuthMode("login");
+          setAuthPassword("");
+          setResetCode("");
+          setResetNewPassword("");
+          setResetStep("email");
+        }
       } else {
         if (regIdNumber.trim()) {
           const err = validateCustomerIdentity(regIdType, regIdNumber, isEn);
@@ -269,6 +312,7 @@ export function AccountContent() {
                 onClick={() => {
                   setAuthMode("login");
                   setAuthError(null);
+                  setAuthSuccess(null);
                 }}
                 className={cn(
                   "flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer",
@@ -284,6 +328,7 @@ export function AccountContent() {
                 onClick={() => {
                   setAuthMode("register");
                   setAuthError(null);
+                  setAuthSuccess(null);
                 }}
                 className={cn(
                   "flex-1 py-2.5 rounded-lg text-sm font-bold transition-colors cursor-pointer",
@@ -295,6 +340,12 @@ export function AccountContent() {
                 {isEn ? "Create Account" : "إنشاء حساب جديد"}
               </button>
             </div>
+
+            {authSuccess && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                {authSuccess}
+              </div>
+            )}
 
             {authError && (
               <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
@@ -350,21 +401,80 @@ export function AccountContent() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#321537] mb-1">
-                  {isEn ? "Password *" : "كلمة المرور *"}
-                </label>
-                <input
-                  type="password"
-                  dir="ltr"
-                  required
-                  minLength={6}
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className={cn("lua-input-field", !isEn && "text-end")}
-                />
-              </div>
+              {authMode !== "forgot" && (
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-[#321537]">
+                      {isEn ? "Password *" : "كلمة المرور *"}
+                    </label>
+                    {authMode === "login" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAuthMode("forgot");
+                          setResetStep("email");
+                          setAuthError(null);
+                          setAuthSuccess(null);
+                        }}
+                        className="text-[11px] font-bold text-[#823690] hover:underline cursor-pointer"
+                      >
+                        {isEn ? "Forgot password?" : "نسيت كلمة المرور؟"}
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="password"
+                    dir="ltr"
+                    required
+                    minLength={6}
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className={cn("lua-input-field", !isEn && "text-end")}
+                  />
+                </div>
+              )}
+
+              {authMode === "forgot" && resetStep === "code" && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#321537] mb-1">
+                      {isEn
+                        ? "6-Digit Verification Code *"
+                        : "رمز التحقق (6 أرقام) *"}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      dir="ltr"
+                      required
+                      maxLength={6}
+                      minLength={6}
+                      value={resetCode}
+                      onChange={(e) =>
+                        setResetCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+                      }
+                      placeholder="123456"
+                      className="lua-input-field text-center font-mono tracking-[0.4em] text-base font-bold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#321537] mb-1">
+                      {isEn ? "New Password *" : "كلمة المرور الجديدة *"}
+                    </label>
+                    <input
+                      type="password"
+                      dir="ltr"
+                      required
+                      minLength={6}
+                      value={resetNewPassword}
+                      onChange={(e) => setResetNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className={cn("lua-input-field", !isEn && "text-end")}
+                    />
+                  </div>
+                </div>
+              )}
 
               {authMode === "register" && (
                 <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-3">
@@ -452,12 +562,50 @@ export function AccountContent() {
                     ? isEn
                       ? "Sign In"
                       : "دخول لحسابي"
+                    : authMode === "forgot"
+                    ? resetStep === "email"
+                      ? isEn
+                        ? "Send Reset Code"
+                        : "إرسال رمز الاستعادة"
+                      : isEn
+                      ? "Set New Password"
+                      : "تعيين كلمة المرور الجديدة"
                     : isEn
                     ? "Create Account & Continue"
                     : "إنشاء الحساب الآن"}
                 </span>
                 <Arrow className="w-4 h-4" />
               </button>
+
+              {authMode === "forgot" && (
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("login");
+                      setResetStep("email");
+                      setAuthError(null);
+                      setAuthSuccess(null);
+                    }}
+                    className="font-bold text-[#321537] hover:underline cursor-pointer"
+                  >
+                    {isEn ? "Back to Sign In" : "العودة لتسجيل الدخول"}
+                  </button>
+                  {resetStep === "code" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetStep("email");
+                        setResetCode("");
+                        setAuthError(null);
+                      }}
+                      className="font-bold text-[#823690] hover:underline cursor-pointer"
+                    >
+                      {isEn ? "Resend code" : "إعادة إرسال الرمز"}
+                    </button>
+                  )}
+                </div>
+              )}
             </form>
 
             {authMode === "login" && (

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\Coupon;
+use App\Models\Inquiry;
 use App\Models\SiteSetting;
+use App\Models\User;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +27,7 @@ class BookingNotificationService
         $waTemplate = (string) ($cfg['whatsappTemplateAr'] ?? '');
 
         $emailEnabled = array_key_exists('emailEnabled', $cfg) ? (bool) $cfg['emailEnabled'] : true;
-        $fromEmail = trim((string) ($cfg['emailFromAddress'] ?? 'reservations@luacar.sa')) ?: 'reservations@luacar.sa';
+        $fromEmail = trim((string) ($cfg['emailFromAddress'] ?? 'info@lua.sa')) ?: 'info@lua.sa';
         $fromName = trim((string) ($cfg['emailFromName'] ?? 'لوا لتأجير السيارات | LUA')) ?: 'LUA Car Rental';
         $subjectTpl = (string) ($cfg['emailSubjectAr'] ?? 'تأكيد حجزك رقم {reference} — لوا لتأجير السيارات');
 
@@ -276,6 +278,177 @@ class BookingNotificationService
                 'detail' => $e->getMessage(),
             ];
         }
+    }
+
+    public function sendInquiryNotification(Inquiry $inquiry): array
+    {
+        $contact = SiteSetting::where('key', 'contact')->value('value') ?? [];
+        $cfg = SiteSetting::where('key', 'notifications')->value('value') ?? [];
+
+        $targetEmail = trim((string) ($contact['email'] ?? ($cfg['emailFromAddress'] ?? 'info@lua.sa'))) ?: 'info@lua.sa';
+        $typeLabel = match ($inquiry->type) {
+            'corporate' => 'طلب شركات',
+            'support' => 'دعم فني',
+            default => 'استفسار عام',
+        };
+        $subject = "رسالة جديدة ({$typeLabel}) من {$inquiry->name} — موقع لوا";
+        $html = $this->buildInquiryEmailHtml($inquiry, $typeLabel);
+
+        return $this->sendConfiguredHtmlEmail(
+            $targetEmail,
+            'فريق لوا لتأجير السيارات',
+            $subject,
+            $html,
+            $inquiry->email ?: null
+        );
+    }
+
+    public function sendPasswordResetCode(User $user, string $code): array
+    {
+        $subject = 'رمز استعادة كلمة المرور — لوا لتأجير السيارات';
+        $html = $this->buildPasswordResetEmailHtml($user, $code);
+
+        return $this->sendConfiguredHtmlEmail(
+            $user->email,
+            $user->name,
+            $subject,
+            $html
+        );
+    }
+
+    private function sendConfiguredHtmlEmail(
+        string $toEmail,
+        ?string $toName,
+        string $subject,
+        string $html,
+        ?string $replyTo = null
+    ): array {
+        $cfg = SiteSetting::where('key', 'notifications')->value('value') ?? [];
+        $fromEmail = trim((string) ($cfg['emailFromAddress'] ?? 'info@lua.sa')) ?: 'info@lua.sa';
+        $fromName = trim((string) ($cfg['emailFromName'] ?? 'لوا لتأجير السيارات | LUA')) ?: 'LUA Car Rental';
+        $smtpHost = trim((string) ($cfg['smtpHost'] ?? ''));
+        $smtpPort = (int) ($cfg['smtpPort'] ?? 587);
+        $smtpEnc = trim((string) ($cfg['smtpEncryption'] ?? 'tls')) ?: 'tls';
+        $smtpUser = trim((string) ($cfg['smtpUsername'] ?? ''));
+        $smtpPass = (string) ($cfg['smtpPassword'] ?? '');
+
+        try {
+            Config::set('mail.from.address', $fromEmail);
+            Config::set('mail.from.name', $fromName);
+
+            if ($smtpHost !== '') {
+                Config::set('mail.default', 'smtp');
+                Config::set('mail.mailers.smtp.host', $smtpHost);
+                Config::set('mail.mailers.smtp.port', $smtpPort);
+                Config::set('mail.mailers.smtp.encryption', $smtpEnc === 'none' ? null : $smtpEnc);
+                Config::set('mail.mailers.smtp.username', $smtpUser ?: null);
+                Config::set('mail.mailers.smtp.password', $smtpPass ?: null);
+            } else {
+                Config::set('mail.default', 'log');
+            }
+
+            Mail::html($html, function ($m) use ($toEmail, $toName, $subject, $fromEmail, $fromName, $replyTo) {
+                $m->from($fromEmail, $fromName)
+                    ->to($toEmail, $toName ?: '')
+                    ->subject($subject);
+                if (! empty($replyTo) && filter_var($replyTo, FILTER_VALIDATE_EMAIL)) {
+                    $m->replyTo($replyTo);
+                }
+            });
+
+            if ($smtpHost !== '') {
+                return [
+                    'status' => 'sent',
+                    'to' => $toEmail,
+                    'detail' => "تم إرسال البريد إلى {$toEmail}.",
+                ];
+            }
+
+            return [
+                'status' => 'logged_local',
+                'to' => $toEmail,
+                'detail' => "تم تجهيز وتسجيل البريد لـ {$toEmail} (أضف بيانات SMTP في الإعدادات للإرسال الفعلي).",
+            ];
+        } catch (\Throwable $e) {
+            Log::warning('Email dispatch failed: ' . $e->getMessage());
+
+            return [
+                'status' => 'failed',
+                'to' => $toEmail,
+                'detail' => $e->getMessage(),
+            ];
+        }
+    }
+
+    private function buildInquiryEmailHtml(Inquiry $inq, string $typeLabel): string
+    {
+        $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $vehicleRow = $inq->vehicle_slug
+            ? '<p style="margin:4px 0;"><strong>السيارة:</strong> ' . $esc($inq->vehicle_slug) . '</p>'
+            : '';
+        $subjectRow = $inq->subject
+            ? '<p style="margin:4px 0;"><strong>الموضوع:</strong> ' . $esc($inq->subject) . '</p>'
+            : '';
+        $emailRow = $inq->email
+            ? '<p style="margin:4px 0;"><strong>البريد الإلكتروني:</strong> ' . $esc($inq->email) . '</p>'
+            : '';
+        $msgHtml = nl2br($esc($inq->message));
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><title>رسالة جديدة من الموقع</title></head>
+<body style="margin:0;padding:24px;background:#f8f6fa;font-family:Tahoma,Arial,sans-serif;color:#231327;">
+  <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7deec;">
+    <div style="background:#321537;color:#ffffff;padding:20px 24px;">
+      <p style="margin:0;color:#f9cc10;font-weight:700;font-size:12px;">لوا لتأجير السيارات | LUA Car Rental</p>
+      <h1 style="margin:6px 0 0;font-size:19px;">رسالة جديدة ({$esc($typeLabel)})</h1>
+    </div>
+    <div style="padding:24px;line-height:1.8;font-size:14px;">
+      <div style="background:#faf8fc;border:1px solid #ece3f1;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+        <p style="margin:4px 0;"><strong>الاسم:</strong> {$esc($inq->name)}</p>
+        <p style="margin:4px 0;"><strong>الجوال:</strong> <span dir="ltr">{$esc($inq->phone)}</span></p>
+        {$emailRow}
+        {$subjectRow}
+        {$vehicleRow}
+      </div>
+      <div style="background:#ffffff;border:1px solid #ece3f1;border-radius:12px;padding:14px 16px;">
+        <p style="margin:0 0 6px;font-weight:700;color:#321537;">نص الرسالة:</p>
+        <p style="margin:0;">{$msgHtml}</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+HTML;
+    }
+
+    private function buildPasswordResetEmailHtml(User $user, string $code): string
+    {
+        $esc = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><title>رمز استعادة كلمة المرور</title></head>
+<body style="margin:0;padding:24px;background:#f8f6fa;font-family:Tahoma,Arial,sans-serif;color:#231327;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e7deec;">
+    <div style="background:#321537;color:#ffffff;padding:22px 24px;text-align:center;">
+      <p style="margin:0;color:#f9cc10;font-weight:700;font-size:12px;">لوا لتأجير السيارات | LUA Car Rental</p>
+      <h1 style="margin:6px 0 0;font-size:20px;">استعادة كلمة المرور</h1>
+    </div>
+    <div style="padding:26px 24px;line-height:1.8;font-size:14px;text-align:center;">
+      <p style="margin:0 0 8px;">مرحبًا <strong>{$esc($user->name)}</strong>،</p>
+      <p style="margin:0 0 18px;color:#5a4d60;">استخدم رمز التحقق التالي لإعادة تعيين كلمة مرور حسابك (صالح لمدة <strong>15 دقيقة</strong>):</p>
+      <div style="display:inline-block;background:#faf8fc;border:2px dashed #823690;border-radius:14px;padding:14px 30px;margin-bottom:18px;">
+        <span dir="ltr" style="font-family:Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:8px;color:#321537;">{$esc($code)}</span>
+      </div>
+      <p style="margin:0;font-size:12px;color:#6c5c71;">إذا لم تطلب تغيير كلمة المرور، يمكنك تجاهل هذه الرسالة بأمان.</p>
+    </div>
+  </div>
+</body>
+</html>
+HTML;
     }
 
     private function buildEmailHtml(Booking $b, string $replyEmail): string

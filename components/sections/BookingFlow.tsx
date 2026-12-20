@@ -1568,11 +1568,21 @@ export function BookingFlow() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] text-white/75">
-                      {isEn
-                        ? "Your car & dates remain saved after signing in."
-                        : "تبقى السيارة والتواريخ محفوظة مباشرة بعد تسجيل الدخول."}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-[11px] text-white/75">
+                        {isEn
+                          ? "Your car & dates remain saved after signing in."
+                          : "تبقى السيارة والتواريخ محفوظة مباشرة بعد تسجيل الدخول."}
+                      </span>
+                      {authMode === "login" && (
+                        <Link
+                          href="/account?mode=forgot"
+                          className="text-[11px] font-bold text-[#f9cc10] hover:underline"
+                        >
+                          {isEn ? "Forgot password?" : "نسيت كلمة المرور؟"}
+                        </Link>
+                      )}
+                    </div>
                     <button
                       type="button"
                       disabled={authBusy}

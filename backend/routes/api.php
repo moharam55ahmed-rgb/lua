@@ -36,6 +36,8 @@ Route::prefix('v1')->group(function () {
     // Customer Auth & Bookings
     Route::post('/customer/register', [CustomerAuthController::class, 'register']);
     Route::post('/customer/login', [CustomerAuthController::class, 'login']);
+    Route::post('/customer/forgot-password', [CustomerAuthController::class, 'forgotPassword']);
+    Route::post('/customer/reset-password', [CustomerAuthController::class, 'resetPassword']);
     Route::prefix('customer')->middleware('auth:sanctum')->group(function () {
         Route::get('/me', [CustomerAuthController::class, 'me']);
         Route::post('/logout', [CustomerAuthController::class, 'logout']);

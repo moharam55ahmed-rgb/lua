@@ -334,6 +334,24 @@ export const customerApi = {
     return res;
   },
 
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>("/customer/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    });
+  },
+
+  async resetPassword(payload: {
+    email: string;
+    code: string;
+    password: string;
+  }): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>("/customer/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   async me(): Promise<CustomerProfile> {
     const token = customerTokenOrThrow();
     const res = await apiRequest<{ customer: CustomerProfile }>(

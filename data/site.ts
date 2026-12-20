@@ -23,7 +23,7 @@ export const SITE = {
     whatsapp: "966582925555",
     phoneDisplay: "+966 58 292 5555",
     phoneHref: "tel:+966582925555",
-    email: "reservations@luacar.sa",
+    email: "info@lua.sa",
     hours: "يوميًا من 8:00 صباحًا حتى 11:00 مساءً — ودعم المطار على مدار الساعة",
     hoursEn: "Daily from 8:00 AM to 11:00 PM — 24/7 airport support",
     hq: "الرياض، المملكة العربية السعودية",

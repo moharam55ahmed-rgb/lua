@@ -9,6 +9,7 @@ use App\Models\Inquiry;
 use App\Models\Review;
 use App\Models\SiteSetting;
 use App\Models\Vehicle;
+use App\Services\BookingNotificationService;
 use App\Support\LuaDataTransformer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -257,7 +258,7 @@ class PublicApiController extends Controller
         ], 201);
     }
 
-    public function storeInquiry(Request $request): JsonResponse
+    public function storeInquiry(Request $request, BookingNotificationService $notifications): JsonResponse
     {
         $data = $request->validate([
             'type' => 'nullable|string|max:60',
@@ -279,6 +280,12 @@ class PublicApiController extends Controller
             'vehicle_slug' => $data['vehicle_slug'] ?? null,
             'status' => 'new',
         ]);
+
+        try {
+            $notifications->sendInquiryNotification($inquiry);
+        } catch (\Throwable) {
+            // Non-blocking: inquiry is already saved in DB
+        }
 
         return response()->json([
             'inquiry' => LuaDataTransformer::transformInquiry($inquiry),

@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\BookingNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -144,6 +147,85 @@ class CustomerAuthController extends Controller
         return response()->json([
             'message' => 'تم حفظ بيانات ملفك الشخصي بنجاح.',
             'customer' => $this->customerPayload($user->fresh()),
+        ]);
+    }
+
+    public function forgotPassword(Request $request, BookingNotificationService $notifications): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email|max:180',
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)
+            ->where('role', 'customer')
+            ->where('is_active', true)
+            ->first();
+
+        if ($user) {
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $user->email],
+                [
+                    'token' => Hash::make($code),
+                    'created_at' => now(),
+                ]
+            );
+
+            try {
+                $notifications->sendPasswordResetCode($user, $code);
+            } catch (\Throwable) {
+                // Keep generic response
+            }
+        }
+
+        return response()->json([
+            'message' => 'إذا كان البريد الإلكتروني مسجلاً لدينا، تم إرسال رمز التحقق المكوّن من 6 أرقام إلى بريدك الإلكتروني (صالح لمدة 15 دقيقة).',
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email|max:180',
+            'code' => 'required|string|size:6',
+            'password' => 'required|string|min:6',
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        $row = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        if (
+            ! $row ||
+            ! $row->created_at ||
+            Carbon::parse($row->created_at)->lt(now()->subMinutes(15)) ||
+            ! Hash::check(trim($data['code']), $row->token)
+        ) {
+            return response()->json([
+                'message' => 'رمز التحقق غير صحيح أو منتهي الصلاحية. يرجى طلب رمز جديد.',
+            ], 422);
+        }
+
+        $user = User::where('email', $email)
+            ->where('role', 'customer')
+            ->where('is_active', true)
+            ->first();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'تعذر العثور على حساب عميل نشط لهذا البريد.',
+            ], 422);
+        }
+
+        $user->password = Hash::make($data['password']);
+        $user->save();
+        $user->tokens()->delete();
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        return response()->json([
+            'message' => 'تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
         ]);
     }
 }

@@ -31,7 +31,7 @@ const DEFAULT_NOTIFICATIONS: NotificationChannelSettings = {
     "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• المرجع: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء الموحد: 90200",
   emailEnabled: true,
   emailFromName: "لوا لتأجير السيارات | LUA",
-  emailFromAddress: "reservations@luacar.sa",
+  emailFromAddress: "info@lua.sa",
   smtpHost: "",
   smtpPort: 587,
   smtpEncryption: "tls",
@@ -606,7 +606,7 @@ export function SiteSettingsPanel({
                           smtpHost: e.target.value,
                         })
                       }
-                      placeholder="smtp.luacar.sa"
+                      placeholder="smtp.gmail.com"
                       className="w-full rounded-xl border border-[#321537]/15 bg-white px-3 py-2 font-mono"
                     />
                   </div>
