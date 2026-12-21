@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\SiteSetting;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class PaymentGatewayService
@@ -426,50 +427,116 @@ class PaymentGatewayService
     ): array {
         $base = $mode === 'live' ? 'https://api.tamara.co' : 'https://api-sandbox.tamara.co';
         $parts = preg_split('/\s+/', trim($booking->customer_name), 2);
-        $firstName = $parts[0] ?: 'Customer';
-        $lastName = $parts[1] ?? $firstName;
+        $firstName = trim((string) ($parts[0] ?? '')) ?: 'Customer';
+        $lastName = trim((string) ($parts[1] ?? '')) ?: $firstName;
+
+        $total = round((float) $booking->total, 2);
+        $tax = round(min($total, max(0.0, (float) ($booking->vat ?? 0))), 2);
+        $unitNet = round(max(0.0, $total - $tax), 2);
+
+        $phone = $this->normalizeSaudiPhone($booking->customer_phone);
+        $email = filter_var($booking->customer_email, FILTER_VALIDATE_EMAIL)
+            ? $booking->customer_email
+            : 'info@lua.sa';
+        $city = trim((string) ($booking->city ?: 'Riyadh')) ?: 'Riyadh';
+        $line1 = trim((string) ($booking->pickup_location ?: $city)) ?: 'Riyadh, Saudi Arabia';
+
+        $address = [
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'line1' => $line1,
+            'city' => $city,
+            'country_code' => 'SA',
+            'phone_number' => $phone,
+        ];
+
+        $payload = [
+            'order_reference_id' => $booking->reference,
+            'order_number' => $booking->reference,
+            'total_amount' => [
+                'amount' => $total,
+                'currency' => 'SAR',
+            ],
+            'shipping_amount' => [
+                'amount' => 0.0,
+                'currency' => 'SAR',
+            ],
+            'tax_amount' => [
+                'amount' => $tax,
+                'currency' => 'SAR',
+            ],
+            'discount' => [
+                'name' => $booking->coupon_code ?: 'None',
+                'amount' => [
+                    'amount' => 0.0,
+                    'currency' => 'SAR',
+                ],
+            ],
+            'description' => "LUA Car Rental {$booking->reference}",
+            'country_code' => 'SA',
+            'payment_type' => 'PAY_BY_INSTALMENTS',
+            'instalments' => 4,
+            'locale' => 'ar_SA',
+            'items' => [[
+                'reference_id' => $booking->vehicle_slug,
+                'type' => 'Physical',
+                'name' => $booking->vehicle_name,
+                'sku' => $booking->vehicle_slug,
+                'quantity' => 1,
+                'unit_price' => [
+                    'amount' => $unitNet,
+                    'currency' => 'SAR',
+                ],
+                'discount_amount' => [
+                    'amount' => 0.0,
+                    'currency' => 'SAR',
+                ],
+                'tax_amount' => [
+                    'amount' => $tax,
+                    'currency' => 'SAR',
+                ],
+                'total_amount' => [
+                    'amount' => $total,
+                    'currency' => 'SAR',
+                ],
+            ]],
+            'consumer' => [
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'phone_number' => $phone,
+                'email' => $email,
+            ],
+            'billing_address' => $address,
+            'shipping_address' => $address,
+            'merchant_url' => [
+                'success' => $callbackUrl,
+                'failure' => "{$callbackUrl}&status=failed",
+                'cancel' => "{$callbackUrl}&status=cancelled",
+                'notification' => $webhookUrl,
+            ],
+        ];
 
         $resp = Http::timeout(15)
             ->withToken($secretKey)
-            ->post("{$base}/checkout", [
-                'order_reference_id' => $booking->reference,
-                'total_amount' => [
-                    'amount' => (float) $booking->total,
-                    'currency' => 'SAR',
-                ],
-                'description' => "LUA Car Rental {$booking->reference}",
-                'country_code' => 'SA',
-                'payment_type' => 'PAY_BY_INSTALMENTS',
-                'instalments' => 4,
-                'locale' => 'ar_SA',
-                'items' => [[
-                    'reference_id' => $booking->vehicle_slug,
-                    'type' => 'Physical',
-                    'name' => $booking->vehicle_name,
-                    'sku' => $booking->vehicle_slug,
-                    'quantity' => 1,
-                    'total_amount' => [
-                        'amount' => (float) $booking->total,
-                        'currency' => 'SAR',
-                    ],
-                ]],
-                'consumer' => [
-                    'first_name' => $firstName,
-                    'last_name' => $lastName,
-                    'phone_number' => $this->normalizeSaudiPhone($booking->customer_phone),
-                    'email' => $booking->customer_email ?: 'customer@luacar.sa',
-                ],
-                'merchant_url' => [
-                    'success' => $callbackUrl,
-                    'failure' => "{$callbackUrl}&status=failed",
-                    'cancel' => "{$callbackUrl}&status=cancelled",
-                    'notification' => $webhookUrl,
-                ],
-            ]);
+            ->post("{$base}/checkout", $payload);
 
         $json = $resp->json() ?? [];
         if (! $resp->successful() || empty($json['checkout_url'])) {
-            $this->fail('تعذر إنشاء طلب التقسيط عبر تمارا (Tamara): ' . ($json['message'] ?? $resp->status()), 502);
+            Log::warning('Tamara checkout failed', [
+                'booking_reference' => $booking->reference,
+                'status' => $resp->status(),
+                'body' => $json,
+            ]);
+            $detail = trim((string) ($json['message'] ?? $resp->status()));
+            if (! empty($json['errors']) && is_array($json['errors'])) {
+                $firstErr = $json['errors'][0]['error_code']
+                    ?? $json['errors'][0]['message']
+                    ?? json_encode($json['errors'][0], JSON_UNESCAPED_UNICODE);
+                if (is_string($firstErr) && $firstErr !== '') {
+                    $detail .= " ({$firstErr})";
+                }
+            }
+            $this->fail('تعذر إنشاء طلب التقسيط عبر تمارا (Tamara): ' . $detail, 502);
         }
 
         $txId = (string) ($json['order_id'] ?? '');
