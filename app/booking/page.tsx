@@ -16,8 +16,8 @@ export default function BookingPage() {
         eyebrowEn="Direct Reservation"
         title="احجز سيارتك في خطوات بسيطة."
         titleEn="Book your car in simple steps."
-        description="اختر المدينة والتواريخ والسيارة المناسبة لرحلتك — مع خيارات التقسيط عبر تابي وتمارا والدفع عبر تاب وميسر."
-        descriptionEn="Choose your city, dates, and vehicle—with interest-free installments via Tabby & Tamara and secure online payment via Tap & Moyasar."
+        description="اختر المدينة والتواريخ والسيارة المناسبة لرحلتك — مع خيارات التقسيط عبر تمارا وتابي والدفع الإلكتروني بمدى وApple Pay وفيزا وماستركارد."
+        descriptionEn="Choose your city, dates, and vehicle—with interest-free installments via Tamara & Tabby and secure online payment via Mada, Apple Pay, Visa & Mastercard."
         breadcrumbs={[{ label: "احجز الآن", labelEn: "Book Now" }]}
         backgroundImage="/images/site/service-delivery.webp"
       />
