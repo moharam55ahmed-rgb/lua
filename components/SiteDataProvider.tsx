@@ -420,10 +420,77 @@ const SiteDataContext = createContext<SiteDataContextValue>({
     VEHICLE_REVIEWS[slug] ?? { rating: 4.9, count: 0, reviews: [] },
 });
 
-export function SiteDataProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<BootstrapPayload>(DEFAULT_BOOTSTRAP);
-  const [apiConnected, setApiConnected] = useState(false);
-  const [initialLoaded, setInitialLoaded] = useState(false);
+function mergeBootstrapPayload(
+  live?: Partial<BootstrapPayload> | null
+): BootstrapPayload {
+  if (!live || !Array.isArray(live.vehicles)) {
+    return DEFAULT_BOOTSTRAP;
+  }
+
+  return {
+    site: {
+      ...DEFAULT_SITE,
+      ...live.site,
+      assets: { ...DEFAULT_SITE.assets, ...live.site?.assets },
+      contact: { ...DEFAULT_SITE.contact, ...live.site?.contact },
+      social: live.site?.social?.length
+        ? live.site.social
+        : DEFAULT_SITE.social,
+    },
+    cms: {
+      hero: { ...DEFAULT_CMS.hero, ...live.cms?.hero },
+      about: { ...DEFAULT_CMS.about, ...live.cms?.about },
+      values: live.cms?.values?.length ? live.cms.values : DEFAULT_CMS.values,
+      footer: { ...DEFAULT_CMS.footer, ...live.cms?.footer },
+      aboutPage: { ...DEFAULT_ABOUT_PAGE, ...live.cms?.aboutPage },
+      contactPage: { ...DEFAULT_CONTACT_PAGE, ...live.cms?.contactPage },
+      servicesPage: { ...DEFAULT_SERVICES_PAGE, ...live.cms?.servicesPage },
+    },
+    vehicles: live.vehicles.length ? live.vehicles : DEFAULT_BOOTSTRAP.vehicles,
+    vehiclesEn: {
+      ...DEFAULT_BOOTSTRAP.vehiclesEn,
+      ...live.vehiclesEn,
+    },
+    services: live.services?.length ? live.services : DEFAULT_BOOTSTRAP.services,
+    servicesEn: {
+      ...DEFAULT_BOOTSTRAP.servicesEn,
+      ...live.servicesEn,
+    },
+    cities: live.cities?.length ? live.cities : DEFAULT_BOOTSTRAP.cities,
+    brands: live.brands?.length ? live.brands : DEFAULT_BOOTSTRAP.brands,
+    faq: live.faq?.length ? live.faq : DEFAULT_BOOTSTRAP.faq,
+    faqEn: live.faqEn?.length ? live.faqEn : DEFAULT_BOOTSTRAP.faqEn,
+    reviews: live.reviews ?? DEFAULT_BOOTSTRAP.reviews,
+    legal: { ...DEFAULT_LEGAL, ...live.legal },
+    payments: live.payments?.length ? live.payments : DEFAULT_PAYMENTS,
+    seo: mergeSeoSettings(live.seo),
+    bookingPricing: {
+      ...DEFAULT_BOOKING_PRICING,
+      ...live.bookingPricing,
+      addons:
+        Array.isArray(live.bookingPricing?.addons) &&
+        live.bookingPricing.addons.length > 0
+          ? live.bookingPricing.addons
+          : DEFAULT_BOOKING_PRICING.addons,
+    },
+  };
+}
+
+export function SiteDataProvider({
+  children,
+  initialData,
+}: {
+  children: ReactNode;
+  initialData?: Partial<BootstrapPayload> | null;
+}) {
+  const hasInitialLive = Boolean(
+    initialData && Array.isArray(initialData.vehicles)
+  );
+  const [data, setData] = useState<BootstrapPayload>(() =>
+    mergeBootstrapPayload(initialData)
+  );
+  const [apiConnected, setApiConnected] = useState(hasInitialLive);
+  const [initialLoaded, setInitialLoaded] = useState(hasInitialLive);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -431,60 +498,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
     try {
       const live = await fetchBootstrap();
       if (live && Array.isArray(live.vehicles)) {
-        setData({
-          site: {
-            ...DEFAULT_SITE,
-            ...live.site,
-            assets: { ...DEFAULT_SITE.assets, ...live.site?.assets },
-            contact: { ...DEFAULT_SITE.contact, ...live.site?.contact },
-            social: live.site?.social?.length
-              ? live.site.social
-              : DEFAULT_SITE.social,
-          },
-          cms: {
-            hero: { ...DEFAULT_CMS.hero, ...live.cms?.hero },
-            about: { ...DEFAULT_CMS.about, ...live.cms?.about },
-            values: live.cms?.values?.length
-              ? live.cms.values
-              : DEFAULT_CMS.values,
-            footer: { ...DEFAULT_CMS.footer, ...live.cms?.footer },
-            aboutPage: { ...DEFAULT_ABOUT_PAGE, ...live.cms?.aboutPage },
-            contactPage: { ...DEFAULT_CONTACT_PAGE, ...live.cms?.contactPage },
-            servicesPage: {
-              ...DEFAULT_SERVICES_PAGE,
-              ...live.cms?.servicesPage,
-            },
-          },
-          vehicles: live.vehicles.length ? live.vehicles : DEFAULT_BOOTSTRAP.vehicles,
-          vehiclesEn: {
-            ...DEFAULT_BOOTSTRAP.vehiclesEn,
-            ...live.vehiclesEn,
-          },
-          services: live.services?.length
-            ? live.services
-            : DEFAULT_BOOTSTRAP.services,
-          servicesEn: {
-            ...DEFAULT_BOOTSTRAP.servicesEn,
-            ...live.servicesEn,
-          },
-          cities: live.cities?.length ? live.cities : DEFAULT_BOOTSTRAP.cities,
-          brands: live.brands?.length ? live.brands : DEFAULT_BOOTSTRAP.brands,
-          faq: live.faq?.length ? live.faq : DEFAULT_BOOTSTRAP.faq,
-          faqEn: live.faqEn?.length ? live.faqEn : DEFAULT_BOOTSTRAP.faqEn,
-          reviews: live.reviews ?? DEFAULT_BOOTSTRAP.reviews,
-          legal: { ...DEFAULT_LEGAL, ...live.legal },
-          payments: live.payments?.length ? live.payments : DEFAULT_PAYMENTS,
-          seo: mergeSeoSettings(live.seo),
-          bookingPricing: {
-            ...DEFAULT_BOOKING_PRICING,
-            ...live.bookingPricing,
-            addons:
-              Array.isArray(live.bookingPricing?.addons) &&
-              live.bookingPricing.addons.length > 0
-                ? live.bookingPricing.addons
-                : DEFAULT_BOOKING_PRICING.addons,
-          },
-        });
+        setData(mergeBootstrapPayload(live));
         setApiConnected(true);
       }
     } catch {
@@ -496,8 +510,10 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (!hasInitialLive) {
+      void refresh();
+    }
+  }, [hasInitialLive, refresh]);
 
   const getVehicleReviews = useCallback(
     (slug: string): VehicleRatingBundle => {

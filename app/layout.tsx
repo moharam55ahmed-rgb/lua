@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { SITE } from "@/data/site";
-import { getServerSeoData } from "@/lib/seo";
+import { mergeSeoSettings } from "@/lib/seo";
+import { getServerBootstrap } from "@/lib/serverBootstrap";
 import { SiteDataProvider } from "@/components/SiteDataProvider";
 import { CustomerAuthProvider } from "@/components/CustomerAuthProvider";
 import { SiteShell } from "@/components/SiteShell";
@@ -10,8 +11,13 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { CompareProvider } from "@/components/CompareProvider";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo, siteName, siteUrl } = await getServerSeoData();
+  const live = await getServerBootstrap();
+  const seo = mergeSeoSettings(live?.seo);
+  const siteName = live?.site?.name || SITE.name;
+  const siteUrl = seo.global.siteUrl || live?.site?.url || SITE.url;
   const g = seo.global;
   const ogImg = g.ogImage || SITE.assets.hero;
 
@@ -74,12 +80,18 @@ export const viewport: Viewport = {
   themeColor: "#321537",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const initialData = await getServerBootstrap();
+
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body suppressHydrationWarning>
         <LanguageProvider>
-          <SiteDataProvider>
+          <SiteDataProvider initialData={initialData}>
             <CustomerAuthProvider>
               <CompareProvider>
                 <MotionProvider>
