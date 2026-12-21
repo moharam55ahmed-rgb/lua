@@ -46,10 +46,13 @@ import {
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { PaymentBadges } from "@/components/PaymentBadges";
 import {
+  ApplePayLogo,
+  MadaLogo,
+  MastercardLogo,
   MoyasarLogo,
   TabbyLogo,
   TamaraLogo,
-  TapLogo,
+  VisaLogo,
 } from "@/components/PaymentLogos";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useSiteData } from "@/components/SiteDataProvider";
@@ -60,7 +63,6 @@ import type { CouponRecord, CustomerIdentityType } from "@/types";
 const PAYMENT_LOGO_MAP = {
   tabby: TabbyLogo,
   tamara: TamaraLogo,
-  tap: TapLogo,
   moyasar: MoyasarLogo,
 } as const;
 
@@ -141,20 +143,11 @@ const PAYMENT_OPTIONS = [
     badgeClass: "bg-[#ffede2] text-[#7c2d12] border-[#fb923c]/40",
   },
   {
-    id: "tap",
-    label: "الدفع الإلكتروني عبر تاب (Tap)",
-    labelEn: "Online Payment via Tap",
-    sub: "مدى • فيزا • ماستركارد • Apple Pay",
-    subEn: "Mada • Visa • Mastercard • Apple Pay",
-    badge: "Tap",
-    badgeClass: "bg-[#e6f6ff] text-[#0c4a6e] border-[#0284c7]/30",
-  },
-  {
     id: "moyasar",
-    label: "الدفع الإلكتروني عبر ميسر (Moyasar)",
-    labelEn: "Online Payment via Moyasar",
-    sub: "مدى • فيزا • ماستركارد • Apple Pay",
-    subEn: "Mada • Visa • Mastercard • Apple Pay",
+    label: "الدفع الإلكتروني المباشر",
+    labelEn: "Instant Online Payment",
+    sub: "مدى • Apple Pay • فيزا • ماستركارد",
+    subEn: "Mada • Apple Pay • Visa • Mastercard",
     badge: "Moyasar",
     badgeClass: "bg-[#ede9fe] text-[#3b0764] border-[#7c3aed]/30",
   },
@@ -205,7 +198,7 @@ export function BookingFlow() {
   }, [bookingPricing]);
 
   const livePaymentOptions = useMemo(() => {
-    const enabled = (payments ?? []).filter((g) => g.enabled);
+    const enabled = (payments ?? []).filter((g) => g.enabled && g.id !== "tap");
     if (enabled.length === 0) return PAYMENT_OPTIONS;
     return enabled.map((g) => {
       const fallback = PAYMENT_OPTIONS.find((p) => p.id === g.id);
@@ -1881,8 +1874,8 @@ export function BookingFlow() {
                     </h2>
                     <p className="text-xs text-[#6c5c71]">
                       {isEn
-                        ? "Installments available via Tabby & Tamara, and online payment via Tap & Moyasar."
-                        : "متاح التقسيط بدون فوائد عبر تابي وتمارا، والدفع الإلكتروني عبر تاب وميسر."}
+                        ? "Installments available via Tamara & Tabby, and online payment via Mada, Apple Pay, Visa & Mastercard."
+                        : "متاح التقسيط بدون فوائد عبر تمارا وتابي، والدفع الإلكتروني بمدى وApple Pay وفيزا وماستركارد."}
                     </p>
                   </div>
                 </div>
@@ -1920,7 +1913,16 @@ export function BookingFlow() {
                           {isEn ? opt.subEn : opt.sub}
                         </p>
                       </div>
-                      <Logo className="h-8 w-auto shrink-0 rounded-[8px] shadow-xs" />
+                      {opt.id === "moyasar" ? (
+                        <div className="flex flex-wrap items-center justify-end gap-1 max-w-[120px] shrink-0">
+                          <MadaLogo className="h-[22px] w-auto rounded-[4px] shadow-xs" />
+                          <ApplePayLogo className="h-[22px] w-auto rounded-[4px] shadow-xs" />
+                          <VisaLogo className="h-[22px] w-auto rounded-[4px] shadow-xs" />
+                          <MastercardLogo className="h-[22px] w-auto rounded-[4px] shadow-xs" />
+                        </div>
+                      ) : (
+                        <Logo className="h-8 w-auto shrink-0 rounded-[8px] shadow-xs" />
+                      )}
                     </button>
                   );
                 })}
@@ -2226,8 +2228,8 @@ export function BookingFlow() {
               />
               <span>
                 {isEn
-                  ? "Once payment is verified with Moyasar, Tabby, Tamara, or Tap, your reservation is automatically confirmed with instant 90200 WhatsApp & Email dispatch."
-                  : "بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا أو تاب، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب 90200 والبريد الإلكتروني فوراً."}
+                  ? "Once payment is verified with Moyasar, Tabby, or Tamara, your reservation is automatically confirmed with instant 90200 WhatsApp & Email dispatch."
+                  : "بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب 90200 والبريد الإلكتروني فوراً."}
               </span>
             </p>
           </aside>

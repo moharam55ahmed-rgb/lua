@@ -4,10 +4,12 @@ import { CreditCard, ShieldCheck, Sparkles } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { cn } from "@/lib/utils";
 import {
-  MoyasarLogo,
+  ApplePayLogo,
+  MadaLogo,
+  MastercardLogo,
   TabbyLogo,
   TamaraLogo,
-  TapLogo,
+  VisaLogo,
 } from "@/components/PaymentLogos";
 
 interface PaymentBadgesProps {
@@ -30,22 +32,24 @@ export function PaymentBadges({ compact = false, className }: PaymentBadgesProps
           <CreditCard className="w-3.5 h-3.5 text-[#823690]" aria-hidden="true" />
           <span>
             {isEn
-              ? "Payment & Installment Gateways"
+              ? "Payment & Installment Methods"
               : "بوابات الدفع والتقسيط المعتمدة"}
           </span>
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          <TabbyLogo className="h-7 w-auto shadow-xs rounded-[7px]" />
-          <TamaraLogo className="h-7 w-auto shadow-xs rounded-[7px]" />
-          <TapLogo className="h-7 w-auto shadow-xs rounded-[7px]" />
-          <MoyasarLogo className="h-7 w-auto shadow-xs rounded-[7px]" />
+          <TamaraLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
+          <TabbyLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
+          <MadaLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
+          <ApplePayLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
+          <VisaLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
+          <MastercardLogo className="h-7 w-auto shadow-xs rounded-[6px]" />
         </div>
 
         <p className="text-[11px] text-[#6c5c71] leading-relaxed">
           {isEn
-            ? "0% installments via Tabby & Tamara. Mada, Visa, Mastercard & Apple Pay via Tap & Moyasar."
-            : "تقسيط بدون فوائد عبر تابي وتمارا • ودفع إلكتروني بمدى وفيزا وماستركارد وApple Pay عبر تاب وميسر."}
+            ? "0% installments via Tamara & Tabby. Secure payment via Mada, Apple Pay, Visa & Mastercard."
+            : "تقسيط بدون فوائد عبر تمارا وتابي • ودفع إلكتروني آمن بمدى وApple Pay وفيزا وماستركارد."}
         </p>
       </div>
     );
@@ -87,13 +91,13 @@ export function PaymentBadges({ compact = false, className }: PaymentBadgesProps
             </span>
           </p>
           <div className="flex flex-wrap items-center gap-2.5">
-            <TabbyLogo className="h-8 w-auto shadow-xs rounded-[8px]" />
-            <TamaraLogo className="h-8 w-auto shadow-xs rounded-[8px]" />
+            <TamaraLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
+            <TabbyLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
           </div>
           <p className="text-xs text-[#6c5c71] leading-relaxed">
             {isEn
-              ? "Split your booking into 4 interest-free monthly payments via Tabby or Tamara."
-              : "قسّط قيمة إيجار سيارتك على 4 دفعات شهرية ميسّرة بدون فوائد عبر تابي وتمارا."}
+              ? "Split your booking into 4 interest-free monthly payments via Tamara or Tabby."
+              : "قسّط قيمة إيجار سيارتك على 4 دفعات شهرية ميسّرة بدون فوائد عبر تمارا وتابي."}
           </p>
         </div>
 
@@ -104,14 +108,16 @@ export function PaymentBadges({ compact = false, className }: PaymentBadgesProps
               {isEn ? "Instant Secure Online Payment" : "الدفع الإلكتروني الآمن"}
             </span>
           </p>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <TapLogo className="h-8 w-auto shadow-xs rounded-[8px]" />
-            <MoyasarLogo className="h-8 w-auto shadow-xs rounded-[8px]" />
+          <div className="flex flex-wrap items-center gap-2">
+            <MadaLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
+            <ApplePayLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
+            <VisaLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
+            <MastercardLogo className="h-8 w-auto shadow-xs rounded-[7px]" />
           </div>
           <p className="text-xs text-[#6c5c71] leading-relaxed">
             {isEn
-              ? "Pay securely via Tap Payments or Moyasar using Mada, Visa, Mastercard, or Apple Pay."
-              : "متاح الدفع الإلكتروني السريع والآمن عبر تاب وميسر باستخدام مدى، فيزا، ماستركارد، وApple Pay."}
+              ? "Pay securely online using Mada, Apple Pay, Visa, or Mastercard."
+              : "متاح الدفع الإلكتروني السريع والآمن باستخدام مدى، Apple Pay، فيزا، وماستركارد."}
           </p>
         </div>
       </div>

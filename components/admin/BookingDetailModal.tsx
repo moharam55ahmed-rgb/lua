@@ -449,6 +449,22 @@ export function BookingDetailModal({
                           {site.contact.email}
                         </strong>
                       </div>
+                      <div>
+                        <span className="text-[#6c5c71] block text-[10px]">
+                          السجل التجاري
+                        </span>
+                        <strong className="text-[#231327] tabular-nums" dir="ltr">
+                          7032115847
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="text-[#6c5c71] block text-[10px]">
+                          الرقم الضريبي
+                        </span>
+                        <strong className="text-[#231327] tabular-nums" dir="ltr">
+                          311486913800003
+                        </strong>
+                      </div>
                       <div className="col-span-2">
                         <span className="text-[#6c5c71] block text-[10px]">
                           المقر الرئيسي

@@ -2,51 +2,256 @@ import type { SVGProps } from "react";
 
 export function TabbyLogo(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 92 34" fill="none" aria-label="Tabby" {...props}>
-      <rect width="92" height="34" rx="8" fill="#3BFFC0" />
-      <text
-        x="46"
-        y="22.5"
-        textAnchor="middle"
-        fill="#141414"
-        fontFamily="'Segoe UI', Arial, sans-serif"
-        fontWeight="800"
-        fontSize="16.5"
-        letterSpacing="-0.5"
-      >
-        tabby
-      </text>
+    <svg viewBox="0 0 112 40" fill="none" aria-label="Tabby" role="img" {...props}>
+      <rect width="112" height="40" rx="9" fill="#3BFFC0" />
+      <g transform="translate(15, 7)" fill="#111111">
+        {/* Authentic double-stroke Tabby 't' */}
+        <path d="M5.6 3.6h4.2v4.3h4.5v3.2H9.8v2.2h4.5v3.1H9.8v4.3c0 1.3.7 1.9 2.1 1.9h2.2v3.6h-3c-3.9 0-5.5-1.8-5.5-5.3v-4.5H2.8v-3.1h2.8v-2.2H2.8V7.9h2.8V3.6Z" />
+        {/* 'abby' crisp geometric wordmark */}
+        <text
+          x="16.5"
+          y="23.5"
+          fill="#111111"
+          fontFamily="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+          fontWeight="900"
+          fontSize="22.5"
+          letterSpacing="-0.8"
+        >
+          abby
+        </text>
+      </g>
     </svg>
   );
 }
 
 export function TamaraLogo(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 102 34" fill="none" aria-label="Tamara" {...props}>
+    <svg viewBox="0 0 116 40" fill="none" aria-label="Tamara" role="img" {...props}>
       <defs>
-        <linearGradient id="tamara-bg" x1="0" y1="0" x2="102" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFE1C6" />
-          <stop offset="50%" stopColor="#FFD3E0" />
-          <stop offset="100%" stopColor="#D7E6FF" />
+        <linearGradient id="tamara-official-bg" x1="0" y1="0" x2="116" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFB38A" />
+          <stop offset="38%" stopColor="#FFE8B5" />
+          <stop offset="68%" stopColor="#FF9ED8" />
+          <stop offset="100%" stopColor="#A88BFF" />
         </linearGradient>
       </defs>
-      <rect width="102" height="34" rx="8" fill="url(#tamara-bg)" />
+      <rect width="116" height="40" rx="9" fill="url(#tamara-official-bg)" />
+      {/* Bold Arabic Tamara wordmark matching official brand identity */}
       <text
-        x="51"
-        y="22"
+        x="58"
+        y="27"
         textAnchor="middle"
-        fill="#1F1229"
-        fontFamily="'Segoe UI', Arial, sans-serif"
+        direction="rtl"
+        fill="#111111"
+        fontFamily="'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif"
         fontWeight="800"
-        fontSize="15.5"
-        letterSpacing="-0.3"
+        fontSize="22"
+        letterSpacing="0"
       >
-        tamara
+        تمارا
       </text>
     </svg>
   );
 }
 
+export function MadaLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 108 40" fill="none" aria-label="mada" role="img" {...props}>
+      <rect x="0.75" y="0.75" width="106.5" height="38.5" rx="8.25" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
+      {/* Official mada dual horizontal bars (blue top, green bottom) */}
+      <rect x="13" y="10.5" width="28" height="8" rx="1" fill="#0099D8" />
+      <rect x="13" y="21.5" width="28" height="8" rx="1" fill="#8DC63F" />
+      {/* Stacked مدى / mada */}
+      <text
+        x="71"
+        y="19.5"
+        textAnchor="middle"
+        direction="rtl"
+        fill="#111111"
+        fontFamily="'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif"
+        fontWeight="800"
+        fontSize="14.5"
+      >
+        مدى
+      </text>
+      <text
+        x="71"
+        y="31.5"
+        textAnchor="middle"
+        fill="#111111"
+        fontFamily="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        fontWeight="800"
+        fontSize="12.5"
+        letterSpacing="0.2"
+      >
+        mada
+      </text>
+    </svg>
+  );
+}
+
+export function ApplePayLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 100 40" fill="none" aria-label="Apple Pay" role="img" {...props}>
+      <rect x="0.75" y="0.75" width="98.5" height="38.5" rx="8.25" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
+      {/* Official Apple logo silhouette */}
+      <path
+        d="M28.4 16.4c-.9 0-2.1-.6-2.9-.6-1.4 0-2.8.8-3.6 2.1-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.6 2.3 2.8 2.2 1.1 0 1.6-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.9-1.3 1.2-2.5 1.2-2.6-.1 0-2.4-.9-2.4-3.7 0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.5.9-3.3 1.2Zm1.9-2.4c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-.9 2.8 1 .1 2-.5 2.6-1.3Z"
+        fill="#111111"
+      />
+      <text
+        x="61"
+        y="27"
+        textAnchor="middle"
+        fill="#111111"
+        fontFamily="'Segoe UI', -apple-system, 'Helvetica Neue', Arial, sans-serif"
+        fontWeight="700"
+        fontSize="20"
+        letterSpacing="-0.5"
+      >
+        Pay
+      </text>
+    </svg>
+  );
+}
+
+export function VisaLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 92 40" fill="none" aria-label="Visa" role="img" {...props}>
+      <rect x="0.75" y="0.75" width="90.5" height="38.5" rx="8.25" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
+      <text
+        x="46"
+        y="28"
+        textAnchor="middle"
+        fill="#1A1F71"
+        fontFamily="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        fontWeight="900"
+        fontStyle="italic"
+        fontSize="24"
+        letterSpacing="1.2"
+      >
+        VISA
+      </text>
+    </svg>
+  );
+}
+
+export function MastercardLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 96 40" fill="none" aria-label="Mastercard" role="img" {...props}>
+      <rect x="0.75" y="0.75" width="94.5" height="38.5" rx="8.25" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth="1.5" />
+      <g transform="translate(26, 6)">
+        <circle cx="15" cy="11.5" r="9.5" fill="#EB001B" />
+        <circle cx="29" cy="11.5" r="9.5" fill="#F79E1B" />
+        {/* Exact lens overlap */}
+        <path
+          d="M22 4.3a9.5 9.5 0 0 1 0 14.4 9.5 9.5 0 0 1 0-14.4Z"
+          fill="#FF5F00"
+        />
+      </g>
+      <text
+        x="48"
+        y="34"
+        textAnchor="middle"
+        fill="#111111"
+        fontFamily="'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+        fontWeight="700"
+        fontSize="7.4"
+        letterSpacing="0.25"
+      >
+        mastercard
+      </text>
+    </svg>
+  );
+}
+
+export function SaudiCrIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" aria-label="السجل التجاري السعودي" role="img" {...props}>
+      <rect width="48" height="48" rx="8" fill="#0D6A56" />
+      {/* Saudi palm tree emblem */}
+      <g fill="#FFFFFF">
+        {/* Trunk */}
+        <path d="M22.8 18.2h2.4l.7 13.8h-3.8l.7-13.8Z" />
+        {/* Crown fronds */}
+        <path d="M24 19.2c-1.8-4.5-6.2-6.8-11.2-6.2 3.2-1.8 7.5-1.2 10.6 1.8.2-3.4.3-5.2.6-7.2.3 2 .4 3.8.6 7.2 3.1-3 7.4-3.6 10.6-1.8-5-.6-9.4 1.7-11.2 6.2Z" />
+        <path d="M23.5 18.8c-2.6-1.8-6.4-2.1-9.8-.4 2.4-.2 5.4.8 7.6 3.1.9-1.2 1.6-2 2.2-2.7Z" />
+        <path d="M24.5 18.8c2.6-1.8 6.4-2.1 9.8-.4-2.4-.2-5.4.8-7.6 3.1-.9-1.2-1.6-2-2.2-2.7Z" />
+        <path d="M23.6 21.4c-2.5-.8-5.5-.1-7.8 2 2.2-.4 4.8.4 6.6 2.1.5-1.5.9-2.8 1.2-4.1Z" />
+        <path d="M24.4 21.4c2.5-.8 5.5-.1 7.8 2-2.2-.4-4.8.4-6.6 2.1-.5-1.5-.9-2.8-1.2-4.1Z" />
+      </g>
+      {/* Crossed Saudi swords */}
+      <g stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M11.5 39.2 36.5 29.8" />
+        <path d="M36.5 39.2 11.5 29.8" />
+        {/* Hilts */}
+        <path d="M12.2 36.5 13.7 41.2" />
+        <path d="M35.8 36.5 34.3 41.2" />
+      </g>
+      <circle cx="15" cy="39.8" r="1" fill="#FFFFFF" />
+      <circle cx="33" cy="39.8" r="1" fill="#FFFFFF" />
+    </svg>
+  );
+}
+
+export function SaudiVatIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" aria-label="ضريبة القيمة المضافة VAT" role="img" {...props}>
+      <rect width="48" height="48" rx="8" fill="#0D6A56" />
+      <text
+        x="24"
+        y="12.5"
+        textAnchor="middle"
+        direction="rtl"
+        fill="#FFFFFF"
+        fontFamily="'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif"
+        fontWeight="700"
+        fontSize="8.2"
+      >
+        ضريبة
+      </text>
+      <text
+        x="24"
+        y="21.5"
+        textAnchor="middle"
+        direction="rtl"
+        fill="#FFFFFF"
+        fontFamily="'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif"
+        fontWeight="700"
+        fontSize="8.2"
+      >
+        القيمة
+      </text>
+      <text
+        x="24"
+        y="30.5"
+        textAnchor="middle"
+        direction="rtl"
+        fill="#FFFFFF"
+        fontFamily="'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif"
+        fontWeight="700"
+        fontSize="8"
+      >
+        المضافة
+      </text>
+      <path d="M0 34h48v6a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8v-6Z" fill="#C69D2E" />
+      <text
+        x="24"
+        y="44.2"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontFamily="'Segoe UI', Arial, sans-serif"
+        fontWeight="900"
+        fontSize="11.2"
+        letterSpacing="0.8"
+      >
+        VAT
+      </text>
+    </svg>
+  );
+}
+
+/* Kept exported for backwards compatibility with any unused/admin references */
 export function TapLogo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 88 34" fill="none" aria-label="Tap Payments" {...props}>

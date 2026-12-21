@@ -16,10 +16,14 @@ import {
   XIcon,
 } from "@/components/BrandIcons";
 import {
-  MoyasarLogo,
+  ApplePayLogo,
+  MadaLogo,
+  MastercardLogo,
+  SaudiCrIcon,
+  SaudiVatIcon,
   TabbyLogo,
   TamaraLogo,
-  TapLogo,
+  VisaLogo,
 } from "@/components/PaymentLogos";
 
 const SOCIAL_ICONS = {
@@ -74,11 +78,13 @@ export function Footer() {
             <p className="text-[13.5px] leading-[1.75] text-white/65 mb-4 max-w-[320px] max-lg:mx-auto">
               {isEn ? cms.footer.aboutTextEn : cms.footer.aboutText}
             </p>
-            <div className="flex items-center gap-1.5 flex-nowrap max-lg:justify-center max-w-full">
-              <TabbyLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
-              <TamaraLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
-              <TapLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
-              <MoyasarLogo className="h-[22px] max-[360px]:h-[19px] w-auto shrink-0 rounded-[5px]" />
+            <div className="flex flex-wrap items-center gap-2 max-lg:justify-center max-w-full">
+              <TamaraLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
+              <TabbyLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
+              <MadaLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
+              <ApplePayLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
+              <VisaLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
+              <MastercardLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
             </div>
           </div>
 
@@ -155,6 +161,39 @@ export function Footer() {
               >
                 <WhatsAppIcon className="w-[18px] h-[18px]" />
               </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Official Saudi CR & VAT Strip */}
+        <div className="border-t border-white/10 pt-5 mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-10">
+          <div className="flex items-center gap-3">
+            <SaudiCrIcon className="w-10 h-10 shrink-0 rounded-[7px] shadow-xs" />
+            <div className="text-start">
+              <span className="block text-[11px] font-medium text-white/65 leading-tight">
+                {isEn ? "CR Number" : "السجل التجاري"}
+              </span>
+              <span
+                dir="ltr"
+                className="block text-[15px] font-bold text-white tracking-wide tabular-nums mt-0.5"
+              >
+                7032115847
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <SaudiVatIcon className="w-10 h-10 shrink-0 rounded-[7px] shadow-xs" />
+            <div className="text-start">
+              <span className="block text-[11px] font-medium text-white/65 leading-tight">
+                {isEn ? "VAT Number" : "الرقم الضريبي"}
+              </span>
+              <span
+                dir="ltr"
+                className="block text-[15px] font-bold text-white tracking-wide tabular-nums mt-0.5"
+              >
+                311486913800003
+              </span>
             </div>
           </div>
         </div>
