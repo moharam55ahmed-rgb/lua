@@ -2228,8 +2228,8 @@ export function BookingFlow() {
               />
               <span>
                 {isEn
-                  ? "Once payment is verified with Moyasar, Tabby, or Tamara, your reservation is automatically confirmed with instant 90200 WhatsApp & Email dispatch."
-                  : "بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب 90200 والبريد الإلكتروني فوراً."}
+                  ? `Once payment is verified with Moyasar, Tabby, or Tamara, your reservation is automatically confirmed with instant WhatsApp (${site.contact.phoneDisplay}) & Email dispatch.`
+                  : `بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب (${site.contact.phoneDisplay}) والبريد الإلكتروني فوراً.`}
               </span>
             </p>
           </aside>

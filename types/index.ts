@@ -173,6 +173,7 @@ export interface SiteAssets {
   logoHorizontal: string;
   logoSymbol: string;
   hero: string;
+  heroSlides?: string[];
   about: string;
   mapDark: string;
   corporate: string;

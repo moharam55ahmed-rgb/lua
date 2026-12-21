@@ -324,7 +324,7 @@ export function SiteSettingsPanel({
                   folder="site"
                 />
                 <ImageUploadField
-                  label="خلفية الواجهة الرئيسية (Hero)"
+                  label="صورة بانر الواجهة الرئيسية 1 (الأساسية)"
                   value={identity.assets.hero}
                   onChange={(url) =>
                     setIdentity({
@@ -332,6 +332,45 @@ export function SiteSettingsPanel({
                       assets: { ...identity.assets, hero: url },
                     })
                   }
+                  folder="site"
+                />
+                <ImageUploadField
+                  label="صورة بانر الواجهة الرئيسية 2 (اختياري)"
+                  value={identity.assets.heroSlides?.[0] ?? ""}
+                  onChange={(url) => {
+                    const next = [...(identity.assets.heroSlides ?? ["", "", ""])];
+                    next[0] = url;
+                    setIdentity({
+                      ...identity,
+                      assets: { ...identity.assets, heroSlides: next },
+                    });
+                  }}
+                  folder="site"
+                />
+                <ImageUploadField
+                  label="صورة بانر الواجهة الرئيسية 3 (اختياري)"
+                  value={identity.assets.heroSlides?.[1] ?? ""}
+                  onChange={(url) => {
+                    const next = [...(identity.assets.heroSlides ?? ["", "", ""])];
+                    next[1] = url;
+                    setIdentity({
+                      ...identity,
+                      assets: { ...identity.assets, heroSlides: next },
+                    });
+                  }}
+                  folder="site"
+                />
+                <ImageUploadField
+                  label="صورة بانر الواجهة الرئيسية 4 (اختياري)"
+                  value={identity.assets.heroSlides?.[2] ?? ""}
+                  onChange={(url) => {
+                    const next = [...(identity.assets.heroSlides ?? ["", "", ""])];
+                    next[2] = url;
+                    setIdentity({
+                      ...identity,
+                      assets: { ...identity.assets, heroSlides: next },
+                    });
+                  }}
                   folder="site"
                 />
                 <ImageUploadField
@@ -375,18 +414,18 @@ export function SiteSettingsPanel({
             <div className="rounded-2xl bg-white border border-[#321537]/10 p-6 space-y-6">
               <div>
                 <h3 className="font-bold text-[#321537] text-base">
-                  إشعارات التأكيد التلقائية للعملاء (واتساب 90200 والبريد الإلكتروني)
+                  إشعارات التأكيد التلقائية للعملاء (واتساب +966 9200 19209 والبريد الإلكتروني)
                 </h3>
                 <p className="text-xs text-[#6c5c71] mt-1 leading-relaxed">
-                  عند تأكيد أي حجز من الإدارة أو عبر الدفع الإلكتروني، يرسل النظام تلقائياً رسالة تأكيد عبر واتساب الرقم الموحد (90200) وبريداً إلكترونياً إلى العميل بالتفاصيل الكاملة.
+                  عند تأكيد أي حجز من الإدارة أو عبر الدفع الإلكتروني، يرسل النظام تلقائياً رسالة تأكيد عبر واتساب الرقم الموحد (<span dir="ltr">+966 9200 19209</span>) وبريداً إلكترونياً إلى العميل بالتفاصيل الكاملة.
                 </p>
               </div>
 
-              {/* WhatsApp 90200 Config */}
+              {/* WhatsApp Config */}
               <div className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/10 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold text-sm text-[#321537]">
-                    إعدادات إرسال واتساب الأعمال (الرقم الموحد 90200)
+                    إعدادات إرسال واتساب الأعمال (<span dir="ltr">+966 9200 19209</span>)
                   </p>
                   <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
                     <input

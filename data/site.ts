@@ -20,14 +20,14 @@ export const SITE = {
     corporate: "/images/site/corporate.webp",
   },
   contact: {
-    whatsapp: "966582925555",
-    phoneDisplay: "+966 58 292 5555",
-    phoneHref: "tel:+966582925555",
+    whatsapp: "966920019209",
+    phoneDisplay: "+966 9200 19209",
+    phoneHref: "tel:+966920019209",
     email: "info@lua.sa",
     hours: "يوميًا من 8:00 صباحًا حتى 11:00 مساءً — ودعم المطار على مدار الساعة",
     hoursEn: "Daily from 8:00 AM to 11:00 PM — 24/7 airport support",
-    hq: "الرياض، المملكة العربية السعودية",
-    hqEn: "Riyadh, Kingdom of Saudi Arabia",
+    hq: "طريق الدمام الفرعي، حي غرناطة، الرياض 13242، السعودية",
+    hqEn: "Dammam Branch Rd, Ghirnatah, Riyadh 13242, Saudi Arabia",
   },
   social: [
     {
@@ -52,7 +52,7 @@ export const SITE = {
       id: "whatsapp",
       name: "واتساب",
       nameEn: "WhatsApp",
-      href: "https://api.whatsapp.com/send?phone=966582925555",
+      href: "https://api.whatsapp.com/send?phone=966920019209",
     },
     {
       id: "snapchat",

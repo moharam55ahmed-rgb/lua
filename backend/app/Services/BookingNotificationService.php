@@ -18,7 +18,7 @@ class BookingNotificationService
     {
         $cfg = SiteSetting::where('key', 'notifications')->value('value') ?? [];
 
-        $fromNumber = trim((string) ($cfg['whatsappFromNumber'] ?? '90200')) ?: '90200';
+        $fromNumber = trim((string) ($cfg['whatsappFromNumber'] ?? '966920019209')) ?: '966920019209';
         $waEnabled = array_key_exists('whatsappEnabled', $cfg) ? (bool) $cfg['whatsappEnabled'] : true;
         $waProvider = (string) ($cfg['whatsappProvider'] ?? 'log');
         $waApiUrl = trim((string) ($cfg['whatsappApiUrl'] ?? ''));
@@ -511,7 +511,7 @@ HTML;
         <p style="margin:4px 0;"><strong>رقم الرخصة المسجل:</strong> {$esc($b->license_number ?: '—')}</p>
         <p style="margin:8px 0 0;color:#823690;font-size:16px;"><strong>الإجمالي: {$total} ر.س</strong></p>
       </div>
-      <p style="font-size:12px;color:#6c5c71;">للاستفسار الفوري يمكنك التواصل معنا على الرقم الموحد للواتساب <strong>90200</strong> أو الرد على {$esc($replyEmail)}.</p>
+      <p style="font-size:12px;color:#6c5c71;">للاستفسار الفوري يمكنك التواصل معنا على الرقم الموحد للواتساب <strong dir="ltr">+966 9200 19209</strong> أو الرد على {$esc($replyEmail)}.</p>
     </div>
   </div>
 </body>

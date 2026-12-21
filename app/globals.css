@@ -1930,17 +1930,18 @@
   }
 
   .lua-booking {
-    order: 2;
-    margin-top: -26px;
+    order: 3;
+    margin-top: 0;
+    padding-bottom: 24px;
     position: relative;
     z-index: 25;
     color: var(--lua-ink);
   }
 
   .lua-hero__content {
-    order: 3;
-    padding-top: 24px;
-    padding-bottom: 44px;
+    order: 2;
+    padding-top: 18px;
+    padding-bottom: 20px;
     color: var(--lua-white);
   }
 

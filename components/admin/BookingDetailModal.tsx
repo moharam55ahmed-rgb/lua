@@ -350,11 +350,11 @@ export function BookingDetailModal({
                 booking.notificationLog.length > 0 && (
                   <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 text-[11px] space-y-1 text-emerald-950">
                     <p className="font-bold">
-                      سجل إشعارات التأكيد التلقائية (واتساب 90200 + الإيميل):
+                      سجل إشعارات التأكيد التلقائية (واتساب +966 9200 19209 + الإيميل):
                     </p>
                     {booking.notificationLog.slice(-2).map((entry, idx) => (
                       <p key={idx}>
-                        • واتساب {entry.whatsapp?.from || "90200"}:{" "}
+                        • واتساب {entry.whatsapp?.from || "+966 9200 19209"}:{" "}
                         {entry.whatsapp?.detail || entry.whatsapp?.status} |
                         الإيميل: {entry.email?.detail || entry.email?.status}
                       </p>
@@ -438,7 +438,7 @@ export function BookingDetailModal({
                           الرقم الموحد / واتساب
                         </span>
                         <strong className="text-[#231327]" dir="ltr">
-                          90200 • {site.contact.phoneDisplay}
+                          {site.contact.phoneDisplay}
                         </strong>
                       </div>
                       <div>

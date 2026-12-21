@@ -254,6 +254,16 @@ const DEFAULT_BOOKING_PRICING: BookingPricingConfig = {
       enabled: true,
     },
     {
+      id: "gps",
+      label: "نظام ملاحة GPS",
+      labelEn: "GPS Navigation",
+      desc: "نظام ملاحة محدّث لمدن المملكة",
+      descEn: "Built-in KSA navigation",
+      price: 35,
+      flat: false,
+      enabled: false,
+    },
+    {
       id: "childSeat",
       label: "مقعد أطفال آمن",
       labelEn: "Child Safety Seat",
@@ -261,7 +271,7 @@ const DEFAULT_BOOKING_PRICING: BookingPricingConfig = {
       descEn: "Certified child seat pre-installed",
       price: 45,
       flat: false,
-      enabled: true,
+      enabled: false,
     },
   ],
 };
@@ -353,7 +363,7 @@ const DEFAULT_SITE: SiteConfig = {
   descriptionEn: SITE.descriptionEn,
   url: SITE.url,
   linktree: SITE.linktree,
-  assets: { ...SITE.assets },
+  assets: { ...SITE.assets, heroSlides: [] },
   contact: { ...SITE.contact },
   social: SITE.social.map((s) => ({ ...s })),
 };
@@ -393,6 +403,7 @@ interface SiteDataContextValue {
   seo: SeoSettingsData;
   bookingPricing: BookingPricingConfig;
   apiConnected: boolean;
+  initialLoaded: boolean;
   loading: boolean;
   refresh: () => Promise<void>;
   getVehicleReviews: (slug: string) => VehicleRatingBundle;
@@ -402,6 +413,7 @@ const SiteDataContext = createContext<SiteDataContextValue>({
   ...DEFAULT_BOOTSTRAP,
   bookingPricing: DEFAULT_BOOKING_PRICING,
   apiConnected: false,
+  initialLoaded: false,
   loading: false,
   refresh: async () => {},
   getVehicleReviews: (slug: string) =>
@@ -411,6 +423,7 @@ const SiteDataContext = createContext<SiteDataContextValue>({
 export function SiteDataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<BootstrapPayload>(DEFAULT_BOOTSTRAP);
   const [apiConnected, setApiConnected] = useState(false);
+  const [initialLoaded, setInitialLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
@@ -478,6 +491,7 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
       setApiConnected(false);
     } finally {
       setLoading(false);
+      setInitialLoaded(true);
     }
   }, []);
 
@@ -504,11 +518,12 @@ export function SiteDataProvider({ children }: { children: ReactNode }) {
       ...data,
       bookingPricing: data.bookingPricing ?? DEFAULT_BOOKING_PRICING,
       apiConnected,
+      initialLoaded,
       loading,
       refresh,
       getVehicleReviews,
     }),
-    [data, apiConnected, loading, refresh, getVehicleReviews]
+    [data, apiConnected, initialLoaded, loading, refresh, getVehicleReviews]
   );
 
   return (

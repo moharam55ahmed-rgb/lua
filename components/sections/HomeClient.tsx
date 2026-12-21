@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -70,9 +70,39 @@ export function HomeClient() {
     servicesEn,
     cities,
     getVehicleReviews,
+    initialLoaded,
   } = useSiteData();
   const hero = cms.hero;
   const Arrow = isEn ? ArrowRight : ArrowLeft;
+
+  const heroSlides = useMemo(() => {
+    const raw = [site.assets.hero, ...(site.assets.heroSlides ?? [])];
+    const unique: string[] = [];
+    for (const item of raw) {
+      const url = typeof item === "string" ? item.trim() : "";
+      if (url && !unique.includes(url)) {
+        unique.push(url);
+      }
+    }
+    return unique.slice(0, 4);
+  }, [site.assets.hero, site.assets.heroSlides]);
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+
+  useEffect(() => {
+    if (activeSlide >= heroSlides.length) {
+      setActiveSlide(0);
+    }
+  }, [activeSlide, heroSlides.length]);
+
+  useEffect(() => {
+    if (!initialLoaded || heroPaused || heroSlides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [initialLoaded, heroPaused, heroSlides.length]);
 
   const [city, setCity] = useState("");
   const [pickup, setPickup] = useState("");
@@ -175,24 +205,59 @@ export function HomeClient() {
           className="lua-hero"
           id="home"
           aria-labelledby="lua-hero-title"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
         >
         <motion.div
           className="lua-hero__media will-change-transform"
           style={{ y: heroBgY, scale: heroBgScale }}
         >
-          <Image
-            src={site.assets.hero}
-            alt={
-              isEn
-                ? "Two black luxury Mercedes vehicles in front of the Riyadh skyline at sunset"
-                : "سيارتا مرسيدس فاخرتان سوداوان أمام أفق الرياض عند الغروب"
-            }
-            width={1942}
-            height={809}
-            priority
-            sizes="100vw"
-            className="lua-hero__img"
-          />
+          {initialLoaded &&
+            heroSlides.map((src, idx) => (
+              <Image
+                key={`${src}-${idx}`}
+                src={src}
+                alt={
+                  isEn
+                    ? "LUA Car Rental luxury fleet in Saudi Arabia"
+                    : "أسطول لوا لتأجير السيارات الفاخرة في المملكة العربية السعودية"
+                }
+                width={1942}
+                height={809}
+                priority={idx === 0}
+                sizes="100vw"
+                className={cn(
+                  "lua-hero__img absolute inset-0 transition-opacity duration-700 ease-out",
+                  idx === activeSlide ? "opacity-100" : "opacity-0 pointer-events-none"
+                )}
+              />
+            ))}
+          {initialLoaded && heroSlides.length > 1 && (
+            <div
+              className="absolute bottom-4 md:bottom-24 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a0a1e]/45 backdrop-blur-xs border border-white/15"
+              role="tablist"
+              aria-label={isEn ? "Banner slides" : "شرائح البانر"}
+            >
+              {heroSlides.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeSlide}
+                  aria-label={
+                    isEn ? `Slide ${idx + 1}` : `الشريحة ${idx + 1}`
+                  }
+                  onClick={() => setActiveSlide(idx)}
+                  className={cn(
+                    "h-2 rounded-full transition-all duration-300 cursor-pointer",
+                    idx === activeSlide
+                      ? "w-6 bg-[#f9cc10]"
+                      : "w-2 bg-white/55 hover:bg-white/85"
+                  )}
+                />
+              ))}
+            </div>
+          )}
         </motion.div>
         <div className="lua-hero__overlay" aria-hidden="true" />
 

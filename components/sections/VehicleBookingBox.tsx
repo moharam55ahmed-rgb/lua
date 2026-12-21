@@ -77,7 +77,7 @@ type OptionId = (typeof EXTRA_OPTIONS)[number]["id"];
 export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
-  const { cities, site } = useSiteData();
+  const { cities, site, bookingPricing } = useSiteData();
   const compared = isSelected(vehicle.slug);
   const Arrow = isEn ? ArrowRight : ArrowLeft;
   const today = todayISO();
@@ -86,25 +86,34 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
   const [pickup, setPickup] = useState(today);
   const [dropoff, setDropoff] = useState(addDaysISO(today, 3));
   const [withChauffeur, setWithChauffeur] = useState(false);
-  const [selectedOpts, setSelectedOpts] = useState<OptionId[]>([]);
+  const [selectedOpts, setSelectedOpts] = useState<string[]>([]);
+
+  const liveAddons = (bookingPricing?.addons ?? []).filter(
+    (a) => a.enabled && a.id !== "chauffeur"
+  );
+  const chauffeurAddon = (bookingPricing?.addons ?? []).find(
+    (a) => a.id === "chauffeur"
+  );
+  const chauffeurDaily = chauffeurAddon?.price ?? 450;
 
   const days = diffDays(pickup, dropoff);
-  const chauffeurDaily = 450;
   const baseTotal = vehicle.pricePerDay * days;
   const chauffeurTotal = withChauffeur ? chauffeurDaily * days : 0;
 
-  const activeOptions = EXTRA_OPTIONS.filter((o) => selectedOpts.includes(o.id));
+  const activeOptions = liveAddons.filter((o) => selectedOpts.includes(o.id));
   const optionsTotal = activeOptions.reduce(
     (sum, o) => sum + (o.flat ? o.price : o.price * days),
     0
   );
 
   const subtotal = baseTotal + chauffeurTotal + optionsTotal;
-  const vat = Math.round(subtotal * 0.15);
+  const vatRate =
+    bookingPricing?.vatEnabled === false ? 0 : bookingPricing?.vatRate ?? 15;
+  const vat = Math.round((subtotal * vatRate) / 100);
   const grandTotal = subtotal + vat;
   const installment = Math.round(grandTotal / 4);
 
-  const toggleOption = (id: OptionId) => {
+  const toggleOption = (id: string) => {
     setSelectedOpts((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
@@ -126,7 +135,7 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
           `• City: ${city}`,
           `• Dates: ${pickup} to ${dropoff} (${days} days)`,
           withChauffeur ? "• Service: With Chauffeur" : "• Service: Self-Drive",
-          ...activeOptions.map((o) => `• Add-on: ${o.labelEn}`),
+          ...activeOptions.map((o) => `• Add-on: ${o.labelEn || o.label}`),
           `• Estimated Total (incl. VAT): ${formatCurrency(grandTotal, "en")}`,
         ]
       : [
@@ -287,49 +296,51 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
         </div>
       </div>
 
-      {/* Additional Options Checkboxes */}
-      <div className="mb-5">
-        <p className="text-sm font-semibold text-[#321537] mb-2.5">
-          {isEn ? "Additional Options" : "خيارات إضافية"}
-        </p>
-        <div className="space-y-2">
-          {EXTRA_OPTIONS.map((opt) => {
-            const checked = selectedOpts.includes(opt.id);
-            return (
-              <label
-                key={opt.id}
-                className={cn(
-                  "flex items-center justify-between gap-2.5 p-2.5 rounded-[10px] border cursor-pointer transition-colors",
-                  checked
-                    ? "border-[#823690] bg-[#f6eef8]/60"
-                    : "border-[rgba(50,21,55,0.08)] hover:border-[#823690]/35"
-                )}
-              >
-                <span className="flex items-start gap-2.5 min-w-0">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleOption(opt.id)}
-                    className="mt-1 w-4 h-4 accent-[#823690] shrink-0"
-                  />
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[#231327]">
-                      {isEn ? opt.labelEn : opt.label}
-                    </span>
-                    <span className="block text-[11px] text-[#6c5c71]">
-                      {isEn ? opt.subEn : opt.sub}
+      {/* Additional Options Checkboxes (controlled from Admin Dashboard) */}
+      {liveAddons.length > 0 && (
+        <div className="mb-5">
+          <p className="text-sm font-semibold text-[#321537] mb-2.5">
+            {isEn ? "Additional Options" : "خيارات إضافية"}
+          </p>
+          <div className="space-y-2">
+            {liveAddons.map((opt) => {
+              const checked = selectedOpts.includes(opt.id);
+              return (
+                <label
+                  key={opt.id}
+                  className={cn(
+                    "flex items-center justify-between gap-2.5 p-2.5 rounded-[10px] border cursor-pointer transition-colors",
+                    checked
+                      ? "border-[#823690] bg-[#f6eef8]/60"
+                      : "border-[rgba(50,21,55,0.08)] hover:border-[#823690]/35"
+                  )}
+                >
+                  <span className="flex items-start gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleOption(opt.id)}
+                      className="mt-1 w-4 h-4 accent-[#823690] shrink-0"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold text-[#231327]">
+                        {isEn ? opt.labelEn || opt.label : opt.label}
+                      </span>
+                      <span className="block text-[11px] text-[#6c5c71]">
+                        {isEn ? opt.descEn || opt.desc : opt.desc}
+                      </span>
                     </span>
                   </span>
-                </span>
-                <span className="text-xs font-bold text-[#823690] shrink-0">
-                  {formatCurrency(opt.price, locale)}
-                  {opt.flat ? "" : isEn ? "/d" : "/يوم"}
-                </span>
-              </label>
-            );
-          })}
+                  <span className="text-xs font-bold text-[#823690] shrink-0">
+                    {formatCurrency(opt.price, locale)}
+                    {opt.flat ? "" : isEn ? "/d" : "/يوم"}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Live Cost Receipt Card */}
       <div className="rounded-[14px] bg-[#f8f5fa] border border-dashed border-[#823690]/35 p-4 mb-4 space-y-2.5 text-sm">
@@ -380,7 +391,7 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
           const cost = opt.flat ? opt.price : opt.price * days;
           return (
             <div key={opt.id} className="flex justify-between text-xs text-[#6c5c71]">
-              <span>{isEn ? opt.labelEn : opt.label}</span>
+              <span>{isEn ? opt.labelEn || opt.label : opt.label}</span>
               <span className="font-semibold text-[#231327]">
                 {formatCurrency(cost, locale)}
               </span>
@@ -396,7 +407,11 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
         </div>
 
         <div className="flex justify-between text-xs text-[#6c5c71]">
-          <span>{isEn ? "VAT (15%)" : "ضريبة القيمة المضافة (15%)"}</span>
+          <span>
+            {isEn
+              ? `${bookingPricing?.vatLabelEn || "VAT"} (${vatRate}%)`
+              : `${bookingPricing?.vatLabelAr || "ضريبة القيمة المضافة"} (${vatRate}%)`}
+          </span>
           <span className="font-semibold text-[#231327]">
             {formatCurrency(vat, locale)}
           </span>

@@ -711,19 +711,37 @@ export function Vehicle360Viewer({
     }
   };
 
+  const isLightStage = mode === "gallery";
+
   return (
     <div className="relative mb-10 sm:mb-12" ref={stageRef}>
-      {/* Main Dark Showroom Stage */}
+      {/* Main Showroom Stage (Pure White for Studio Photos, Cinema Dark for Video / 3D / Interior) */}
       <div
         className={cn(
-          "relative flex flex-col rounded-[20px] overflow-hidden border border-[rgba(130,54,144,0.28)] shadow-[0_24px_60px_-28px_rgba(24,8,28,0.65)]",
-          "bg-[radial-gradient(ellipse_at_50%_22%,#301438_0%,#16091a_56%,#0a040c_100%)]"
+          "relative flex flex-col rounded-[20px] overflow-hidden border transition-colors",
+          isLightStage
+            ? "bg-white border-[rgba(50,21,55,0.12)] shadow-[0_18px_46px_-26px_rgba(50,21,55,0.22)]"
+            : "border-[rgba(130,54,144,0.28)] shadow-[0_24px_60px_-28px_rgba(24,8,28,0.65)] bg-[radial-gradient(ellipse_at_50%_22%,#301438_0%,#16091a_56%,#0a040c_100%)]"
         )}
       >
-        {/* Top Glassmorphism Controls HUD */}
-        <div className="relative z-30 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 bg-[#120616]/90 border-b border-white/10 backdrop-blur-md">
+        {/* Top Controls HUD */}
+        <div
+          className={cn(
+            "relative z-30 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:px-5 sm:py-3 border-b backdrop-blur-md",
+            isLightStage
+              ? "bg-white/95 border-[rgba(50,21,55,0.1)]"
+              : "bg-[#120616]/90 border-white/10"
+          )}
+        >
           {/* Mode Pill Switcher */}
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#1b0b20] text-white border border-white/12 shadow-md">
+          <div
+            className={cn(
+              "inline-flex flex-wrap items-center gap-1 p-1 rounded-full border shadow-sm",
+              isLightStage
+                ? "bg-[#f4f0f6] text-[#321537] border-[rgba(50,21,55,0.1)]"
+                : "bg-[#1b0b20] text-white border-white/12 shadow-md"
+            )}
+          >
             {showVideo && (
               <button
                 type="button"
@@ -732,6 +750,8 @@ export function Vehicle360Viewer({
                   "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
                   mode === "video"
                     ? "bg-[#f9cc10] text-[#321537]"
+                    : isLightStage
+                    ? "text-[#321537]/80 hover:text-[#321537]"
                     : "text-white/85 hover:text-white"
                 )}
               >
@@ -748,6 +768,8 @@ export function Vehicle360Viewer({
                   "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
                   mode === "exterior"
                     ? "bg-[#f9cc10] text-[#321537]"
+                    : isLightStage
+                    ? "text-[#321537]/80 hover:text-[#321537]"
                     : "text-white/80 hover:text-white"
                 )}
               >
@@ -772,6 +794,8 @@ export function Vehicle360Viewer({
                   "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
                   mode === "interior"
                     ? "bg-[#f9cc10] text-[#321537]"
+                    : isLightStage
+                    ? "text-[#321537]/80 hover:text-[#321537]"
                     : "text-white/85 hover:text-white"
                 )}
               >
@@ -786,7 +810,7 @@ export function Vehicle360Viewer({
               className={cn(
                 "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer",
                 mode === "gallery"
-                  ? "bg-[#f9cc10] text-[#321537]"
+                  ? "bg-[#321537] text-[#f9cc10]"
                   : "text-white/80 hover:text-white"
               )}
             >
@@ -1142,7 +1166,7 @@ export function Vehicle360Viewer({
                 priority
                 draggable={false}
                 sizes="(max-width: 1023px) 100vw, 1100px"
-                className="object-contain pointer-events-none"
+                className="object-cover pointer-events-none"
               />
 
               {currentAmbient.overlayStyle !== "none" && (
@@ -1178,17 +1202,11 @@ export function Vehicle360Viewer({
             onPointerCancel={handleGalleryPointerUp}
             style={{ touchAction: "pan-y" }}
             className={cn(
-              "relative h-[340px] sm:h-[415px] lg:h-[465px] flex items-center justify-center pb-11 sm:pb-12 select-none",
+              "relative h-[340px] sm:h-[415px] lg:h-[465px] bg-white flex items-center justify-center pb-11 sm:pb-12 select-none",
               gallery.length > 1 &&
                 (galleryDragging ? "cursor-grabbing" : "cursor-grab")
             )}
           >
-            {currentGallery.kind === "studio" && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-12 bottom-16 h-16 rounded-full bg-radial from-white/15 via-white/5 to-transparent blur-xl"
-              />
-            )}
             <Image
               src={currentGallery.src}
               alt={currentGallery.alt}
@@ -1199,7 +1217,7 @@ export function Vehicle360Viewer({
               className={cn(
                 "relative z-[1] w-full h-full max-h-[340px] sm:max-h-[370px] pointer-events-none",
                 currentGallery.kind === "studio"
-                  ? "object-contain p-5 sm:p-8 drop-shadow-[0_14px_20px_rgba(0,0,0,0.6)]"
+                  ? "object-contain p-5 sm:p-8 drop-shadow-[0_14px_18px_rgba(35,19,39,0.16)]"
                   : "object-contain px-4"
               )}
             />
@@ -1210,7 +1228,7 @@ export function Vehicle360Viewer({
                   type="button"
                   onClick={() => stepGalleryAngle(-1)}
                   aria-label={isEn ? "Previous photo" : "الصورة السابقة"}
-                  className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/92 text-[#321537] shadow-lg hover:bg-[#f9cc10] transition-colors cursor-pointer"
+                  className="absolute top-1/2 -translate-y-1/2 start-3 sm:start-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[rgba(50,21,55,0.14)] text-[#321537] shadow-md hover:bg-[#f9cc10] transition-colors cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -1218,7 +1236,7 @@ export function Vehicle360Viewer({
                   type="button"
                   onClick={() => stepGalleryAngle(1)}
                   aria-label={isEn ? "Next photo" : "الصورة التالية"}
-                  className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/92 text-[#321537] shadow-lg hover:bg-[#f9cc10] transition-colors cursor-pointer"
+                  className="absolute top-1/2 -translate-y-1/2 end-3 sm:end-4 z-10 grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-[rgba(50,21,55,0.14)] text-[#321537] shadow-md hover:bg-[#f9cc10] transition-colors cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -1313,10 +1331,12 @@ export function Vehicle360Viewer({
                 aria-pressed={active}
                 className={cn(
                   "relative w-[76px] sm:w-[94px] aspect-[3/2] rounded-[10px] overflow-hidden border-2 shrink-0 transition-all cursor-pointer",
-                  img.kind === "studio" ? "bg-[#220e28]" : "bg-[#16091a]",
+                  img.kind === "studio"
+                    ? "bg-white border-[rgba(50,21,55,0.12)]"
+                    : "bg-[#f4f0f6]",
                   active
                     ? "border-[#823690] ring-2 ring-[#823690]/35"
-                    : "border-transparent opacity-75 hover:opacity-100"
+                    : "border-[rgba(50,21,55,0.1)] opacity-85 hover:opacity-100"
                 )}
               >
                 <Image
