@@ -225,10 +225,23 @@ class BookingNotificationService
         }
 
         $smtpHost = trim((string) ($cfg['smtpHost'] ?? ''));
-        $smtpPort = (int) ($cfg['smtpPort'] ?? 587);
-        $smtpEnc = trim((string) ($cfg['smtpEncryption'] ?? 'tls')) ?: 'tls';
-        $smtpUser = trim((string) ($cfg['smtpUsername'] ?? ''));
+        if ($smtpHost === '') {
+            $smtpHost = trim((string) config('mail.mailers.smtp.host', ''));
+            if ($smtpHost === '127.0.0.1' || $smtpHost === 'localhost') {
+                $smtpHost = '';
+            }
+        }
+        $smtpPort = (int) ($cfg['smtpPort'] ?? 0) ?: (int) config('mail.mailers.smtp.port', 587);
+        $envScheme = (string) config('mail.mailers.smtp.scheme', '');
+        $smtpEnc = trim((string) ($cfg['smtpEncryption'] ?? ''));
+        if ($smtpEnc === '') {
+            $smtpEnc = $envScheme === 'smtps' ? 'ssl' : 'tls';
+        }
+        $smtpUser = trim((string) ($cfg['smtpUsername'] ?? '')) ?: trim((string) config('mail.mailers.smtp.username', ''));
         $smtpPass = (string) ($cfg['smtpPassword'] ?? '');
+        if ($smtpPass === '') {
+            $smtpPass = (string) config('mail.mailers.smtp.password', '');
+        }
 
         $html = $this->buildEmailHtml($booking, $fromEmail);
 
@@ -237,12 +250,15 @@ class BookingNotificationService
             Config::set('mail.from.name', $fromName);
 
             if ($smtpHost !== '') {
+                $smtpScheme = $smtpEnc === 'ssl' ? 'smtps' : 'smtp';
                 Config::set('mail.default', 'smtp');
                 Config::set('mail.mailers.smtp.host', $smtpHost);
                 Config::set('mail.mailers.smtp.port', $smtpPort);
+                Config::set('mail.mailers.smtp.scheme', $smtpScheme);
                 Config::set('mail.mailers.smtp.encryption', $smtpEnc === 'none' ? null : $smtpEnc);
                 Config::set('mail.mailers.smtp.username', $smtpUser ?: null);
                 Config::set('mail.mailers.smtp.password', $smtpPass ?: null);
+                Mail::purge('smtp');
 
                 Mail::html($html, function ($m) use ($booking, $subject, $fromEmail, $fromName) {
                     $m->from($fromEmail, $fromName)
@@ -327,22 +343,38 @@ class BookingNotificationService
         $fromEmail = trim((string) ($cfg['emailFromAddress'] ?? 'info@lua.sa')) ?: 'info@lua.sa';
         $fromName = trim((string) ($cfg['emailFromName'] ?? 'لوا لتأجير السيارات | LUA')) ?: 'LUA Car Rental';
         $smtpHost = trim((string) ($cfg['smtpHost'] ?? ''));
-        $smtpPort = (int) ($cfg['smtpPort'] ?? 587);
-        $smtpEnc = trim((string) ($cfg['smtpEncryption'] ?? 'tls')) ?: 'tls';
-        $smtpUser = trim((string) ($cfg['smtpUsername'] ?? ''));
+        if ($smtpHost === '') {
+            $smtpHost = trim((string) config('mail.mailers.smtp.host', ''));
+            if ($smtpHost === '127.0.0.1' || $smtpHost === 'localhost') {
+                $smtpHost = '';
+            }
+        }
+        $smtpPort = (int) ($cfg['smtpPort'] ?? 0) ?: (int) config('mail.mailers.smtp.port', 587);
+        $envScheme = (string) config('mail.mailers.smtp.scheme', '');
+        $smtpEnc = trim((string) ($cfg['smtpEncryption'] ?? ''));
+        if ($smtpEnc === '') {
+            $smtpEnc = $envScheme === 'smtps' ? 'ssl' : 'tls';
+        }
+        $smtpUser = trim((string) ($cfg['smtpUsername'] ?? '')) ?: trim((string) config('mail.mailers.smtp.username', ''));
         $smtpPass = (string) ($cfg['smtpPassword'] ?? '');
+        if ($smtpPass === '') {
+            $smtpPass = (string) config('mail.mailers.smtp.password', '');
+        }
 
         try {
             Config::set('mail.from.address', $fromEmail);
             Config::set('mail.from.name', $fromName);
 
             if ($smtpHost !== '') {
+                $smtpScheme = $smtpEnc === 'ssl' ? 'smtps' : 'smtp';
                 Config::set('mail.default', 'smtp');
                 Config::set('mail.mailers.smtp.host', $smtpHost);
                 Config::set('mail.mailers.smtp.port', $smtpPort);
+                Config::set('mail.mailers.smtp.scheme', $smtpScheme);
                 Config::set('mail.mailers.smtp.encryption', $smtpEnc === 'none' ? null : $smtpEnc);
                 Config::set('mail.mailers.smtp.username', $smtpUser ?: null);
                 Config::set('mail.mailers.smtp.password', $smtpPass ?: null);
+                Mail::purge('smtp');
             } else {
                 Config::set('mail.default', 'log');
             }
