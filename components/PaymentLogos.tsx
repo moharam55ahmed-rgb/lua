@@ -5,7 +5,7 @@ export function TabbyLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 112 40"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Tabby"
       role="img"
@@ -42,7 +42,7 @@ export function TamaraLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 116 40"
       fill="none"
-      dir="rtl"
+      direction="rtl"
       style={{ direction: "rtl", ...style }}
       aria-label="Tamara"
       role="img"
@@ -81,7 +81,7 @@ export function MadaLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 108 40"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="mada"
       role="img"
@@ -128,7 +128,7 @@ export function ApplePayLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 100 40"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Apple Pay"
       role="img"
@@ -163,7 +163,7 @@ export function VisaLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 92 40"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Visa"
       role="img"
@@ -194,7 +194,7 @@ export function MastercardLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 96 40"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Mastercard"
       role="img"
@@ -233,7 +233,7 @@ export function SaudiCrIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 48 48"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="السجل التجاري السعودي"
       role="img"
@@ -270,7 +270,7 @@ export function SaudiVatIcon({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 48 48"
       fill="none"
-      dir="rtl"
+      direction="rtl"
       style={{ direction: "rtl", ...style }}
       aria-label="ضريبة القيمة المضافة VAT"
       role="img"
@@ -341,7 +341,7 @@ export function TapLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 88 34"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Tap Payments"
       {...props}
@@ -372,7 +372,7 @@ export function MoyasarLogo({ style, ...props }: SVGProps<SVGSVGElement>) {
     <svg
       viewBox="0 0 108 34"
       fill="none"
-      dir="ltr"
+      direction="ltr"
       style={{ direction: "ltr", ...style }}
       aria-label="Moyasar"
       {...props}
