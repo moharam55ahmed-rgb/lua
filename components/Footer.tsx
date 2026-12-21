@@ -86,6 +86,38 @@ export function Footer() {
               <VisaLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
               <MastercardLogo className="h-[28px] w-auto shrink-0 rounded-[6px] shadow-xs" />
             </div>
+
+            <div className="mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-x-5 gap-y-2.5 max-lg:justify-center">
+              <div className="flex items-center gap-2.5">
+                <SaudiCrIcon className="w-8 h-8 shrink-0 rounded-[6px] shadow-xs" />
+                <div className="text-start">
+                  <span className="block text-[10.5px] font-medium text-white/60 leading-tight">
+                    {isEn ? "CR Number" : "السجل التجاري"}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="block text-[13px] font-bold text-white tracking-wide tabular-nums mt-0.5"
+                  >
+                    7032115847
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <SaudiVatIcon className="w-8 h-8 shrink-0 rounded-[6px] shadow-xs" />
+                <div className="text-start">
+                  <span className="block text-[10.5px] font-medium text-white/60 leading-tight">
+                    {isEn ? "VAT Number" : "الرقم الضريبي"}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className="block text-[13px] font-bold text-white tracking-wide tabular-nums mt-0.5"
+                  >
+                    311486913800003
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <nav className="lua-footer__col" aria-labelledby="lua-footer-services">
@@ -161,39 +193,6 @@ export function Footer() {
               >
                 <WhatsAppIcon className="w-[18px] h-[18px]" />
               </a>
-            </div>
-          </div>
-        </div>
-
-        {/* Official Saudi CR & VAT Strip */}
-        <div className="border-t border-white/10 pt-5 mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-6 sm:gap-10">
-          <div className="flex items-center gap-3">
-            <SaudiCrIcon className="w-10 h-10 shrink-0 rounded-[7px] shadow-xs" />
-            <div className="text-start">
-              <span className="block text-[11px] font-medium text-white/65 leading-tight">
-                {isEn ? "CR Number" : "السجل التجاري"}
-              </span>
-              <span
-                dir="ltr"
-                className="block text-[15px] font-bold text-white tracking-wide tabular-nums mt-0.5"
-              >
-                7032115847
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <SaudiVatIcon className="w-10 h-10 shrink-0 rounded-[7px] shadow-xs" />
-            <div className="text-start">
-              <span className="block text-[11px] font-medium text-white/65 leading-tight">
-                {isEn ? "VAT Number" : "الرقم الضريبي"}
-              </span>
-              <span
-                dir="ltr"
-                className="block text-[15px] font-bold text-white tracking-wide tabular-nums mt-0.5"
-              >
-                311486913800003
-              </span>
             </div>
           </div>
         </div>
