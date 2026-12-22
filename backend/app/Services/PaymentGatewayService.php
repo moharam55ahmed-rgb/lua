@@ -103,7 +103,7 @@ class PaymentGatewayService
             return $this->initiateMoyasar($booking, $secretKey, $callbackUrl, $origin);
         }
         if ($gatewayId === 'tabby') {
-            return $this->initiateTabby($booking, $publicKey ?: $secretKey, $merchantCode, $callbackUrl);
+            return $this->initiateTabby($booking, $secretKey, $merchantCode, $callbackUrl);
         }
         if ($gatewayId === 'tamara') {
             return $this->initiateTamara($booking, $secretKey, $mode, $callbackUrl, $webhookUrl);
@@ -445,33 +445,145 @@ class PaymentGatewayService
 
     private function initiateTabby(
         Booking $booking,
-        string $token,
+        string $secretKey,
         string $merchantCode,
         string $callbackUrl
     ): array {
+        $total = round((float) $booking->total, 2);
+        $tax = round(min($total, max(0.0, (float) ($booking->vat ?? 0))), 2);
+        $discount = round(max(0.0, (float) ($booking->discount_amount ?? 0)), 2);
+        $unitPrice = round(max(0.0, $total - $tax + $discount), 2);
+
+        $phone = '+' . $this->normalizeSaudiPhone($booking->customer_phone);
+        $email = filter_var($booking->customer_email, FILTER_VALIDATE_EMAIL)
+            ? $booking->customer_email
+            : 'info@lua.sa';
+        $city = trim((string) ($booking->city ?: 'Riyadh')) ?: 'Riyadh';
+        $address = trim((string) ($booking->pickup_location ?: $city)) ?: 'Riyadh, Saudi Arabia';
+
+        $buyer = [
+            'phone' => $phone,
+            'email' => $email,
+            'name' => trim((string) $booking->customer_name) ?: 'Customer',
+        ];
+        if (! empty($booking->date_of_birth)) {
+            $dob = substr(trim((string) $booking->date_of_birth), 0, 10);
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob)) {
+                $buyer['dob'] = $dob;
+            }
+        }
+
+        // Build buyer_history & order_history from customer's prior bookings (excluding current)
+        $booking->loadMissing('user');
+        $priorQuery = Booking::where('id', '!=', $booking->id);
+        if ($booking->user_id) {
+            $priorQuery->where(function ($q) use ($booking) {
+                $q->where('user_id', $booking->user_id);
+                if (! empty($booking->customer_email)) {
+                    $q->orWhere('customer_email', $booking->customer_email);
+                }
+            });
+        } elseif (! empty($booking->customer_email)) {
+            $priorQuery->where('customer_email', $booking->customer_email);
+        } else {
+            $priorQuery->whereRaw('1 = 0');
+        }
+
+        $loyaltyLevel = (clone $priorQuery)
+            ->whereIn('status', ['confirmed', 'completed'])
+            ->count();
+
+        $priorBookings = (clone $priorQuery)
+            ->orderByDesc('created_at')
+            ->limit(5)
+            ->get();
+
+        $registeredSince = $booking->user?->created_at?->toIso8601String()
+            ?? $booking->created_at?->toIso8601String()
+            ?? now()->toIso8601String();
+
+        $buyerHistory = [
+            'registered_since' => $registeredSince,
+            'loyalty_level' => (int) $loyaltyLevel,
+            'wishlist_count' => 0,
+            'is_social_networks_connected' => false,
+            'is_phone_number_verified' => true,
+            'is_email_verified' => true,
+        ];
+
+        $orderHistory = $priorBookings->map(function (Booking $prev) {
+            $prevStatus = match ($prev->status) {
+                'completed' => 'complete',
+                'confirmed' => 'processing',
+                'cancelled' => 'canceled',
+                'pending', 'abandoned' => 'new',
+                default => 'unknown',
+            };
+            $prevCity = trim((string) ($prev->city ?: 'Riyadh')) ?: 'Riyadh';
+            $prevAddress = trim((string) ($prev->pickup_location ?: $prevCity)) ?: 'Riyadh, Saudi Arabia';
+            $prevAmount = number_format((float) $prev->total, 2, '.', '');
+            $prevEmail = filter_var($prev->customer_email, FILTER_VALIDATE_EMAIL)
+                ? $prev->customer_email
+                : 'info@lua.sa';
+
+            return [
+                'purchased_at' => $prev->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                'amount' => $prevAmount,
+                'payment_method' => (string) ($prev->payment_method ?: 'card'),
+                'status' => $prevStatus,
+                'buyer' => [
+                    'phone' => '+' . $this->normalizeSaudiPhone($prev->customer_phone),
+                    'email' => $prevEmail,
+                    'name' => trim((string) $prev->customer_name) ?: 'Customer',
+                ],
+                'shipping_address' => [
+                    'city' => $prevCity,
+                    'address' => $prevAddress,
+                    'zip' => '11564',
+                ],
+                'items' => [[
+                    'reference_id' => (string) ($prev->vehicle_slug ?: 'vehicle'),
+                    'title' => (string) ($prev->vehicle_name ?: 'Car Rental'),
+                    'description' => "Car Rental Booking {$prev->reference}",
+                    'quantity' => 1,
+                    'unit_price' => $prevAmount,
+                    'category' => 'Car Rental',
+                ]],
+            ];
+        })->values()->all();
+
         $resp = Http::timeout(15)
-            ->withToken($token)
+            ->withToken($secretKey)
             ->post('https://api.tabby.ai/api/v2/checkout', [
                 'payment' => [
-                    'amount' => number_format((float) $booking->total, 2, '.', ''),
+                    'amount' => number_format($total, 2, '.', ''),
                     'currency' => 'SAR',
                     'description' => "LUA Booking {$booking->reference}",
-                    'buyer' => [
-                        'phone' => $this->normalizeSaudiPhone($booking->customer_phone),
-                        'email' => $booking->customer_email ?: 'customer@luacar.sa',
-                        'name' => $booking->customer_name,
+                    'buyer' => $buyer,
+                    'shipping_address' => [
+                        'city' => $city,
+                        'address' => $address,
+                        'zip' => '11564',
                     ],
                     'order' => [
+                        'tax_amount' => number_format($tax, 2, '.', ''),
+                        'shipping_amount' => '0.00',
+                        'discount_amount' => number_format($discount, 2, '.', ''),
                         'reference_id' => $booking->reference,
                         'items' => [[
-                            'title' => $booking->vehicle_name,
+                            'reference_id' => (string) ($booking->vehicle_slug ?: 'vehicle'),
+                            'title' => (string) ($booking->vehicle_name ?: 'Car Rental'),
+                            'description' => "LUA Car Rental — {$booking->reference}",
                             'quantity' => 1,
-                            'unit_price' => number_format((float) $booking->total, 2, '.', ''),
+                            'unit_price' => number_format($unitPrice, 2, '.', ''),
                             'category' => 'Car Rental',
                         ]],
                     ],
+                    'buyer_history' => $buyerHistory,
+                    'order_history' => $orderHistory,
                     'meta' => [
                         'booking_reference' => $booking->reference,
+                        'booking_id' => (string) $booking->id,
                     ],
                 ],
                 'lang' => 'ar',
@@ -484,8 +596,17 @@ class PaymentGatewayService
             ]);
 
         $json = $resp->json() ?? [];
+        $sessionStatus = strtolower((string) ($json['status'] ?? ''));
         $webUrl = $json['configuration']['available_products']['installments'][0]['web_url'] ?? null;
-        if (! $resp->successful() || empty($webUrl)) {
+        if (! $resp->successful() || $sessionStatus === 'rejected' || empty($webUrl)) {
+            Log::warning('Tabby checkout failed', [
+                'booking_reference' => $booking->reference,
+                'status' => $resp->status(),
+                'response_status' => $sessionStatus ?: null,
+            ]);
+            if ($sessionStatus === 'rejected') {
+                $this->fail('عذراً، تابي غير متاح حالياً لهذا الطلب. يمكنك اختيار طريقة دفع أخرى.', 422);
+            }
             $this->fail('تعذر بدء جلسة التقسيط عبر تابي (Tabby). تأكد من صحة المفاتيح وأهلية الطلب.', 502);
         }
 
@@ -730,14 +851,117 @@ class PaymentGatewayService
 
         $json = $resp->json() ?? [];
         $status = strtoupper((string) ($json['status'] ?? ''));
+        $currency = strtoupper((string) ($json['currency'] ?? ''));
+        $amount = round((float) ($json['amount'] ?? 0), 2);
+        $expectedAmount = round((float) $booking->total, 2);
+        $tax = round(min($expectedAmount, max(0.0, (float) ($booking->vat ?? 0))), 2);
+        $discount = round(max(0.0, (float) ($booking->discount_amount ?? 0)), 2);
+        $captureRef = "CAP-{$booking->reference}";
 
-        if ($resp->successful() && in_array($status, ['AUTHORIZED', 'CLOSED'], true)) {
-            if ($status === 'AUTHORIZED') {
-                Http::timeout(15)
+        if (! $resp->successful()) {
+            return [
+                'verified' => false,
+                'transactionId' => $txId,
+                'message' => 'تعذر التحقق من دفعة تابي (Tabby) حالياً.',
+                'meta' => $json,
+            ];
+        }
+
+        if ($currency !== 'SAR' || ($expectedAmount > 0 && abs($amount - $expectedAmount) > 0.05)) {
+            Log::warning('Tabby payment amount/currency mismatch', [
+                'booking_reference' => $booking->reference,
+                'tx_id' => $txId,
+                'currency' => $currency,
+                'amount' => $amount,
+                'expected' => $expectedAmount,
+            ]);
+
+            return [
+                'verified' => false,
+                'transactionId' => $txId,
+                'message' => 'بيانات المبلغ أو العملة في تابي لا تطابق قيمة الحجز.',
+                'meta' => [
+                    'gateway' => 'tabby',
+                    'status' => $status,
+                    'amount' => $amount,
+                    'currency' => $currency,
+                ],
+            ];
+        }
+
+        if ($status === 'CLOSED') {
+            return [
+                'verified' => true,
+                'transactionId' => (string) ($json['id'] ?? $txId),
+                'meta' => [
+                    'gateway' => 'tabby',
+                    'status' => $status,
+                    'amount' => $amount,
+                    'currency' => $currency,
+                    'capture_reference' => $captureRef,
+                ],
+            ];
+        }
+
+        if ($status === 'AUTHORIZED') {
+            $captured = false;
+            try {
+                $captureResp = Http::timeout(15)
                     ->withToken($secretKey)
                     ->post("https://api.tabby.ai/api/v2/payments/{$txId}/captures", [
-                        'amount' => number_format((float) $booking->total, 2, '.', ''),
+                        'amount' => number_format($expectedAmount, 2, '.', ''),
+                        'tax_amount' => number_format($tax, 2, '.', ''),
+                        'shipping_amount' => '0.00',
+                        'discount_amount' => number_format($discount, 2, '.', ''),
+                        'reference_id' => $captureRef,
+                        'created_at' => now()->toIso8601String(),
                     ]);
+                if ($captureResp->successful()) {
+                    $captureJson = $captureResp->json() ?? [];
+                    $capStatus = strtoupper((string) ($captureJson['status'] ?? ''));
+                    if ($capStatus !== '') {
+                        $status = $capStatus;
+                    }
+                    $captured = true;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Tabby capture request exception; re-fetching payment state', [
+                    'booking_reference' => $booking->reference,
+                    'tx_id' => $txId,
+                ]);
+            }
+
+            if (! $captured) {
+                $recheck = Http::timeout(15)
+                    ->withToken($secretKey)
+                    ->get("https://api.tabby.ai/api/v2/payments/{$txId}");
+                if ($recheck->successful()) {
+                    $reJson = $recheck->json() ?? [];
+                    $reStatus = strtoupper((string) ($reJson['status'] ?? ''));
+                    $captures = is_array($reJson['captures'] ?? null) ? $reJson['captures'] : [];
+                    $hasCapRef = collect($captures)->contains(
+                        fn ($cap) => is_array($cap) && ($cap['reference_id'] ?? null) === $captureRef
+                    );
+                    if ($reStatus === 'CLOSED' || $hasCapRef) {
+                        $status = $reStatus ?: $status;
+                        $captured = true;
+                    }
+                }
+            }
+
+            if (! $captured) {
+                return [
+                    'verified' => false,
+                    'transactionId' => (string) ($json['id'] ?? $txId),
+                    'message' => 'تم تفويض دفعة تابي ولكن تعذر تحصيلها (Capture) — يرجى المحاولة مجدداً.',
+                    'meta' => [
+                        'gateway' => 'tabby',
+                        'status' => $status,
+                        'amount' => $amount,
+                        'currency' => $currency,
+                        'capture_reference' => $captureRef,
+                    ],
+                ];
             }
 
             return [
@@ -746,6 +970,9 @@ class PaymentGatewayService
                 'meta' => [
                     'gateway' => 'tabby',
                     'status' => $status,
+                    'amount' => $amount,
+                    'currency' => $currency,
+                    'capture_reference' => $captureRef,
                 ],
             ];
         }
@@ -754,7 +981,12 @@ class PaymentGatewayService
             'verified' => false,
             'transactionId' => $txId,
             'message' => 'لم يتم اعتماد دفعة تابي (Tabby) بعد.',
-            'meta' => $json,
+            'meta' => [
+                'gateway' => 'tabby',
+                'status' => $status,
+                'amount' => $amount,
+                'currency' => $currency,
+            ],
         ];
     }
 
