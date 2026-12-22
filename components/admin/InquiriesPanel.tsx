@@ -113,10 +113,13 @@ export function InquiriesPanel({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filtered.map((inq) => {
-          const waUrl = buildWhatsAppUrl([
-            `مرحبًا ${inq.name}، شكرًا لتواصلك مع لوا لتأجير السيارات.`,
-            inq.subject ? `بخصوص: ${inq.subject}` : "",
-          ]);
+          const waUrl = buildWhatsAppUrl(
+            [
+              `مرحبًا ${inq.name}، شكرًا لتواصلك مع لوا لتأجير السيارات.`,
+              inq.subject ? `بخصوص: ${inq.subject}` : "",
+            ],
+            inq.phone
+          );
           const confirming = confirmDeleteId === inq.id;
 
           return (

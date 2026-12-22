@@ -17,7 +17,7 @@ export default function PaymentCallbackPage() {
         eyebrowEn="Secure Payment Gateway"
         title="التحقق التلقائي من الدفع."
         titleEn="Automatic Payment Verification."
-        description="نتحقق مباشرة مع بوابة الدفع لتأكيد حجزك وإرسال الفاتورة وإشعار الواتساب 90200 فورياً."
+        description="نتحقق مباشرة مع بوابة الدفع لتأكيد حجزك وإرسال الفاتورة وإشعار الواتساب فورياً."
         descriptionEn="Verifying your payment directly with the gateway to auto-confirm your reservation."
         breadcrumbs={[
           { label: "الحجز", labelEn: "Booking", href: "/booking" },

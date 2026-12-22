@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'respond_io' => [
+        'token' => env('RESPOND_IO_TOKEN'),
+        'channel_id' => (int) env('RESPOND_IO_CHANNEL_ID', 573190),
+        'template_name' => env('RESPOND_IO_TEMPLATE_NAME', 'lua_booking_confirmed_ar'),
+        'language_code' => env('RESPOND_IO_LANGUAGE_CODE', 'ar'),
+        'base_url' => rtrim((string) env('RESPOND_IO_BASE_URL', 'https://api.respond.io/v2'), '/'),
+        'new_contact_delay' => (int) env('RESPOND_IO_NEW_CONTACT_DELAY', 10),
+    ],
+
 ];

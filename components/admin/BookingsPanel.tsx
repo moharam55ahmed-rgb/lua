@@ -218,7 +218,7 @@ export function BookingsPanel({
       if (selected?.id === bk.id) setSelected(updated);
       onNotify(
         nextStatus === "confirmed" && bk.status !== "confirmed"
-          ? `تم تأكيد الحجز ${bk.reference} وإرسال إشعار واتساب 90200 والبريد للعميل.`
+          ? `تم تأكيد الحجز ${bk.reference} وإرسال إشعار واتساب والبريد للعميل.`
           : `تم تحديث حالة الحجز ${bk.reference}.`
       );
     } catch (err) {
@@ -238,7 +238,7 @@ export function BookingsPanel({
       onUpdated(res.item);
       if (selected?.id === bk.id) setSelected(res.item);
       onNotify(
-        `تم إرسال تأكيد 90200 للعميل ${bk.customerName} (${res.notificationResults?.whatsapp?.status || "ok"}).`
+        `تم إرسال تأكيد واتساب والإيميل للعميل ${bk.customerName} (${res.notificationResults?.whatsapp?.status || "ok"}).`
       );
     } catch (err) {
       onNotify(
@@ -469,13 +469,14 @@ export function BookingsPanel({
                 const waUrl = buildWhatsAppUrl(
                   bk.status === "abandoned"
                     ? [
-                        `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات (90200).`,
+                        `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
                         `لاحظنا أنك بدأت حجز سيارة ${bk.vehicleName} (${bk.pickupDate} ← ${bk.dropoffDate}) وتوقفت عند خطوة الدفع — يسعدنا مساعدتك لإتمامه الآن!`,
                       ]
                     : [
                         `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
                         `يسعدنا تأكيد حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} في ${bk.city} من ${bk.pickupDate} إلى ${bk.dropoffDate}.`,
-                      ]
+                      ],
+                  bk.customerPhone
                 );
                 return (
                   <tr key={bk.id} className="hover:bg-[#faf8fc]/70">

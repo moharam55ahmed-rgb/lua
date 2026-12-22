@@ -245,8 +245,8 @@ export function PaymentCallbackClient() {
               <p className="text-sm text-[#6c5c71]">
                 {message ||
                   (isEn
-                    ? "Your payment has been verified and confirmation was dispatched via WhatsApp 90200 and email."
-                    : "تم التحقق من الدفع بنجاح وتأكيد الحجز وإرسال رسالة التأكيد عبر واتساب 90200 والبريد الإلكتروني.")}
+                    ? "Your payment has been verified and confirmation was dispatched via WhatsApp and email."
+                    : "تم التحقق من الدفع بنجاح وتأكيد الحجز وإرسال رسالة التأكيد عبر واتساب والبريد الإلكتروني.")}
               </p>
             </div>
 

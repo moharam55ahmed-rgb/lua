@@ -654,7 +654,7 @@ export function buildBookingInvoiceHtml(
             </div>
             <div class="kv-item">
               <span class="kv-label">الرقم الموحد / واتساب</span>
-              <span class="kv-val" dir="ltr">90200 • ${escapeHtml(site.contact.phoneDisplay)}</span>
+              <span class="kv-val" dir="ltr">${escapeHtml(site.contact.phoneDisplay)}</span>
             </div>
             <div class="kv-item">
               <span class="kv-label">البريد الإلكتروني</span>
@@ -774,9 +774,9 @@ export function buildBookingInvoiceHtml(
     </div>
 
     <footer class="footer-bar">
-      ${escapeHtml(site.name)} — ${escapeHtml(site.englishName)} • الرقم الموحد 90200 •
+      ${escapeHtml(site.name)} — ${escapeHtml(site.englishName)} • الرقم الموحد <span dir="ltr">${escapeHtml(site.contact.phoneDisplay)}</span> •
       <span dir="ltr">${escapeHtml(site.contact.email)}</span> •
-      <span dir="ltr">luacar.sa</span>
+      <span dir="ltr">lua.sa</span>
     </footer>
   </div>
 </body>

@@ -39,7 +39,7 @@ class LuaInitialDataSeeder extends Seeder
             ['email' => 'riyadh-branch@luacar.sa'],
             [
                 'name' => 'فرع الرياض — مطار الملك خالد',
-                'phone' => '90200',
+                'phone' => '966920019209',
                 'password' => Hash::make('Lua@2026!'),
                 'role' => 'branch_agent',
                 'permissions' => User::ROLE_PRESETS['branch_agent'],
@@ -518,12 +518,12 @@ class LuaInitialDataSeeder extends Seeder
                 'group' => 'notifications',
                 'value' => [
                     'whatsappEnabled' => true,
-                    'whatsappFromNumber' => '90200',
+                    'whatsappFromNumber' => '966920019209',
                     'whatsappProvider' => 'log',
                     'whatsappApiUrl' => '',
                     'whatsappPhoneNumberId' => '',
                     'whatsappToken' => '',
-                    'whatsappTemplateAr' => "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• الرقم المرجعي: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء الموحد: 90200",
+                    'whatsappTemplateAr' => "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• الرقم المرجعي: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء: +966 9200 19209",
                     'emailEnabled' => true,
                     'emailFromName' => 'لوا لتأجير السيارات | LUA',
                     'emailFromAddress' => 'reservations@luacar.sa',

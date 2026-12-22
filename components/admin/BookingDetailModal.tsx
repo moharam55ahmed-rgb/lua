@@ -717,9 +717,10 @@ export function BookingDetailModal({
 
               {/* Invoice Paper Footer */}
               <div className="bg-[#faf8fc] border-t border-[#e8dfed] px-4 py-2.5 text-center text-[10px] text-[#6c5c71]">
-                {site.name} — {site.englishName} • الرقم الموحد 90200 •{" "}
+                {site.name} — {site.englishName} • الرقم الموحد{" "}
+                <span dir="ltr">{site.contact.phoneDisplay}</span> •{" "}
                 <span dir="ltr">{site.contact.email}</span> •{" "}
-                <span dir="ltr">luacar.sa</span>
+                <span dir="ltr">lua.sa</span>
               </div>
             </div>
           )}
@@ -762,7 +763,7 @@ export function BookingDetailModal({
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>إعادة إرسال 90200 والإيميل</span>
+                <span>إعادة إرسال واتساب والإيميل</span>
               </button>
             )}
           </div>

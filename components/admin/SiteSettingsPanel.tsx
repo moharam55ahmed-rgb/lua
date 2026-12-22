@@ -22,13 +22,13 @@ type SettingsTab = "identity" | "notifications" | "legal" | "account";
 
 const DEFAULT_NOTIFICATIONS: NotificationChannelSettings = {
   whatsappEnabled: true,
-  whatsappFromNumber: "90200",
+  whatsappFromNumber: "966920019209",
   whatsappProvider: "log",
   whatsappApiUrl: "",
   whatsappPhoneNumberId: "",
   whatsappToken: "",
   whatsappTemplateAr:
-    "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• المرجع: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء الموحد: 90200",
+    "مرحبًا {customer_name} 🌟\nتم تأكيد حجزكم في لوا لتأجير السيارات بنجاح!\n• المرجع: {reference}\n• السيارة: {vehicle_name}\n• الاستلام: {city} — {pickup_location} ({pickup_date})\n• الإجمالي: {total} ر.س\nواتساب خدمة العملاء: +966 9200 19209",
   emailEnabled: true,
   emailFromName: "لوا لتأجير السيارات | LUA",
   emailFromAddress: "info@lua.sa",
@@ -143,7 +143,7 @@ export function SiteSettingsPanel({
         ...(legal ? { legal } : {}),
       });
       onSavedSettings();
-      onNotify("تم حفظ الهوية وإعدادات واتساب 90200 والإيميل والسياسات بنجاح.");
+      onNotify("تم حفظ الهوية وإعدادات واتساب والإيميل والسياسات بنجاح.");
     } catch (err) {
       onNotify(
         err instanceof Error ? err.message : "تعذر حفظ الإعدادات.",
@@ -197,7 +197,7 @@ export function SiteSettingsPanel({
       <div className="rounded-2xl bg-white border border-[#321537]/10 p-3 flex flex-wrap gap-2">
         {[
           { id: "identity", label: "الهوية والشعارات والصور", icon: Globe },
-          { id: "notifications", label: "إشعارات واتساب 90200 والإيميل", icon: Bell },
+          { id: "notifications", label: "إشعارات واتساب والإيميل", icon: Bell },
           { id: "legal", label: "الشروط والأحكام والخصوصية", icon: FileText },
           { id: "account", label: "إعدادات حسابي", icon: KeyRound },
         ].map((t) => {
@@ -418,6 +418,16 @@ export function SiteSettingsPanel({
                 </h3>
                 <p className="text-xs text-[#6c5c71] mt-1 leading-relaxed">
                   عند تأكيد أي حجز من الإدارة أو عبر الدفع الإلكتروني، يرسل النظام تلقائياً رسالة تأكيد عبر واتساب الرقم الموحد (<span dir="ltr">+966 9200 19209</span>) وبريداً إلكترونياً إلى العميل بالتفاصيل الكاملة.
+                </p>
+              </div>
+
+              {/* Respond.io Read-Only Integration Status Note */}
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                <p className="font-bold">
+                  إشعارات الدفع المؤكد عبر Respond.io (قناة لوا الرسمية)
+                </p>
+                <p className="leading-relaxed">
+                  يُرسل القالب الرسمي (<span dir="ltr" className="font-mono font-bold">lua_booking_confirmed_ar</span> — Channel ID: <span dir="ltr" className="font-mono font-bold">573190</span>) تلقائياً عند أول انتقال مؤكد لحالة الدفع إلى مدفوع عبر بوابات الدفع الفعلية فقط (بدون وضع التجربة أو التأكيد اليدوي). تتم إدارة المفتاح السري بأمان عبر متغير البيئة <span dir="ltr" className="font-mono font-bold">RESPOND_IO_TOKEN</span> على الخادم ولا يُحفظ أو يُعرض في الواجهة.
                 </p>
               </div>
 

@@ -59,12 +59,32 @@ export function diffDays(startIso: string, endIso: string): number {
   return Math.max(1, diff);
 }
 
+export function normalizeWhatsAppDigits(rawPhone?: string | null): string {
+  const raw = (rawPhone || "").trim();
+  if (!raw) return "";
+  const hasPlus = raw.startsWith("+");
+  let digits = raw.replace(/[^\d]/g, "");
+  if (!digits) return "";
+  if (!hasPlus) {
+    if (digits.startsWith("00")) {
+      digits = digits.slice(2);
+    } else if (digits.length === 10 && digits.startsWith("05")) {
+      digits = `966${digits.slice(1)}`;
+    } else if (digits.length === 9 && digits.startsWith("5")) {
+      digits = `966${digits}`;
+    }
+  }
+  return digits;
+}
+
 export function buildWhatsAppUrl(
   lines: string[],
   whatsappPhone?: string
 ): string {
   const text = lines.filter(Boolean).join("\n");
-  const phone = (whatsappPhone || SITE.contact.whatsapp).replace(/[^\d]/g, "");
+  const phone =
+    normalizeWhatsAppDigits(whatsappPhone) ||
+    normalizeWhatsAppDigits(SITE.contact.whatsapp);
   return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(
     text
   )}`;

@@ -459,7 +459,7 @@ export const customerApi = {
     id_type: CustomerIdentityType;
     id_number: string;
     date_of_birth: string;
-    license_number: string;
+    license_number?: string;
     flight_number?: string;
     notes?: string;
     initiate_payment?: boolean;

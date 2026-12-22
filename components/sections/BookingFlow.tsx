@@ -333,6 +333,7 @@ export function BookingFlow() {
   }, [vehicle?.slug, pickupDate, returnDate]);
 
   const days = diffDays(pickupDate, returnDate);
+  const hasChauffeur = selectedAddons.includes("chauffeur");
   const baseRental = vehicle.pricePerDay * days;
 
   const addonsCost = selectedAddons.reduce((sum, id) => {
@@ -461,7 +462,7 @@ export function BookingFlow() {
       pickup_date: pickupDate,
       dropoff_date: returnDate,
       days,
-      with_chauffeur: selectedAddons.includes("chauffeur"),
+      with_chauffeur: hasChauffeur,
       addons: addonPayloads,
       payment_method: paymentMethod,
       subtotal,
@@ -471,17 +472,18 @@ export function BookingFlow() {
       vat,
       total,
       deposit: vehicle.deposit,
-      customer_name: fullName.trim() || customer?.name || "",
-      customer_phone: phone.trim() || customer?.phone || "",
-      customer_email: email.trim() || customer?.email || "",
+      customer_name: customer?.name || fullName.trim() || "",
+      customer_phone: customer?.phone || phone.trim() || "",
+      customer_email: customer?.email || email.trim() || "",
       id_type: idType,
       id_number: idNumber.trim() || undefined,
       date_of_birth: dateOfBirth || undefined,
-      license_number: licenseNumber.trim() || undefined,
+      license_number: hasChauffeur ? undefined : licenseNumber.trim() || undefined,
       notes: notes.trim() || undefined,
     };
   }, [
     selectedAddons,
+    hasChauffeur,
     liveAddons,
     vehicle,
     pickupCityObj.name,
@@ -510,11 +512,13 @@ export function BookingFlow() {
   const flushDraft = useCallback(
     async (keepalive = false) => {
       if (!customer || confirmedRef) return;
+      const effectiveName = (customer.name || fullName).trim();
+      const effectivePhone = (customer.phone || phone).trim();
       const hasAnyProgress =
         reachedPaymentStep ||
-        (fullName.trim().length >= 2 &&
-          phone.trim().length >= 8 &&
-          (idNumber.trim() !== "" || licenseNumber.trim() !== "" || dateOfBirth !== ""));
+        (effectiveName.length >= 2 &&
+          effectivePhone.length >= 8 &&
+          (idNumber.trim() !== "" || (!hasChauffeur && licenseNumber.trim() !== "") || dateOfBirth !== ""));
       if (!hasAnyProgress) return;
       try {
         const saved = await customerApi.saveDraft(buildDraftPayload(), keepalive);
@@ -534,6 +538,7 @@ export function BookingFlow() {
       phone,
       idNumber,
       licenseNumber,
+      hasChauffeur,
       dateOfBirth,
       buildDraftPayload,
     ]
@@ -542,20 +547,22 @@ export function BookingFlow() {
   // Auto-save abandoned checkout draft smoothly when payment section is reached or fields update
   useEffect(() => {
     if (!customer || confirmedRef) return;
+    const effectiveName = (customer.name || fullName).trim();
+    const effectivePhone = (customer.phone || phone).trim();
     const hasProgress =
       reachedPaymentStep ||
-      (fullName.trim().length >= 2 &&
-        phone.trim().length >= 8 &&
+      (effectiveName.length >= 2 &&
+        effectivePhone.length >= 8 &&
         idNumber.trim().length >= 4 &&
         dateOfBirth !== "" &&
-        licenseNumber.trim().length >= 4);
+        (hasChauffeur || licenseNumber.trim().length >= 4));
     if (!hasProgress) return;
 
     const timer = window.setTimeout(() => {
       void flushDraft(false);
     }, 1100);
     return () => window.clearTimeout(timer);
-  }, [customer, confirmedRef, reachedPaymentStep, fullName, phone, idNumber, dateOfBirth, licenseNumber, paymentMethod, flushDraft]);
+  }, [customer, confirmedRef, reachedPaymentStep, fullName, phone, idNumber, dateOfBirth, licenseNumber, hasChauffeur, paymentMethod, flushDraft]);
 
   // Capture page exit / hide as abandoned checkout with keepalive
   useEffect(() => {
@@ -586,13 +593,19 @@ export function BookingFlow() {
       );
       return;
     }
-    if (authMode === "register" && (fullName.trim().length < 2 || phone.trim().length < 8)) {
-      setAuthError(
-        isEn
-          ? "Please enter your full name and mobile number to create an account."
-          : "يرجى إدخال الاسم الكامل ورقم الجوال لإنشاء الحساب."
-      );
-      return;
+    if (authMode === "register") {
+      const cleanedAuthPhone = phone.replace(/[\s\-()]/g, "");
+      const validAuthPhone =
+        /^(\+|00)?[1-9]\d{7,14}$/.test(cleanedAuthPhone) ||
+        /^05\d{8}$/.test(cleanedAuthPhone);
+      if (fullName.trim().length < 2 || !validAuthPhone) {
+        setAuthError(
+          isEn
+            ? "Please enter your full name and a valid mobile number (Saudi or international)."
+            : "يرجى إدخال الاسم الكامل ورقم جوال صحيح (سعودي أو دولي)."
+        );
+        return;
+      }
     }
     setAuthBusy(true);
     try {
@@ -607,7 +620,7 @@ export function BookingFlow() {
           id_type: idType,
           id_number: idNumber.trim() || undefined,
           date_of_birth: dateOfBirth || undefined,
-          license_number: licenseNumber.trim() || undefined,
+          license_number: hasChauffeur ? undefined : licenseNumber.trim() || undefined,
         });
       }
       setAuthPassword("");
@@ -665,16 +678,24 @@ export function BookingFlow() {
       nextErrors.returnDate = isEn
         ? "Return date cannot be before pickup date."
         : "لا يمكن أن يسبق تاريخ التسليم تاريخ الاستلام.";
-    if (fullName.trim().length < 3)
+    const effectiveName = (customer.name || fullName).trim();
+    const effectivePhone = (customer.phone || phone).trim();
+    const effectiveEmail = (customer.email || email).trim();
+    const cleanedPhone = effectivePhone.replace(/[\s\-()]/g, "");
+    const validPhone =
+      /^(\+|00)?[1-9]\d{7,14}$/.test(cleanedPhone) ||
+      /^05\d{8}$/.test(cleanedPhone);
+
+    if (effectiveName.length < 3)
       nextErrors.fullName = isEn
         ? "Please enter your full name (at least 3 characters)."
         : "يرجى إدخال الاسم الكامل (3 أحرف على الأقل).";
-    if (!/^(\+?966|0)?5\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
+    if (!validPhone) {
       nextErrors.phone = isEn
-        ? "Please enter a valid Saudi mobile number (e.g. 05XXXXXXXX)."
-        : "يرجى إدخال رقم جوال سعودي صحيح (مثال: 05XXXXXXXX).";
+        ? "Please enter a valid mobile number (Saudi or international, e.g. +9665XXXXXXXX or +2010XXXXXXXX)."
+        : "يرجى إدخال رقم جوال صحيح (سعودي أو دولي، مثال: +9665XXXXXXXX أو +2010XXXXXXXX).";
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)) {
       nextErrors.email = isEn
         ? "Please enter a valid email address."
         : "يرجى إدخال بريد إلكتروني صحيح.";
@@ -698,7 +719,7 @@ export function BookingFlow() {
       }
     }
 
-    if (licenseNumber.trim().length < 4) {
+    if (!hasChauffeur && licenseNumber.trim().length < 4) {
       nextErrors.licenseNumber = isEn
         ? "Driver's license number is required."
         : "يرجى إدخال رقم رخصة القيادة السارية (إجباري).";
@@ -754,7 +775,7 @@ export function BookingFlow() {
         pickup_date: pickupDate,
         dropoff_date: returnDate,
         days,
-        with_chauffeur: selectedAddons.includes("chauffeur"),
+        with_chauffeur: hasChauffeur,
         addons: addonPayloads,
         payment_method: paymentMethod,
         subtotal,
@@ -764,13 +785,13 @@ export function BookingFlow() {
         vat,
         total,
         deposit: vehicle.deposit,
-        customer_name: fullName.trim(),
-        customer_phone: phone.trim(),
-        customer_email: email.trim(),
+        customer_name: effectiveName,
+        customer_phone: effectivePhone,
+        customer_email: effectiveEmail,
         id_type: idType,
         id_number: idNumber.trim(),
         date_of_birth: dateOfBirth,
-        license_number: licenseNumber.trim(),
+        license_number: hasChauffeur ? undefined : licenseNumber.trim(),
         notes: noteParts.join("\n"),
         initiate_payment: isGatewayPayment,
       });
@@ -1522,7 +1543,7 @@ export function BookingFlow() {
                           dir="ltr"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="05XXXXXXXX *"
+                          placeholder="+9665XXXXXXXX / +2010..."
                           className={cn(
                             "rounded-xl bg-white text-[#231327] px-3.5 py-2.5",
                             !isEn && "text-end"
@@ -1598,95 +1619,33 @@ export function BookingFlow() {
                 </div>
               )}
 
+              {customer && (
+                <div className="rounded-xl bg-[#faf8fc] border border-[#321537]/12 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#321537]">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <User className="w-4 h-4 text-[#823690] shrink-0" aria-hidden="true" />
+                    <span className="font-semibold">
+                      {isEn ? "Booking under:" : "الحجز باسم:"}{" "}
+                      <strong className="font-extrabold">{customer.name}</strong>
+                    </span>
+                    <span className="text-[#6c5c71]">•</span>
+                    <span dir="ltr" className="font-semibold inline-block">
+                      {customer.phone}
+                    </span>
+                    <span className="text-[#6c5c71]">•</span>
+                    <span dir="ltr" className="font-semibold inline-block">
+                      {customer.email}
+                    </span>
+                  </div>
+                  <Link
+                    href="/account"
+                    className="font-bold text-[#823690] hover:underline shrink-0"
+                  >
+                    {isEn ? "Edit in Account" : "تعديل من حسابي"}
+                  </Link>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label
-                    htmlFor="bk-name"
-                    className="flex items-center gap-1.5 text-sm font-semibold text-[#321537] mb-1.5"
-                  >
-                    <User className="w-4 h-4 text-[#823690]" aria-hidden="true" />
-                    {isEn ? "Full Name *" : "الاسم الكامل *"}
-                  </label>
-                  <input
-                    id="bk-name"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      setErrors((p) => ({ ...p, fullName: undefined }));
-                    }}
-                    placeholder={isEn ? "Your full name" : "الاسم الثلاثي"}
-                    className={cn(
-                      "lua-input-field",
-                      errors.fullName && "is-invalid"
-                    )}
-                  />
-                  {errors.fullName && (
-                    <p className="mt-1 text-xs text-[#b42318]">
-                      {errors.fullName}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="bk-phone"
-                    className="block text-sm font-semibold text-[#321537] mb-1.5"
-                  >
-                    {isEn ? "Mobile Number *" : "رقم الجوال (واتساب) *"}
-                  </label>
-                  <input
-                    id="bk-phone"
-                    type="tel"
-                    dir="ltr"
-                    required
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      setErrors((p) => ({ ...p, phone: undefined }));
-                    }}
-                    placeholder="05XXXXXXXX"
-                    className={cn(
-                      "lua-input-field",
-                      !isEn && "text-end",
-                      errors.phone && "is-invalid"
-                    )}
-                  />
-                  {errors.phone && (
-                    <p className="mt-1 text-xs text-[#b42318]">{errors.phone}</p>
-                  )}
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="bk-email"
-                    className="block text-sm font-semibold text-[#321537] mb-1.5"
-                  >
-                    {isEn ? "Email Address *" : "البريد الإلكتروني *"}
-                  </label>
-                  <input
-                    id="bk-email"
-                    type="email"
-                    dir="ltr"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setErrors((p) => ({ ...p, email: undefined }));
-                    }}
-                    placeholder="name@example.com"
-                    className={cn(
-                      "lua-input-field",
-                      !isEn && "text-end",
-                      errors.email && "is-invalid"
-                    )}
-                  />
-                  {errors.email && (
-                    <p className="mt-1 text-xs text-[#b42318]">{errors.email}</p>
-                  )}
-                </div>
-
                 {/* Identity Type + Dynamic Number Validation */}
                 <div>
                   <label
@@ -1794,40 +1753,51 @@ export function BookingFlow() {
                   )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="bk-license"
-                    className="block text-sm font-semibold text-[#321537] mb-1.5"
-                  >
-                    {isEn
-                      ? "Driver's License Number *"
-                      : "رقم رخصة القيادة (إجباري) *"}
-                  </label>
-                  <input
-                    id="bk-license"
-                    type="text"
-                    dir="ltr"
-                    required
-                    value={licenseNumber}
-                    onChange={(e) => {
-                      setLicenseNumber(e.target.value);
-                      setErrors((p) => ({ ...p, licenseNumber: undefined }));
-                    }}
-                    placeholder={
-                      isEn ? "Valid license number" : "أدخل رقم رخصة القيادة السارية"
-                    }
-                    className={cn(
-                      "lua-input-field",
-                      !isEn && "text-end",
-                      errors.licenseNumber && "is-invalid"
+                {!hasChauffeur ? (
+                  <div>
+                    <label
+                      htmlFor="bk-license"
+                      className="block text-sm font-semibold text-[#321537] mb-1.5"
+                    >
+                      {isEn
+                        ? "Driver's License Number *"
+                        : "رقم رخصة القيادة (إجباري) *"}
+                    </label>
+                    <input
+                      id="bk-license"
+                      type="text"
+                      dir="ltr"
+                      required
+                      value={licenseNumber}
+                      onChange={(e) => {
+                        setLicenseNumber(e.target.value);
+                        setErrors((p) => ({ ...p, licenseNumber: undefined }));
+                      }}
+                      placeholder={
+                        isEn ? "Valid license number" : "أدخل رقم رخصة القيادة السارية"
+                      }
+                      className={cn(
+                        "lua-input-field",
+                        !isEn && "text-end",
+                        errors.licenseNumber && "is-invalid"
+                      )}
+                    />
+                    {errors.licenseNumber && (
+                      <p className="mt-1 text-xs text-[#b42318]">
+                        {errors.licenseNumber}
+                      </p>
                     )}
-                  />
-                  {errors.licenseNumber && (
-                    <p className="mt-1 text-xs text-[#b42318]">
-                      {errors.licenseNumber}
-                    </p>
-                  )}
-                </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-3 text-xs font-semibold text-emerald-900">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                    <span>
+                      {isEn
+                        ? "Professional chauffeur selected — driver's license is not required."
+                        : "تم اختيار سائق محترف — لا حاجة لإدخال رقم رخصة القيادة."}
+                    </span>
+                  </div>
+                )}
 
                 <div className="sm:col-span-2">
                   <label
@@ -2227,9 +2197,23 @@ export function BookingFlow() {
                 aria-hidden="true"
               />
               <span>
-                {isEn
-                  ? `Once payment is verified with Moyasar, Tabby, or Tamara, your reservation is automatically confirmed with instant WhatsApp (${site.contact.phoneDisplay}) & Email dispatch.`
-                  : `بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب (${site.contact.phoneDisplay}) والبريد الإلكتروني فوراً.`}
+                {isEn ? (
+                  <>
+                    Once payment is verified with Moyasar, Tabby, or Tamara, your reservation is automatically confirmed with instant WhatsApp (
+                    <span dir="ltr" className="inline-block font-semibold">
+                      {site.contact.phoneDisplay}
+                    </span>
+                    ) & Email dispatch.
+                  </>
+                ) : (
+                  <>
+                    بمجرد التحقق من نجاح الدفع عبر ميسر أو تابي أو تمارا، يتأكد حجزك تلقائياً مع إرسال إشعار واتساب (
+                    <span dir="ltr" className="inline-block font-semibold">
+                      {site.contact.phoneDisplay}
+                    </span>
+                    ) والبريد الإلكتروني فوراً.
+                  </>
+                )}
               </span>
             </p>
           </aside>

@@ -379,7 +379,7 @@ export function AccountContent() {
                       required
                       value={regPhone}
                       onChange={(e) => setRegPhone(e.target.value)}
-                      placeholder="05XXXXXXXX"
+                      placeholder="+9665XXXXXXXX / +2010..."
                       className={cn("lua-input-field", !isEn && "text-end")}
                     />
                   </div>
@@ -1067,6 +1067,7 @@ export function AccountContent() {
                   required
                   value={profPhone}
                   onChange={(e) => setProfPhone(e.target.value)}
+                  placeholder="+9665XXXXXXXX / +2010..."
                   className={cn("lua-input-field", !isEn && "text-end")}
                 />
               </div>

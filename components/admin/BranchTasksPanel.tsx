@@ -226,10 +226,13 @@ export function BranchTasksPanel({
             ho !== "returned" &&
             Boolean(bk.dropoffDate) &&
             bk.dropoffDate < todayISO();
-          const waUrl = buildWhatsAppUrl([
-            `مرحبًا ${bk.customerName}، معك فريق فرع ${bk.assignedBranch || bk.city} في لوا لتأجير السيارات.`,
-            `بخصوص استلام سيارة ${bk.vehicleName} (مرجع ${bk.reference}) بتاريخ ${bk.pickupDate}.`,
-          ]);
+          const waUrl = buildWhatsAppUrl(
+            [
+              `مرحبًا ${bk.customerName}، معك فريق فرع ${bk.assignedBranch || bk.city} في لوا لتأجير السيارات.`,
+              `بخصوص استلام سيارة ${bk.vehicleName} (مرجع ${bk.reference}) بتاريخ ${bk.pickupDate}.`,
+            ],
+            bk.customerPhone
+          );
 
           return (
             <div

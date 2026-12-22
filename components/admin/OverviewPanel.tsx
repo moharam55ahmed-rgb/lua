@@ -233,10 +233,13 @@ export function OverviewPanel({
             <div className="space-y-3">
               {recentBookings.slice(0, 5).map((bk) => {
                 const st = BOOKING_STATUS_META[bk.status];
-                const waUrl = buildWhatsAppUrl([
-                  `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
-                  `بخصوص حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} (${bk.pickupDate} إلى ${bk.dropoffDate}).`,
-                ]);
+                const waUrl = buildWhatsAppUrl(
+                  [
+                    `مرحبًا ${bk.customerName}، معك فريق لوا لتأجير السيارات.`,
+                    `بخصوص حجزكم رقم ${bk.reference} لسيارة ${bk.vehicleName} (${bk.pickupDate} إلى ${bk.dropoffDate}).`,
+                  ],
+                  bk.customerPhone
+                );
                 return (
                   <div
                     key={bk.id}

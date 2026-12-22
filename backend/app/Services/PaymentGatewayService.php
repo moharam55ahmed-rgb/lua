@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Booking;
 use App\Models\Coupon;
 use App\Models\SiteSetting;
+use App\Models\WhatsappDispatch;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -268,28 +270,110 @@ class PaymentGatewayService
         string $transactionId,
         array $meta
     ): ?array {
-        $wasConfirmed = $booking->status === 'confirmed';
+        $isDemoSandbox = ($meta['mode'] ?? null) === 'demo_sandbox';
+        $firstPaidTransition = false;
+        $wasConfirmed = false;
+        $dispatchToSend = null;
 
-        $booking->update([
-            'payment_status' => 'paid',
-            'payment_gateway' => $gatewayId,
-            'payment_method' => $gatewayId,
-            'payment_transaction_id' => $transactionId,
-            'paid_at' => $booking->paid_at ?? now(),
-            'payment_meta' => $meta,
-            'status' => $booking->status === 'completed' ? 'completed' : 'confirmed',
-            'confirmed_at' => $booking->confirmed_at ?? now(),
-            'abandoned_at' => null,
-            'handover_status' => $booking->handover_status ?: 'pending',
-        ]);
+        DB::transaction(function () use (
+            $booking,
+            $gatewayId,
+            $transactionId,
+            $meta,
+            $isDemoSandbox,
+            &$firstPaidTransition,
+            &$wasConfirmed,
+            &$dispatchToSend
+        ) {
+            /** @var Booking $locked */
+            $locked = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
 
-        $booking->refresh();
+            $firstPaidTransition = $locked->payment_status !== 'paid';
+            $wasConfirmed = $locked->status === 'confirmed';
 
-        if (! $wasConfirmed) {
-            return $this->notifications->sendOrderConfirmed($booking);
+            $locked->update([
+                'payment_status' => 'paid',
+                'payment_gateway' => $gatewayId,
+                'payment_method' => $gatewayId,
+                'payment_transaction_id' => $transactionId,
+                'paid_at' => $locked->paid_at ?? now(),
+                'payment_meta' => $meta,
+                'status' => $locked->status === 'completed' ? 'completed' : 'confirmed',
+                'confirmed_at' => $locked->confirmed_at ?? now(),
+                'abandoned_at' => null,
+                'handover_status' => $locked->handover_status ?: 'pending',
+            ]);
+
+            if ($firstPaidTransition && ! $isDemoSandbox) {
+                $templateName = trim((string) config('services.respond_io.template_name', 'lua_booking_confirmed_ar'))
+                    ?: 'lua_booking_confirmed_ar';
+                $idempotencyKey = "booking:{$locked->id}:{$templateName}";
+                $phoneE164 = $this->notifications->formatE164Phone($locked->customer_phone);
+
+                $dispatch = WhatsappDispatch::firstOrCreate(
+                    ['idempotency_key' => $idempotencyKey],
+                    [
+                        'booking_id' => $locked->id,
+                        'template_name' => $templateName,
+                        'provider' => 'respond_io',
+                        'phone_e164' => $phoneE164,
+                        'status' => 'pending',
+                    ]
+                );
+
+                if ($dispatch->wasRecentlyCreated) {
+                    $dispatchToSend = $dispatch;
+                }
+            }
+        });
+
+        $fresh = $booking->fresh();
+        if (! $firstPaidTransition && $wasConfirmed) {
+            return null;
         }
 
-        return null;
+        // Keep email & WhatsApp Respond.io paths completely independent AFTER commit
+        $emailResult = null;
+        if ($firstPaidTransition || ! $wasConfirmed) {
+            try {
+                $emailResult = $this->notifications->sendOrderConfirmedEmailOnly($fresh);
+            } catch (\Throwable $e) {
+                Log::warning('Paid booking email path failed: ' . $e->getMessage(), [
+                    'booking_id' => $fresh->id,
+                ]);
+                $emailResult = [
+                    'status' => 'failed',
+                    'detail' => $e->getMessage(),
+                ];
+            }
+        }
+
+        $waResult = null;
+        if ($dispatchToSend !== null) {
+            try {
+                $waResult = $this->notifications->sendPaidBookingRespondIo($fresh, $dispatchToSend);
+            } catch (\Throwable $e) {
+                Log::warning('Paid booking Respond.io path failed: ' . $e->getMessage(), [
+                    'booking_id' => $fresh->id,
+                ]);
+                $waResult = [
+                    'status' => 'failed',
+                    'provider' => 'respond_io',
+                    'detail' => $e->getMessage(),
+                ];
+            }
+        } elseif ($isDemoSandbox) {
+            $waResult = [
+                'status' => 'skipped_demo',
+                'provider' => 'respond_io',
+                'detail' => 'تم تخطي إرسال قالب واتساب الرسمي لوضع التجربة (Demo Sandbox).',
+            ];
+        }
+
+        return [
+            'whatsapp' => $waResult,
+            'email' => $emailResult,
+        ];
     }
 
     private function markBookingPaymentFailed(
@@ -742,11 +826,27 @@ class PaymentGatewayService
 
     private function normalizeSaudiPhone(?string $phone): string
     {
-        $digits = Coupon::normalizePhone($phone);
-        if ($digits !== '' && strlen($digits) === 9 && str_starts_with($digits, '5')) {
-            return '966' . $digits;
+        $raw = trim((string) $phone);
+        if ($raw === '') {
+            return '966500000000';
         }
-        return preg_replace('/\D+/', '', (string) $phone) ?: '966500000000';
+        $hasPlus = str_starts_with($raw, '+');
+        $digits = preg_replace('/\D+/', '', $raw) ?: '';
+        if ($digits === '') {
+            return '966500000000';
+        }
+        if (! $hasPlus) {
+            if (str_starts_with($digits, '00')) {
+                return substr($digits, 2);
+            }
+            if (strlen($digits) === 10 && str_starts_with($digits, '05')) {
+                return '966' . substr($digits, 1);
+            }
+            if (strlen($digits) === 9 && str_starts_with($digits, '5')) {
+                return '966' . $digits;
+            }
+        }
+        return $digits;
     }
 
     private function fail(string $message, int $status = 422): never

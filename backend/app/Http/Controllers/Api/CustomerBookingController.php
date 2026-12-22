@@ -167,7 +167,9 @@ class CustomerBookingController extends Controller
             'id_type' => ['required', 'string', Rule::in(Booking::ID_TYPES)],
             'id_number' => 'required|string|max:40',
             'date_of_birth' => 'required|date|before:today',
-            'license_number' => 'required|string|min:4|max:60',
+            'license_number' => $request->boolean('with_chauffeur')
+                ? 'nullable|string|max:60'
+                : 'required|string|min:4|max:60',
             'flight_number' => 'nullable|string|max:60',
             'notes' => 'nullable|string|max:2000',
             'initiate_payment' => 'nullable|boolean',
@@ -229,13 +231,16 @@ class CustomerBookingController extends Controller
             : $data['city'];
 
         // Persist latest identity & driving credentials onto customer profile
-        $user->update([
+        $userProfileUpdate = [
             'phone' => trim($data['customer_phone']),
             'id_type' => $data['id_type'],
             'id_number' => preg_replace('/\s+/', '', trim($data['id_number'])),
             'date_of_birth' => $data['date_of_birth'],
-            'license_number' => trim($data['license_number']),
-        ]);
+        ];
+        if (! empty($data['license_number'])) {
+            $userProfileUpdate['license_number'] = trim((string) $data['license_number']);
+        }
+        $user->update($userProfileUpdate);
 
         $paymentMethod = $data['payment_method'] ?? 'tabby';
         $isOnlineGateway = ! empty($data['initiate_payment'])
@@ -270,7 +275,7 @@ class CustomerBookingController extends Controller
             'id_type' => $data['id_type'],
             'id_number' => preg_replace('/\s+/', '', trim($data['id_number'])),
             'date_of_birth' => $data['date_of_birth'],
-            'license_number' => trim($data['license_number']),
+            'license_number' => ! empty($data['license_number']) ? trim((string) $data['license_number']) : null,
             'flight_number' => $data['flight_number'] ?? null,
             'notes' => $data['notes'] ?? null,
             'status' => $isOnlineGateway ? 'abandoned' : 'pending',
