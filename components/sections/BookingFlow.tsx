@@ -60,6 +60,50 @@ import { useCustomerAuth } from "@/components/CustomerAuthProvider";
 import { DatePickerField } from "@/components/DatePickerField";
 import type { CouponRecord, CustomerIdentityType } from "@/types";
 
+function readGaIdentifiers(): { gaClientId?: string; gaSessionId?: string } {
+  if (typeof document === "undefined") return {};
+  try {
+    const cookies = document.cookie ? document.cookie.split(";") : [];
+    let gaClientId: string | undefined;
+    let gaSessionId: string | undefined;
+
+    for (const entry of cookies) {
+      const idx = entry.indexOf("=");
+      if (idx === -1) continue;
+      const name = entry.slice(0, idx).trim();
+      const val = decodeURIComponent(entry.slice(idx + 1).trim());
+
+      if (name === "_ga" && val) {
+        const parts = val.split(".");
+        if (parts.length >= 2) {
+          const candidate = `${parts[parts.length - 2]}.${parts[parts.length - 1]}`;
+          if (/^\d+\.\d+$/.test(candidate)) {
+            gaClientId = candidate;
+          }
+        }
+      } else if (name.startsWith("_ga_") && !gaSessionId && val) {
+        if (val.startsWith("GS1.")) {
+          const parts = val.split(".");
+          if (parts.length >= 3 && /^\d+$/.test(parts[2])) {
+            gaSessionId = parts[2];
+          }
+        } else if (val.startsWith("GS2.")) {
+          const segments = val.split(".");
+          const payload = segments.slice(2).join(".");
+          const match = payload.match(/(?:^|\$)s(\d+)(?:\$|$)/);
+          if (match?.[1]) {
+            gaSessionId = match[1];
+          }
+        }
+      }
+    }
+
+    return { gaClientId, gaSessionId };
+  } catch {
+    return {};
+  }
+}
+
 const PAYMENT_LOGO_MAP = {
   tabby: TabbyLogo,
   tamara: TamaraLogo,
@@ -766,6 +810,8 @@ export function BookingFlow() {
         notes.trim(),
       ].filter(Boolean);
 
+      const { gaClientId, gaSessionId } = readGaIdentifiers();
+
       const res = await customerApi.createBooking({
         draft_id: draftBookingIdRef.current,
         vehicle_slug: vehicle.slug,
@@ -794,6 +840,8 @@ export function BookingFlow() {
         license_number: hasChauffeur ? undefined : licenseNumber.trim(),
         notes: noteParts.join("\n"),
         initiate_payment: isGatewayPayment,
+        ...(gaClientId ? { ga_client_id: gaClientId } : {}),
+        ...(gaSessionId ? { ga_session_id: gaSessionId } : {}),
       });
 
       if (res.booking?.id) {

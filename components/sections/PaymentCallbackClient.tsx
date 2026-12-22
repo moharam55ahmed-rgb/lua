@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -25,6 +25,11 @@ const GATEWAY_NAMES: Record<string, { ar: string; en: string }> = {
   tabby: { ar: "تابي (Tabby) — تقسيط", en: "Tabby Installments" },
   tamara: { ar: "تمارا (Tamara) — تقسيط", en: "Tamara Installments" },
   tap: { ar: "تاب (Tap Payments)", en: "Tap Payments" },
+};
+
+type GaWindow = Window & {
+  gtag?: (...args: unknown[]) => void;
+  dataLayer?: unknown[];
 };
 
 export function PaymentCallbackClient() {
@@ -56,6 +61,78 @@ export function PaymentCallbackClient() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [booking, setBooking] = useState<BookingRecord | null>(null);
+  const firedPurchaseRef = useRef<Set<string>>(new Set());
+
+  const trackPurchaseOnce = useCallback(
+    (
+      bookingRecord: BookingRecord | null | undefined,
+      _alreadyPaid: boolean,
+      ga4ServerSent: boolean
+    ) => {
+      if (typeof window === "undefined") return;
+      if (isDemo || !bookingRecord) return;
+      if (bookingRecord.paymentStatus !== "paid") return;
+      if (ga4ServerSent) return;
+
+      const ref = (bookingRecord.reference || "").trim();
+      if (!ref) return;
+
+      const storageKey = `lua_ga4_purchase_${ref}`;
+      if (firedPurchaseRef.current.has(ref)) return;
+      try {
+        if (window.localStorage.getItem(storageKey) === "1") return;
+      } catch {
+        // ignore storage access issues
+      }
+
+      firedPurchaseRef.current.add(ref);
+      try {
+        window.localStorage.setItem(storageKey, "1");
+      } catch {
+        // ignore storage access issues
+      }
+
+      const value = Number(bookingRecord.total || 0);
+      const tax = Number(bookingRecord.vat || 0);
+      const payload: Record<string, unknown> = {
+        transaction_id: ref,
+        value,
+        currency: "SAR",
+        tax,
+        payment_type:
+          bookingRecord.paymentGateway ||
+          bookingRecord.paymentMethod ||
+          gateway,
+        ...(bookingRecord.couponCode
+          ? { coupon: bookingRecord.couponCode }
+          : {}),
+        items: [
+          {
+            item_id: bookingRecord.vehicleSlug || "vehicle",
+            item_name: bookingRecord.vehicleName || "Car Rental",
+            item_category: "Car Rental",
+            item_variant: bookingRecord.withChauffeur
+              ? "with_chauffeur"
+              : "self_drive",
+            price: value,
+            quantity: 1,
+          },
+        ],
+      };
+
+      const w = window as GaWindow;
+      if (typeof w.gtag === "function") {
+        w.gtag("event", "purchase", payload);
+      } else if (Array.isArray(w.dataLayer)) {
+        w.dataLayer.push({ ecommerce: null });
+        w.dataLayer.push({
+          event: "purchase",
+          ecommerce: payload,
+        });
+      }
+    },
+    [isDemo, gateway]
+  );
 
   const gwName = GATEWAY_NAMES[gateway]
     ? isEn
@@ -92,6 +169,13 @@ export function PaymentCallbackClient() {
         setVerified(res.verified);
         setBooking(res.booking);
         setMessage(res.message);
+        if (res.verified && res.booking) {
+          trackPurchaseOnce(
+            res.booking,
+            Boolean(res.alreadyPaid),
+            Boolean(res.ga4ServerSent)
+          );
+        }
       } catch (err) {
         setVerified(false);
         setError(
@@ -106,7 +190,7 @@ export function PaymentCallbackClient() {
         setSubmittingDemo(false);
       }
     },
-    [reference, gateway, txId, isEn]
+    [reference, gateway, txId, isEn, trackPurchaseOnce]
   );
 
   useEffect(() => {

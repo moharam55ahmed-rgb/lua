@@ -44,4 +44,9 @@ return [
         'new_contact_delay' => (int) env('RESPOND_IO_NEW_CONTACT_DELAY', 10),
     ],
 
+    'ga4' => [
+        'measurement_id' => env('GA4_MEASUREMENT_ID'),
+        'api_secret' => env('GA4_API_SECRET'),
+    ],
+
 ];

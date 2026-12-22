@@ -463,6 +463,8 @@ export const customerApi = {
     flight_number?: string;
     notes?: string;
     initiate_payment?: boolean;
+    ga_client_id?: string;
+    ga_session_id?: string;
   }): Promise<{ reference: string; booking: BookingRecord }> {
     const token = customerTokenOrThrow();
     return apiRequest("/customer/bookings", {
@@ -503,6 +505,7 @@ export const customerApi = {
   }): Promise<{
     verified: boolean;
     alreadyPaid: boolean;
+    ga4ServerSent?: boolean;
     message: string;
     booking: BookingRecord;
     notificationResults?: {

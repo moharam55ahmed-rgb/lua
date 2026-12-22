@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\Coupon;
+use App\Models\Ga4PurchaseDispatch;
 use App\Models\SiteSetting;
 use App\Models\WhatsappDispatch;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -123,9 +124,14 @@ class PaymentGatewayService
         }
 
         if ($booking->payment_status === 'paid') {
+            $ga4ServerSent = Ga4PurchaseDispatch::where('transaction_id', $booking->reference)
+                ->where('status', 'sent')
+                ->exists();
+
             return [
                 'verified' => true,
                 'alreadyPaid' => true,
+                'ga4ServerSent' => $ga4ServerSent,
                 'message' => 'تم تأكيد الدفع والحجز مسبقاً.',
                 'booking' => $booking,
                 'notificationResults' => null,
@@ -150,6 +156,7 @@ class PaymentGatewayService
                 return [
                     'verified' => true,
                     'alreadyPaid' => false,
+                    'ga4ServerSent' => false,
                     'message' => 'تم تأكيد الدفع بنجاح وتأكيد الحجز تلقائياً.',
                     'booking' => $booking->fresh(),
                     'notificationResults' => $notifResults,
@@ -190,9 +197,14 @@ class PaymentGatewayService
                 $verification['meta']
             );
 
+            $ga4ServerSent = Ga4PurchaseDispatch::where('transaction_id', $booking->reference)
+                ->where('status', 'sent')
+                ->exists();
+
             return [
                 'verified' => true,
                 'alreadyPaid' => false,
+                'ga4ServerSent' => $ga4ServerSent,
                 'message' => 'تم التحقق من الدفع وتأكيد الحجز تلقائياً.',
                 'booking' => $booking->fresh(),
                 'notificationResults' => $notifResults,
@@ -274,6 +286,7 @@ class PaymentGatewayService
         $firstPaidTransition = false;
         $wasConfirmed = false;
         $dispatchToSend = null;
+        $ga4DispatchToSend = null;
 
         DB::transaction(function () use (
             $booking,
@@ -283,7 +296,8 @@ class PaymentGatewayService
             $isDemoSandbox,
             &$firstPaidTransition,
             &$wasConfirmed,
-            &$dispatchToSend
+            &$dispatchToSend,
+            &$ga4DispatchToSend
         ) {
             /** @var Booking $locked */
             $locked = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
@@ -291,13 +305,15 @@ class PaymentGatewayService
             $firstPaidTransition = $locked->payment_status !== 'paid';
             $wasConfirmed = $locked->status === 'confirmed';
 
+            $existingMeta = is_array($locked->payment_meta) ? $locked->payment_meta : [];
+
             $locked->update([
                 'payment_status' => 'paid',
                 'payment_gateway' => $gatewayId,
                 'payment_method' => $gatewayId,
                 'payment_transaction_id' => $transactionId,
                 'paid_at' => $locked->paid_at ?? now(),
-                'payment_meta' => $meta,
+                'payment_meta' => array_merge($existingMeta, $meta),
                 'status' => $locked->status === 'completed' ? 'completed' : 'confirmed',
                 'confirmed_at' => $locked->confirmed_at ?? now(),
                 'abandoned_at' => null,
@@ -324,6 +340,18 @@ class PaymentGatewayService
                 if ($dispatch->wasRecentlyCreated) {
                     $dispatchToSend = $dispatch;
                 }
+
+                $ga4Dispatch = Ga4PurchaseDispatch::firstOrCreate(
+                    ['transaction_id' => $locked->reference],
+                    [
+                        'booking_id' => $locked->id,
+                        'status' => 'pending',
+                    ]
+                );
+
+                if ($ga4Dispatch->wasRecentlyCreated) {
+                    $ga4DispatchToSend = $ga4Dispatch;
+                }
             }
         });
 
@@ -332,7 +360,7 @@ class PaymentGatewayService
             return null;
         }
 
-        // Keep email & WhatsApp Respond.io paths completely independent AFTER commit
+        // Keep email, WhatsApp Respond.io, and GA4 Measurement Protocol paths completely independent AFTER commit
         $emailResult = null;
         if ($firstPaidTransition || ! $wasConfirmed) {
             try {
@@ -370,9 +398,26 @@ class PaymentGatewayService
             ];
         }
 
+        $ga4Result = null;
+        if ($ga4DispatchToSend !== null) {
+            try {
+                $ga4Result = app(Ga4PurchaseService::class)->sendPaidBookingPurchase($fresh, $ga4DispatchToSend);
+            } catch (\Throwable $e) {
+                Log::warning('Paid booking GA4 Measurement Protocol path failed: ' . $e->getMessage(), [
+                    'booking_id' => $fresh->id,
+                ]);
+                $ga4Result = [
+                    'status' => 'failed',
+                    'serverSent' => false,
+                    'detail' => $e->getMessage(),
+                ];
+            }
+        }
+
         return [
             'whatsapp' => $waResult,
             'email' => $emailResult,
+            'ga4' => $ga4Result,
         ];
     }
 
@@ -398,6 +443,7 @@ class PaymentGatewayService
         return [
             'verified' => false,
             'alreadyPaid' => false,
+            'ga4ServerSent' => false,
             'message' => $message,
             'booking' => $booking->fresh(),
             'notificationResults' => null,

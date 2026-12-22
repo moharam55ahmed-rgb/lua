@@ -173,6 +173,8 @@ class CustomerBookingController extends Controller
             'flight_number' => 'nullable|string|max:60',
             'notes' => 'nullable|string|max:2000',
             'initiate_payment' => 'nullable|boolean',
+            'ga_client_id' => 'nullable|string|max:120',
+            'ga_session_id' => 'nullable|string|max:60',
         ]);
 
         $idErr = Booking::validateIdentity($data['id_type'], $data['id_number']);
@@ -292,9 +294,29 @@ class CustomerBookingController extends Controller
         }
 
         if ($existingDraft) {
+            $mergedMeta = is_array($existingDraft->payment_meta) ? $existingDraft->payment_meta : [];
+            if (! empty($data['ga_client_id'])) {
+                $mergedMeta['ga_client_id'] = trim((string) $data['ga_client_id']);
+            }
+            if (! empty($data['ga_session_id'])) {
+                $mergedMeta['ga_session_id'] = trim((string) $data['ga_session_id']);
+            }
+            if (! empty($mergedMeta)) {
+                $bookingFields['payment_meta'] = $mergedMeta;
+            }
             $existingDraft->update($bookingFields);
             $booking = $existingDraft->fresh();
         } else {
+            $initialMeta = [];
+            if (! empty($data['ga_client_id'])) {
+                $initialMeta['ga_client_id'] = trim((string) $data['ga_client_id']);
+            }
+            if (! empty($data['ga_session_id'])) {
+                $initialMeta['ga_session_id'] = trim((string) $data['ga_session_id']);
+            }
+            if (! empty($initialMeta)) {
+                $bookingFields['payment_meta'] = $initialMeta;
+            }
             do {
                 $ref = 'LUA-' . date('Y') . '-' . strtoupper(Str::random(5));
             } while (Booking::where('reference', $ref)->exists());
