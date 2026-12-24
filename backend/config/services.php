@@ -49,4 +49,8 @@ return [
         'api_secret' => env('GA4_API_SECRET'),
     ],
 
+    'moyasar' => [
+        'webhook_secret' => env('MOYASAR_WEBHOOK_SECRET'),
+    ],
+
 ];

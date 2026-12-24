@@ -224,6 +224,61 @@ class PaymentGatewayService
             $this->fail('Unsupported payment gateway webhook.', 422);
         }
 
+        if ($gatewayId === 'moyasar') {
+            $expectedSecret = trim((string) config('services.moyasar.webhook_secret', ''));
+            $incomingSecret = trim((string) ($payload['secret_token'] ?? ''));
+
+            if ($expectedSecret !== '' && ($incomingSecret === '' || ! hash_equals($expectedSecret, $incomingSecret))) {
+                Log::warning('Moyasar webhook rejected: invalid secret_token');
+                $this->fail('Unauthorized webhook signature.', 401);
+            }
+
+            if (strtolower((string) ($payload['type'] ?? '')) === 'webhook_verification') {
+                $webhookId = trim((string) ($payload['data']['webhook_id'] ?? ''));
+                $code = trim((string) ($payload['data']['verification_code'] ?? ''));
+
+                Log::info('[Moyasar Webhook Verification Code]', [
+                    'webhook_id' => $webhookId,
+                    'verification_code' => $code,
+                ]);
+
+                $autoVerified = false;
+                $verifyHttp = null;
+                $gw = $this->getGatewayConfig('moyasar');
+                $sk = trim((string) ($gw['secretKey'] ?? ''));
+
+                if ($sk !== '' && $webhookId !== '' && $code !== '') {
+                    try {
+                        $verifyResp = Http::timeout(15)
+                            ->withBasicAuth($sk, '')
+                            ->post("https://api.moyasar.com/v1/webhooks/{$webhookId}/verify", [
+                                'code' => $code,
+                            ]);
+                        $verifyHttp = $verifyResp->status();
+                        $autoVerified = $verifyResp->successful();
+                        Log::info('Moyasar webhook auto-verify attempted', [
+                            'webhook_id' => $webhookId,
+                            'http_status' => $verifyHttp,
+                            'auto_verified' => $autoVerified,
+                        ]);
+                    } catch (\Throwable $e) {
+                        Log::warning('Moyasar webhook auto-verify failed', [
+                            'webhook_id' => $webhookId,
+                            'error' => $e->getMessage(),
+                        ]);
+                    }
+                }
+
+                return [
+                    'ok' => true,
+                    'type' => 'webhook_verification',
+                    'webhook_id' => $webhookId,
+                    'auto_verified' => $autoVerified,
+                    'http_status' => $verifyHttp,
+                ];
+            }
+        }
+
         [$reference, $txId] = match ($gatewayId) {
             'moyasar' => [
                 $payload['data']['metadata']['booking_reference']
@@ -253,6 +308,12 @@ class PaymentGatewayService
         }
         if (! $booking && $txId) {
             $booking = Booking::where('payment_transaction_id', trim((string) $txId))->first();
+        }
+        if (! $booking && $gatewayId === 'moyasar') {
+            $invoiceId = $payload['data']['invoice_id'] ?? null;
+            if ($invoiceId) {
+                $booking = Booking::where('payment_transaction_id', trim((string) $invoiceId))->first();
+            }
         }
 
         if (! $booking) {
@@ -866,16 +927,42 @@ class PaymentGatewayService
 
         $json = $resp->json() ?? [];
         $status = strtolower((string) ($json['status'] ?? ''));
+        $currency = strtoupper((string) ($json['currency'] ?? 'SAR'));
         $amountHalala = (int) ($json['amount'] ?? 0);
         $expectedHalala = (int) $booking->total * 100;
+        $metaRef = trim((string) ($json['metadata']['booking_reference'] ?? ''));
 
-        if ($resp->successful() && $status === 'paid' && ($expectedHalala === 0 || $amountHalala >= $expectedHalala)) {
+        if ($metaRef !== '' && $metaRef !== $booking->reference) {
+            Log::warning('Moyasar payment reference mismatch', [
+                'booking_reference' => $booking->reference,
+                'meta_reference' => $metaRef,
+                'tx_id' => $txId,
+            ]);
+
+            return [
+                'verified' => false,
+                'transactionId' => $txId,
+                'message' => 'مرجع الحجز في عملية ميسر لا يطابق الحجز المطلوب.',
+                'meta' => [
+                    'gateway' => 'moyasar',
+                    'status' => $status,
+                ],
+            ];
+        }
+
+        if (
+            $resp->successful()
+            && in_array($status, ['paid', 'captured'], true)
+            && $currency === 'SAR'
+            && ($expectedHalala === 0 || $amountHalala >= $expectedHalala)
+        ) {
             return [
                 'verified' => true,
                 'transactionId' => (string) ($json['id'] ?? $txId),
                 'meta' => [
                     'gateway' => 'moyasar',
                     'status' => $status,
+                    'currency' => $currency,
                     'amount' => $amountHalala,
                 ],
             ];
