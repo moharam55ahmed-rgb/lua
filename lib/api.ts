@@ -152,6 +152,23 @@ async function apiRequest<T>(
     }
 
     return json as T;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(
+        "انتهت مهلة الاتصال بالخادم — يرجى المحاولة مرة أخرى.",
+        408
+      );
+    }
+    if (
+      err instanceof Error &&
+      (err.name === "AbortError" || /aborted/i.test(err.message))
+    ) {
+      throw new ApiError(
+        "انتهت مهلة الاتصال بالخادم — يرجى المحاولة مرة أخرى.",
+        408
+      );
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -470,7 +487,7 @@ export const customerApi = {
     return apiRequest("/customer/bookings", {
       method: "POST",
       token,
-      timeoutMs: 12000,
+      timeoutMs: 35000,
       body: JSON.stringify(payload),
     });
   },
@@ -493,7 +510,7 @@ export const customerApi = {
     return apiRequest("/customer/payments/initiate", {
       method: "POST",
       token,
-      timeoutMs: 15000,
+      timeoutMs: 45000,
       body: JSON.stringify(payload),
     });
   },
@@ -518,7 +535,7 @@ export const customerApi = {
     return apiRequest("/customer/payments/verify", {
       method: "POST",
       token,
-      timeoutMs: 15000,
+      timeoutMs: 45000,
       body: JSON.stringify(payload),
     });
   },

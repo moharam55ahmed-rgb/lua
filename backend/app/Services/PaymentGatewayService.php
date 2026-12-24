@@ -7,6 +7,7 @@ use App\Models\Coupon;
 use App\Models\Ga4PurchaseDispatch;
 use App\Models\SiteSetting;
 use App\Models\WhatsappDispatch;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -262,7 +263,7 @@ class PaymentGatewayService
 
                 if ($sk !== '' && $webhookId !== '' && $code !== '') {
                     try {
-                        $verifyResp = Http::timeout(15)
+                        $verifyResp = Http::timeout(25)
                             ->withBasicAuth($sk, '')
                             ->post("https://api.moyasar.com/v1/webhooks/{$webhookId}/verify", [
                                 'code' => $code,
@@ -531,20 +532,28 @@ class PaymentGatewayService
         string $callbackUrl,
         string $origin
     ): array {
-        $resp = Http::timeout(15)
-            ->withBasicAuth($secretKey, '')
-            ->post('https://api.moyasar.com/v1/invoices', [
-                'amount' => max(100, (int) $booking->total * 100),
-                'currency' => 'SAR',
-                'description' => "LUA Car Rental — {$booking->reference}",
-                'callback_url' => $callbackUrl,
-                'success_url' => $callbackUrl,
-                'back_url' => "{$origin}/booking?draft={$booking->id}",
-                'metadata' => [
-                    'booking_reference' => $booking->reference,
-                    'booking_id' => (string) $booking->id,
-                ],
+        try {
+            $resp = Http::timeout(25)
+                ->withBasicAuth($secretKey, '')
+                ->post('https://api.moyasar.com/v1/invoices', [
+                    'amount' => max(100, (int) $booking->total * 100),
+                    'currency' => 'SAR',
+                    'description' => "LUA Car Rental — {$booking->reference}",
+                    'callback_url' => $callbackUrl,
+                    'success_url' => $callbackUrl,
+                    'back_url' => "{$origin}/booking?draft={$booking->id}",
+                    'metadata' => [
+                        'booking_reference' => $booking->reference,
+                        'booking_id' => (string) $booking->id,
+                    ],
+                ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Payment gateway timeout', [
+                'booking_reference' => $booking->reference,
+                'gateway' => 'moyasar',
             ]);
+            $this->fail('استغرقت بوابة الدفع وقتاً طويلاً للاستجابة — يرجى المحاولة مرة أخرى.', 504);
+        }
 
         $json = $resp->json() ?? [];
         if (! $resp->successful() || empty($json['url'])) {
@@ -673,48 +682,56 @@ class PaymentGatewayService
             ];
         })->values()->all();
 
-        $resp = Http::timeout(15)
-            ->withToken($secretKey)
-            ->post('https://api.tabby.ai/api/v2/checkout', [
-                'payment' => [
-                    'amount' => number_format($total, 2, '.', ''),
-                    'currency' => 'SAR',
-                    'description' => "LUA Booking {$booking->reference}",
-                    'buyer' => $buyer,
-                    'shipping_address' => [
-                        'city' => $city,
-                        'address' => $address,
-                        'zip' => '11564',
+        try {
+            $resp = Http::timeout(25)
+                ->withToken($secretKey)
+                ->post('https://api.tabby.ai/api/v2/checkout', [
+                    'payment' => [
+                        'amount' => number_format($total, 2, '.', ''),
+                        'currency' => 'SAR',
+                        'description' => "LUA Booking {$booking->reference}",
+                        'buyer' => $buyer,
+                        'shipping_address' => [
+                            'city' => $city,
+                            'address' => $address,
+                            'zip' => '11564',
+                        ],
+                        'order' => [
+                            'tax_amount' => number_format($tax, 2, '.', ''),
+                            'shipping_amount' => '0.00',
+                            'discount_amount' => number_format($discount, 2, '.', ''),
+                            'reference_id' => $booking->reference,
+                            'items' => [[
+                                'reference_id' => (string) ($booking->vehicle_slug ?: 'vehicle'),
+                                'title' => (string) ($booking->vehicle_name ?: 'Car Rental'),
+                                'description' => "LUA Car Rental — {$booking->reference}",
+                                'quantity' => 1,
+                                'unit_price' => number_format($unitPrice, 2, '.', ''),
+                                'category' => 'Car Rental',
+                            ]],
+                        ],
+                        'buyer_history' => $buyerHistory,
+                        'order_history' => $orderHistory,
+                        'meta' => [
+                            'booking_reference' => $booking->reference,
+                            'booking_id' => (string) $booking->id,
+                        ],
                     ],
-                    'order' => [
-                        'tax_amount' => number_format($tax, 2, '.', ''),
-                        'shipping_amount' => '0.00',
-                        'discount_amount' => number_format($discount, 2, '.', ''),
-                        'reference_id' => $booking->reference,
-                        'items' => [[
-                            'reference_id' => (string) ($booking->vehicle_slug ?: 'vehicle'),
-                            'title' => (string) ($booking->vehicle_name ?: 'Car Rental'),
-                            'description' => "LUA Car Rental — {$booking->reference}",
-                            'quantity' => 1,
-                            'unit_price' => number_format($unitPrice, 2, '.', ''),
-                            'category' => 'Car Rental',
-                        ]],
+                    'lang' => 'ar',
+                    'merchant_code' => $merchantCode ?: 'default',
+                    'merchant_urls' => [
+                        'success' => $callbackUrl,
+                        'cancel' => "{$callbackUrl}&status=cancelled",
+                        'failure' => "{$callbackUrl}&status=failed",
                     ],
-                    'buyer_history' => $buyerHistory,
-                    'order_history' => $orderHistory,
-                    'meta' => [
-                        'booking_reference' => $booking->reference,
-                        'booking_id' => (string) $booking->id,
-                    ],
-                ],
-                'lang' => 'ar',
-                'merchant_code' => $merchantCode ?: 'default',
-                'merchant_urls' => [
-                    'success' => $callbackUrl,
-                    'cancel' => "{$callbackUrl}&status=cancelled",
-                    'failure' => "{$callbackUrl}&status=failed",
-                ],
+                ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Payment gateway timeout', [
+                'booking_reference' => $booking->reference,
+                'gateway' => 'tabby',
             ]);
+            $this->fail('استغرقت بوابة الدفع وقتاً طويلاً للاستجابة — يرجى المحاولة مرة أخرى.', 504);
+        }
 
         $json = $resp->json() ?? [];
         $sessionStatus = strtolower((string) ($json['status'] ?? ''));
@@ -842,9 +859,17 @@ class PaymentGatewayService
             ],
         ];
 
-        $resp = Http::timeout(15)
-            ->withToken($secretKey)
-            ->post("{$base}/checkout", $payload);
+        try {
+            $resp = Http::timeout(25)
+                ->withToken($secretKey)
+                ->post("{$base}/checkout", $payload);
+        } catch (ConnectionException $e) {
+            Log::warning('Payment gateway timeout', [
+                'booking_reference' => $booking->reference,
+                'gateway' => 'tamara',
+            ]);
+            $this->fail('استغرقت بوابة الدفع وقتاً طويلاً للاستجابة — يرجى المحاولة مرة أخرى.', 504);
+        }
 
         $json = $resp->json() ?? [];
         if (! $resp->successful() || empty($json['checkout_url'])) {
@@ -884,29 +909,37 @@ class PaymentGatewayService
         string $callbackUrl,
         string $webhookUrl
     ): array {
-        $resp = Http::timeout(15)
-            ->withToken($secretKey)
-            ->post('https://api.tap.company/v2/charges', [
-                'amount' => (float) $booking->total,
-                'currency' => 'SAR',
-                'customer_initiated' => true,
-                'threeDSecure' => true,
-                'description' => "LUA Booking {$booking->reference}",
-                'reference' => [
-                    'order' => $booking->reference,
-                ],
-                'customer' => [
-                    'first_name' => $booking->customer_name,
-                    'email' => $booking->customer_email ?: 'customer@luacar.sa',
-                    'phone' => [
-                        'country_code' => '966',
-                        'number' => Coupon::normalizePhone($booking->customer_phone) ?: '500000000',
+        try {
+            $resp = Http::timeout(25)
+                ->withToken($secretKey)
+                ->post('https://api.tap.company/v2/charges', [
+                    'amount' => (float) $booking->total,
+                    'currency' => 'SAR',
+                    'customer_initiated' => true,
+                    'threeDSecure' => true,
+                    'description' => "LUA Booking {$booking->reference}",
+                    'reference' => [
+                        'order' => $booking->reference,
                     ],
-                ],
-                'source' => ['id' => 'src_all'],
-                'redirect' => ['url' => $callbackUrl],
-                'post' => ['url' => $webhookUrl],
+                    'customer' => [
+                        'first_name' => $booking->customer_name,
+                        'email' => $booking->customer_email ?: 'customer@luacar.sa',
+                        'phone' => [
+                            'country_code' => '966',
+                            'number' => Coupon::normalizePhone($booking->customer_phone) ?: '500000000',
+                        ],
+                    ],
+                    'source' => ['id' => 'src_all'],
+                    'redirect' => ['url' => $callbackUrl],
+                    'post' => ['url' => $webhookUrl],
+                ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Payment gateway timeout', [
+                'booking_reference' => $booking->reference,
+                'gateway' => 'tap',
             ]);
+            $this->fail('استغرقت بوابة الدفع وقتاً طويلاً للاستجابة — يرجى المحاولة مرة أخرى.', 504);
+        }
 
         $json = $resp->json() ?? [];
         $txUrl = $json['transaction']['url'] ?? null;
@@ -929,12 +962,12 @@ class PaymentGatewayService
 
     private function verifyMoyasar(Booking $booking, string $secretKey, string $txId): array
     {
-        $resp = Http::timeout(15)
+        $resp = Http::timeout(25)
             ->withBasicAuth($secretKey, '')
             ->get("https://api.moyasar.com/v1/payments/{$txId}");
 
         if (! $resp->successful()) {
-            $resp = Http::timeout(15)
+            $resp = Http::timeout(25)
                 ->withBasicAuth($secretKey, '')
                 ->get("https://api.moyasar.com/v1/invoices/{$txId}");
         }
@@ -992,7 +1025,7 @@ class PaymentGatewayService
 
     private function verifyTabby(Booking $booking, string $secretKey, string $txId): array
     {
-        $resp = Http::timeout(15)
+        $resp = Http::timeout(25)
             ->withToken($secretKey)
             ->get("https://api.tabby.ai/api/v2/payments/{$txId}");
 
@@ -1053,7 +1086,7 @@ class PaymentGatewayService
         if ($status === 'AUTHORIZED') {
             $captured = false;
             try {
-                $captureResp = Http::timeout(15)
+                $captureResp = Http::timeout(25)
                     ->withToken($secretKey)
                     ->post("https://api.tabby.ai/api/v2/payments/{$txId}/captures", [
                         'amount' => number_format($expectedAmount, 2, '.', ''),
@@ -1079,7 +1112,7 @@ class PaymentGatewayService
             }
 
             if (! $captured) {
-                $recheck = Http::timeout(15)
+                $recheck = Http::timeout(25)
                     ->withToken($secretKey)
                     ->get("https://api.tabby.ai/api/v2/payments/{$txId}");
                 if ($recheck->successful()) {
@@ -1140,7 +1173,7 @@ class PaymentGatewayService
     private function verifyTamara(Booking $booking, string $secretKey, string $mode, string $txId): array
     {
         $base = $mode === 'live' ? 'https://api.tamara.co' : 'https://api-sandbox.tamara.co';
-        $resp = Http::timeout(15)
+        $resp = Http::timeout(25)
             ->withToken($secretKey)
             ->get("{$base}/orders/{$txId}");
 
@@ -1148,7 +1181,7 @@ class PaymentGatewayService
         $status = strtolower((string) ($json['status'] ?? ''));
 
         if ($resp->successful() && $status === 'approved') {
-            $authResp = Http::timeout(15)
+            $authResp = Http::timeout(25)
                 ->withToken($secretKey)
                 ->post("{$base}/orders/{$txId}/authorise");
             if ($authResp->successful()) {
@@ -1177,7 +1210,7 @@ class PaymentGatewayService
 
     private function verifyTap(string $secretKey, string $txId): array
     {
-        $resp = Http::timeout(15)
+        $resp = Http::timeout(25)
             ->withToken($secretKey)
             ->get("https://api.tap.company/v2/charges/{$txId}");
 

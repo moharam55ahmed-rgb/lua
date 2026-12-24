@@ -295,7 +295,9 @@ export function BookingFlow() {
   const [selectedAddons, setSelectedAddons] = useState<string[]>(
     initialChauffeur ? ["chauffeur"] : []
   );
-  const [paymentMethod, setPaymentMethod] = useState<PaymentId>("tabby");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentId>(
+    () => livePaymentOptions[0]?.id ?? "moyasar"
+  );
 
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<CouponRecord | null>(null);
@@ -449,6 +451,15 @@ export function BookingFlow() {
     livePaymentOptions.find((p) => p.id === paymentMethod) ??
     livePaymentOptions[0] ??
     PAYMENT_OPTIONS[0];
+
+  useEffect(() => {
+    if (
+      livePaymentOptions.length > 0 &&
+      !livePaymentOptions.some((o) => o.id === paymentMethod)
+    ) {
+      setPaymentMethod(livePaymentOptions[0].id);
+    }
+  }, [livePaymentOptions, paymentMethod]);
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -813,8 +824,9 @@ export function BookingFlow() {
       return;
     }
 
+    const effectivePaymentMethod = selectedPayment.id;
     const isGatewayPayment = ["moyasar", "tabby", "tamara", "tap"].includes(
-      paymentMethod
+      effectivePaymentMethod
     );
     setSubmitting(true);
 
@@ -849,7 +861,7 @@ export function BookingFlow() {
         days,
         with_chauffeur: hasChauffeur,
         addons: addonPayloads,
-        payment_method: paymentMethod,
+        payment_method: effectivePaymentMethod,
         subtotal,
         coupon_code: appliedCoupon && discountAmount > 0 ? appliedCoupon.code : null,
         discount_amount: discountAmount,
@@ -877,9 +889,11 @@ export function BookingFlow() {
       if (isGatewayPayment) {
         const init = await customerApi.initiatePayment({
           reference: res.reference,
-          gateway: paymentMethod,
+          gateway: effectivePaymentMethod,
           frontend_origin: window.location.origin,
-          ...(isTabbyQa && paymentMethod === "tabby" ? { tabby_qa: true } : {}),
+          ...(isTabbyQa && effectivePaymentMethod === "tabby"
+            ? { tabby_qa: true }
+            : {}),
         });
         window.location.href = init.checkoutUrl;
         return;
@@ -2167,7 +2181,7 @@ export function BookingFlow() {
                   {isEn ? "Payment" : "طريقة الدفع"}
                 </dt>
                 <dd className="font-semibold text-[#823690] text-end">
-                  {selectedPayment.badge}
+                  {isEn ? selectedPayment.labelEn : selectedPayment.label}
                 </dd>
               </div>
             </dl>
