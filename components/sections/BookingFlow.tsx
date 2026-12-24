@@ -241,8 +241,14 @@ export function BookingFlow() {
     return src.filter((a) => a.enabled);
   }, [bookingPricing]);
 
+  const isTabbyQa = params.get("tabby_qa") === "1";
+
   const livePaymentOptions = useMemo(() => {
-    const enabled = (payments ?? []).filter((g) => g.enabled && g.id !== "tap");
+    const enabled = (payments ?? []).filter(
+      (g) =>
+        (g.enabled && g.id !== "tap") ||
+        (isTabbyQa && g.id === "tabby" && g.mode === "sandbox")
+    );
     if (enabled.length === 0) return PAYMENT_OPTIONS;
     return enabled.map((g) => {
       const fallback = PAYMENT_OPTIONS.find((p) => p.id === g.id);
@@ -255,7 +261,7 @@ export function BookingFlow() {
         badge: g.badge || fallback?.badge || g.id,
       };
     });
-  }, [payments]);
+  }, [payments, isTabbyQa]);
 
   const initialCity =
     cities.find((c) => c.name === params.get("city"))?.name ??
@@ -873,6 +879,7 @@ export function BookingFlow() {
           reference: res.reference,
           gateway: paymentMethod,
           frontend_origin: window.location.origin,
+          ...(isTabbyQa && paymentMethod === "tabby" ? { tabby_qa: true } : {}),
         });
         window.location.href = init.checkoutUrl;
         return;

@@ -480,6 +480,7 @@ export const customerApi = {
     booking_id?: number;
     gateway: string;
     frontend_origin?: string;
+    tabby_qa?: boolean;
   }): Promise<{
     mode: "demo_sandbox" | "gateway";
     checkoutUrl: string;

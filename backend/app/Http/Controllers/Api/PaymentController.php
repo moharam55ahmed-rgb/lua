@@ -22,6 +22,7 @@ class PaymentController extends Controller
             'booking_id' => 'nullable|integer',
             'gateway' => ['required', 'string', Rule::in(PaymentGatewayService::SUPPORTED_GATEWAYS)],
             'frontend_origin' => 'nullable|string|max:255',
+            'tabby_qa' => 'nullable|boolean',
         ]);
 
         $booking = $this->findCustomerBooking(
@@ -35,7 +36,12 @@ class PaymentController extends Controller
             $origin = $request->header('Origin') ?: 'http://localhost:3000';
         }
 
-        $result = $service->initiateCheckout($booking, $data['gateway'], $origin);
+        $result = $service->initiateCheckout(
+            $booking,
+            $data['gateway'],
+            $origin,
+            $request->boolean('tabby_qa')
+        );
 
         return response()->json([
             'mode' => $result['mode'],

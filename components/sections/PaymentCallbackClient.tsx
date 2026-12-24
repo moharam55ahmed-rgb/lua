@@ -198,16 +198,28 @@ export function PaymentCallbackClient() {
     if (callbackStatus === "cancelled" || callbackStatus === "failed") {
       setVerified(false);
       setLoading(false);
-      setMessage(
-        isEn
-          ? "Payment was cancelled or declined. Your booking draft is saved and ready to resume."
-          : "تم إلغاء عملية الدفع أو رفضها — تم حفظ بيانات حجزك كطلب غير مكتمل ويمكنك استكماله في أي وقت."
-      );
+      if (gateway === "tabby") {
+        setMessage(
+          callbackStatus === "cancelled"
+            ? isEn
+              ? "You aborted the payment. Please retry or choose another payment method."
+              : "لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى."
+            : isEn
+            ? "Sorry, Tabby is unable to approve this purchase. Please use an alternative payment method for your order."
+            : "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى."
+        );
+      } else {
+        setMessage(
+          isEn
+            ? "Payment was cancelled or declined. Your booking draft is saved and ready to resume."
+            : "تم إلغاء عملية الدفع أو رفضها — تم حفظ بيانات حجزك كطلب غير مكتمل ويمكنك استكماله في أي وقت."
+        );
+      }
       void runVerification();
       return;
     }
     void runVerification();
-  }, [isDemo, callbackStatus, runVerification, isEn]);
+  }, [isDemo, callbackStatus, gateway, runVerification, isEn]);
 
   const handleRetryPayment = async () => {
     if (!reference) return;
@@ -396,17 +408,45 @@ export function PaymentCallbackClient() {
 
             <div className="space-y-2">
               <span className="inline-block px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-800 text-xs font-bold">
-                {isEn ? "Payment Incomplete" : "لم يكتمل الدفع — محفوظ كمسودة"}
+                {callbackStatus === "cancelled"
+                  ? isEn
+                    ? "Payment Cancelled"
+                    : "تم إلغاء عملية الدفع"
+                  : callbackStatus === "failed" && gateway === "tabby"
+                  ? isEn
+                    ? "Payment Declined"
+                    : "تعذّر اعتماد الدفع"
+                  : isEn
+                  ? "Payment Incomplete"
+                  : "لم يكتمل الدفع — محفوظ كمسودة"}
               </span>
               <h2 className="text-xl font-extrabold text-[#321537]">
-                {isEn ? "Payment Not Completed" : "لم تكتمل عملية الدفع"}
+                {callbackStatus === "cancelled"
+                  ? isEn
+                    ? "Payment Cancelled"
+                    : "تم إلغاء عملية الدفع"
+                  : callbackStatus === "failed" && gateway === "tabby"
+                  ? isEn
+                    ? "Payment Declined"
+                    : "تعذّر اعتماد الدفع"
+                  : isEn
+                  ? "Payment Not Completed"
+                  : "لم تكتمل عملية الدفع"}
               </h2>
               <p className="text-sm text-[#6c5c71]">
-                {error ||
-                  message ||
-                  (isEn
-                    ? "Your booking details are safely preserved under Incomplete Bookings so you can pay anytime."
-                    : "تم حفظ كافة بيانات حجزك في حسابك تحت قسم (غير مكتملة) ويمكنك إعادة محاولة الدفع الآن.")}
+                {callbackStatus === "cancelled" && gateway === "tabby"
+                  ? isEn
+                    ? "You aborted the payment. Please retry or choose another payment method."
+                    : "لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى."
+                  : callbackStatus === "failed" && gateway === "tabby"
+                  ? isEn
+                    ? "Sorry, Tabby is unable to approve this purchase. Please use an alternative payment method for your order."
+                    : "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى."
+                  : error ||
+                    message ||
+                    (isEn
+                      ? "Your booking details are safely preserved under Incomplete Bookings so you can pay anytime."
+                      : "تم حفظ كافة بيانات حجزك في حسابك تحت قسم (غير مكتملة) ويمكنك إعادة محاولة الدفع الآن.")}
               </p>
             </div>
 
@@ -421,6 +461,12 @@ export function PaymentCallbackClient() {
                   <span>{isEn ? "Retry Payment" : "إعادة محاولة الدفع"}</span>
                 </button>
               )}
+              <Link
+                href="/booking"
+                className="px-5 py-3 rounded-xl border border-[#823690]/25 bg-[#faf8fc] text-xs font-bold text-[#321537] hover:border-[#823690]"
+              >
+                {isEn ? "Choose Another Payment Method" : "تغيير طريقة الدفع"}
+              </Link>
               <Link
                 href="/account"
                 className="px-5 py-3 rounded-xl border border-[#321537]/15 text-xs font-bold text-[#321537] hover:bg-[#faf8fc]"

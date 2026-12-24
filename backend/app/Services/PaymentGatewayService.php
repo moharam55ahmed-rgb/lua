@@ -56,14 +56,23 @@ class PaymentGatewayService
     public function initiateCheckout(
         Booking $booking,
         string $gatewayId,
-        string $frontendOrigin
+        string $frontendOrigin,
+        bool $allowTabbySandboxQa = false
     ): array {
         if (! in_array($gatewayId, self::SUPPORTED_GATEWAYS, true)) {
             $this->fail('بوابة الدفع المختارة غير مدعومة.', 422);
         }
 
         $gw = $this->getGatewayConfig($gatewayId);
-        if ($gw && array_key_exists('enabled', $gw) && ! (bool) $gw['enabled']) {
+        $isTabbySandbox = $gatewayId === 'tabby' && (($gw['mode'] ?? '') === 'sandbox');
+        $emailLower = strtolower(trim((string) $booking->customer_email));
+        $isTabbyTestEmail = in_array($emailLower, ['otp.success@tabby.ai', 'otp.rejected@tabby.ai'], true);
+        if (
+            $gw
+            && array_key_exists('enabled', $gw)
+            && ! (bool) $gw['enabled']
+            && ! ($isTabbySandbox && ($allowTabbySandboxQa || $isTabbyTestEmail))
+        ) {
             $this->fail('بوابة الدفع المختارة معطلة حالياً من لوحة التحكم.', 422);
         }
 
@@ -190,11 +199,15 @@ class PaymentGatewayService
         };
 
         if ($verification['verified']) {
+            $verifiedMeta = array_merge(
+                is_array($verification['meta'] ?? null) ? $verification['meta'] : [],
+                ['mode' => $mode]
+            );
             $notifResults = $this->markBookingPaidAndConfirmed(
                 $booking,
                 $gatewayId,
                 $verification['transactionId'] ?: $txId,
-                $verification['meta']
+                $verifiedMeta
             );
 
             $ga4ServerSent = Ga4PurchaseDispatch::where('transaction_id', $booking->reference)
@@ -344,6 +357,7 @@ class PaymentGatewayService
         array $meta
     ): ?array {
         $isDemoSandbox = ($meta['mode'] ?? null) === 'demo_sandbox';
+        $isSandboxPayment = $isDemoSandbox || (($meta['mode'] ?? null) === 'sandbox');
         $firstPaidTransition = false;
         $wasConfirmed = false;
         $dispatchToSend = null;
@@ -354,7 +368,7 @@ class PaymentGatewayService
             $gatewayId,
             $transactionId,
             $meta,
-            $isDemoSandbox,
+            $isSandboxPayment,
             &$firstPaidTransition,
             &$wasConfirmed,
             &$dispatchToSend,
@@ -381,7 +395,7 @@ class PaymentGatewayService
                 'handover_status' => $locked->handover_status ?: 'pending',
             ]);
 
-            if ($firstPaidTransition && ! $isDemoSandbox) {
+            if ($firstPaidTransition && ! $isSandboxPayment) {
                 $templateName = trim((string) config('services.respond_io.template_name', 'lua_booking_confirmed_ar'))
                     ?: 'lua_booking_confirmed_ar';
                 $idempotencyKey = "booking:{$locked->id}:{$templateName}";
@@ -451,11 +465,11 @@ class PaymentGatewayService
                     'detail' => $e->getMessage(),
                 ];
             }
-        } elseif ($isDemoSandbox) {
+        } elseif ($isSandboxPayment) {
             $waResult = [
-                'status' => 'skipped_demo',
+                'status' => $isDemoSandbox ? 'skipped_demo' : 'skipped_sandbox',
                 'provider' => 'respond_io',
-                'detail' => 'تم تخطي إرسال قالب واتساب الرسمي لوضع التجربة (Demo Sandbox).',
+                'detail' => 'تم تخطي إرسال قالب واتساب الرسمي لوضع التجربة (Sandbox).',
             ];
         }
 
