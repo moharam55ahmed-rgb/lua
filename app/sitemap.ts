@@ -1,8 +1,11 @@
 import type { MetadataRoute } from "next";
 import { VEHICLES } from "@/data/vehicles";
-import { API_BASE_URL } from "@/lib/api";
-import { getServerSeoData } from "@/lib/seo";
+import { SITE } from "@/data/site";
+import { getServerBootstrap } from "@/lib/serverBootstrap";
+import { getServerSeoData, mergeSeoSettings } from "@/lib/seo";
 import type { SeoPageKey, Vehicle } from "@/types";
+
+export const dynamic = "force-dynamic";
 
 const PAGE_ROUTES: Array<{ key: SeoPageKey; path: string; freq: "weekly" | "monthly"; priority: number }> = [
   { key: "home", path: "", freq: "weekly", priority: 1.0 },
@@ -17,32 +20,26 @@ const PAGE_ROUTES: Array<{ key: SeoPageKey; path: string; freq: "weekly" | "mont
   { key: "terms", path: "/terms", freq: "monthly", priority: 0.4 },
 ];
 
-async function getLiveVehicles(): Promise<Vehicle[]> {
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
-    const res = await fetch(`${API_BASE_URL}/vehicles`, {
-      signal: controller.signal,
-      next: { revalidate: 60 },
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const json = (await res.json()) as { vehicles?: Vehicle[] };
-      if (Array.isArray(json.vehicles) && json.vehicles.length > 0) {
-        return json.vehicles;
-      }
-    }
-  } catch {
-    // static fallback
-  }
-  return VEHICLES;
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ seo, siteUrl }, vehicles] = await Promise.all([
-    getServerSeoData(),
-    getLiveVehicles(),
-  ]);
+  const bootstrap = await getServerBootstrap();
+
+  let seo;
+  let siteUrl: string;
+  let vehicles: Vehicle[];
+
+  if (bootstrap) {
+    seo = mergeSeoSettings(bootstrap.seo);
+    siteUrl = seo.global.siteUrl || bootstrap.site?.url || SITE.url;
+    vehicles =
+      Array.isArray(bootstrap.vehicles) && bootstrap.vehicles.length > 0
+        ? bootstrap.vehicles
+        : VEHICLES;
+  } else {
+    const fallback = await getServerSeoData();
+    seo = fallback.seo;
+    siteUrl = fallback.siteUrl;
+    vehicles = VEHICLES;
+  }
 
   const baseUrl = siteUrl.replace(/\/$/, "");
   const now = new Date();

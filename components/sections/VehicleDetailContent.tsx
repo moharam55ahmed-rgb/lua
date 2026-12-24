@@ -70,6 +70,34 @@ export function VehicleDetailContent({
   const vehicle = liveVehicle ?? fetched.vehicle ?? initialVehicle;
 
   useEffect(() => {
+    if (!vehicle) return;
+    const vSeo = vehicle.seo;
+    const customTitle = isEn
+      ? vSeo?.metaTitleEn?.trim() || vSeo?.metaTitleAr?.trim() || ""
+      : vSeo?.metaTitleAr?.trim() || "";
+    const siteLabel = isEn ? site.englishName : site.name;
+    const nextTitle = customTitle
+      ? customTitle.includes("|") ||
+        customTitle.includes("لوا") ||
+        /lua/i.test(customTitle)
+        ? customTitle
+        : `${customTitle} | ${siteLabel}`
+      : `${vehicle.name} — ${getCategoryLabel(vehicle.category, locale)} | ${siteLabel}`;
+    document.title = nextTitle;
+
+    const nextDesc =
+      (isEn
+        ? vSeo?.metaDescriptionEn?.trim() || vSeo?.metaDescriptionAr?.trim()
+        : vSeo?.metaDescriptionAr?.trim()) || "";
+    if (nextDesc) {
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute("content", nextDesc);
+      }
+    }
+  }, [vehicle, isEn, locale, site.name, site.englishName]);
+
+  useEffect(() => {
     if (liveVehicle || initialVehicle || fetched.tried) return;
     let active = true;
     fetchVehicle(slug)

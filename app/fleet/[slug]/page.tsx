@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
-import {
-  VEHICLES,
-  getRelatedVehicles,
-  getVehicleBySlug,
-} from "@/data/vehicles";
-import { API_BASE_URL } from "@/lib/api";
-import { getServerSeoData } from "@/lib/seo";
+import { getRelatedVehicles, getVehicleBySlug } from "@/data/vehicles";
+import { SITE } from "@/data/site";
+import { getServerBootstrap, getServerVehicle } from "@/lib/serverBootstrap";
+import { getServerSeoData, mergeSeoSettings } from "@/lib/seo";
 import { CATEGORY_LABELS } from "@/lib/utils";
 import { VehicleDetailContent } from "@/components/sections/VehicleDetailContent";
 import type { Vehicle } from "@/types";
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return VEHICLES.map((v) => ({ slug: v.slug }));
-}
-
 async function resolveServerVehicle(slug: string): Promise<{
   vehicle: Vehicle | null;
   related: Vehicle[];
 }> {
+  // Always read live database FIRST so Admin Dashboard edits (including SEO) take priority
+  const live = await getServerVehicle(slug);
+  if (live.vehicle) {
+    return live;
+  }
+
+  // Fallback to built-in seed only if the backend is unreachable or vehicle is missing
   const staticMatch = getVehicleBySlug(slug);
   if (staticMatch) {
     return {
@@ -32,53 +33,50 @@ async function resolveServerVehicle(slug: string): Promise<{
     };
   }
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${API_BASE_URL}/vehicles/${encodeURIComponent(slug)}`, {
-      signal: controller.signal,
-      cache: "no-store",
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const json = (await res.json()) as {
-        vehicle?: Vehicle;
-        related?: Vehicle[];
-      };
-      if (json.vehicle) {
-        return {
-          vehicle: json.vehicle,
-          related: json.related ?? [],
-        };
-      }
-    }
-  } catch {
-    // Fallback to client-side resolution via SiteDataProvider
-  }
-
   return { vehicle: null, related: [] };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const [{ vehicle }, { seo, siteUrl }] = await Promise.all([
+  const [{ vehicle }, bootstrap] = await Promise.all([
     resolveServerVehicle(slug),
-    getServerSeoData(),
+    getServerBootstrap(),
   ]);
 
+  const seoData = bootstrap
+    ? {
+        seo: mergeSeoSettings(bootstrap.seo),
+        siteName: bootstrap.site?.name || SITE.name,
+        siteUrl:
+          mergeSeoSettings(bootstrap.seo).global.siteUrl ||
+          bootstrap.site?.url ||
+          SITE.url,
+      }
+    : await getServerSeoData();
+
+  const { seo, siteName, siteUrl } = seoData;
+
   if (!vehicle) {
-    return { title: "تفاصيل السيارة | لوا لتأجير السيارات" };
+    return { title: `تفاصيل السيارة | ${siteName}` };
   }
 
   const vSeo = vehicle.seo;
-  const title =
-    vSeo?.metaTitleAr || `${vehicle.name} — ${CATEGORY_LABELS[vehicle.category]}`;
+  const customTitle = vSeo?.metaTitleAr?.trim() || "";
+  const rawTitle =
+    customTitle || `${vehicle.name} — ${CATEGORY_LABELS[vehicle.category]}`;
+  const isAbsoluteTitle =
+    customTitle !== "" &&
+    (customTitle.includes("|") ||
+      customTitle.includes("لوا") ||
+      /lua/i.test(customTitle));
+
   const description =
-    vSeo?.metaDescriptionAr ||
-    `${vehicle.tagline} استأجر ${vehicle.name} من لوا لتأجير السيارات ابتداءً من ${vehicle.pricePerDay} ر.س يوميًا.`;
-  const ogImage = vSeo?.ogImage || vehicle.image;
+    vSeo?.metaDescriptionAr?.trim() ||
+    `${vehicle.tagline} استأجر ${vehicle.name} من ${siteName} ابتداءً من ${vehicle.pricePerDay} ر.س يوميًا.`;
+  const ogImage = vSeo?.ogImage?.trim() || vehicle.image;
   const canonical =
-    vSeo?.canonicalUrl || `${siteUrl.replace(/\/$/, "")}/fleet/${vehicle.slug}`;
+    vSeo?.canonicalUrl?.trim() ||
+    `${siteUrl.replace(/\/$/, "")}/fleet/${vehicle.slug}`;
   const allowIndex = seo.global.allowIndexing && !vSeo?.noIndex;
   const keywords = vSeo?.keywords
     ? vSeo.keywords
@@ -88,15 +86,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : undefined;
 
   return {
-    title,
+    title: isAbsoluteTitle ? { absolute: rawTitle } : rawTitle,
     description,
     keywords,
     alternates: { canonical },
     openGraph: {
-      title: `${vehicle.name} | لوا لتأجير السيارات`,
+      title: rawTitle,
       description,
       url: canonical,
       images: [{ url: ogImage, width: 1536, height: 1024, alt: vehicle.alt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: rawTitle,
+      description,
+      images: [ogImage],
     },
     robots: {
       index: allowIndex,
