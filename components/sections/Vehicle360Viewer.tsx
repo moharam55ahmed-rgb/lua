@@ -29,6 +29,8 @@ interface Vehicle360ViewerProps {
   frames360?: string[];
   showcase360?: VehicleShowcase360;
   features?: string[];
+  overridePhoto?: { src: string; caption: string; alt?: string } | null;
+  overrideKey?: string | null;
 }
 
 type ViewerMode = "exterior" | "video" | "interior" | "gallery";
@@ -271,6 +273,8 @@ export function Vehicle360Viewer({
   studioAlt,
   gallery,
   showcase360,
+  overridePhoto,
+  overrideKey,
 }: Vehicle360ViewerProps) {
   const { isEn } = useLanguage();
   const sketchfabUid = showcase360?.sketchfabUid;
@@ -286,6 +290,7 @@ export function Vehicle360Viewer({
 
   const [mode, setMode] = useState<ViewerMode>(defaultMode);
   const [galleryIndex, setGalleryIndex] = useState(0);
+  const [showingOverride, setShowingOverride] = useState(false);
   const galleryDragRef = useRef<{ active: boolean; startX: number }>({
     active: false,
     startX: 0,
@@ -295,6 +300,15 @@ export function Vehicle360Viewer({
   useEffect(() => {
     setMode(defaultMode);
   }, [defaultMode, sketchfabUid, showcase360?.videoUrl]);
+
+  useEffect(() => {
+    if (overrideKey && overridePhoto?.src) {
+      setShowingOverride(true);
+      setMode("gallery");
+    } else {
+      setShowingOverride(false);
+    }
+  }, [overrideKey, overridePhoto?.src]);
 
   // Lazy-init & Interactive 3D Viewer API state
   const stageRef = useRef<HTMLDivElement>(null);
@@ -342,13 +356,22 @@ export function Vehicle360Viewer({
   } | null>(null);
 
   const hasInterior = Boolean(showcase360?.interior);
-  const currentGallery = gallery[galleryIndex] ??
+  const baseGallery = gallery[galleryIndex] ??
     gallery[0] ?? {
       src: studioImage,
       alt: studioAlt,
       caption: vehicleName,
       kind: "studio" as const,
     };
+  const currentGallery =
+    showingOverride && overridePhoto?.src
+      ? {
+          src: overridePhoto.src,
+          alt: overridePhoto.alt || vehicleName,
+          caption: overridePhoto.caption,
+          kind: "studio" as const,
+        }
+      : baseGallery;
   const currentAmbient =
     AMBIENT_MOODS.find((m) => m.id === ambientMood) ?? AMBIENT_MOODS[0];
 
@@ -650,6 +673,7 @@ export function Vehicle360Viewer({
   // Horizontal drag / swipe rotation across multi-angle gallery photos
   const stepGalleryAngle = (delta: number) => {
     if (gallery.length <= 1) return;
+    setShowingOverride(false);
     setGalleryIndex((i) => (i + delta + gallery.length) % gallery.length);
   };
 
@@ -1323,6 +1347,7 @@ export function Vehicle360Viewer({
                       setMode("interior");
                     }
                   } else {
+                    setShowingOverride(false);
                     setGalleryIndex(idx);
                     setMode("gallery");
                   }

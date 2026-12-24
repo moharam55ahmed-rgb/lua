@@ -85,7 +85,9 @@ export function VehiclesPanel({
         features: v.features,
         features_en: record.en.features,
         gallery: record.rawGallery,
+        colors: v.colors ?? [],
         showcase360: v.showcase360,
+        seo: v.seo ?? null,
       });
       onUpdated(updated);
       onNotify(`تم تحديث حالة توفر ${v.name}.`);

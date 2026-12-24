@@ -118,6 +118,7 @@ class AdminVehicleController extends Controller
             'features' => 'nullable|array',
             'features_en' => 'nullable|array',
             'gallery' => 'nullable|array',
+            'colors' => 'nullable|array',
             'showcase360' => 'nullable|array',
             'seo' => 'nullable|array',
             'sort_order' => 'nullable|integer',
@@ -158,6 +159,30 @@ class AdminVehicleController extends Controller
             ];
         }
 
+        $colors = [];
+        foreach (($data['colors'] ?? []) as $idx => $c) {
+            if (! is_array($c)) {
+                continue;
+            }
+            $cName = trim((string) ($c['name'] ?? ''));
+            $cNameEn = trim((string) ($c['nameEn'] ?? ''));
+            $cImage = trim((string) ($c['image'] ?? ''));
+            if ($cName === '' && $cNameEn === '' && $cImage === '') {
+                continue;
+            }
+            $hex = trim((string) ($c['hex'] ?? '#111827'));
+            if (! preg_match('/^#[0-9a-fA-F]{3,8}$/', $hex)) {
+                $hex = '#111827';
+            }
+            $colors[] = [
+                'id' => trim((string) ($c['id'] ?? '')) ?: 'color-' . ($idx + 1),
+                'name' => $cName ?: ($cNameEn ?: 'لون ' . ($idx + 1)),
+                'nameEn' => $cNameEn ?: ($cName ?: 'Color ' . ($idx + 1)),
+                'hex' => $hex,
+                'image' => $cImage ?: $data['image'],
+            ];
+        }
+
         $priceDay = (int) $data['price_per_day'];
 
         return [
@@ -186,6 +211,7 @@ class AdminVehicleController extends Controller
             'features' => $data['features'] ?? [],
             'features_en' => $data['features_en'] ?? ($data['features'] ?? []),
             'gallery' => $gallery,
+            'colors' => $colors,
             'showcase360' => $showcase,
             'seo' => $data['seo'] ?? null,
             'sort_order' => $data['sort_order'] ?? null,

@@ -31,6 +31,29 @@ class LuaDataTransformer
             $captionsEn[] = $img['captionEn'] ?? ($img['caption'] ?? '');
         }
 
+        $colors = [];
+        foreach (($v->colors ?? []) as $idx => $c) {
+            if (! is_array($c)) {
+                continue;
+            }
+            $cName = trim((string) ($c['name'] ?? ''));
+            $cImage = trim((string) ($c['image'] ?? ''));
+            if ($cName === '' && $cImage === '') {
+                continue;
+            }
+            $hex = trim((string) ($c['hex'] ?? '#111827'));
+            if (! preg_match('/^#[0-9a-fA-F]{3,8}$/', $hex)) {
+                $hex = '#111827';
+            }
+            $colors[] = [
+                'id' => trim((string) ($c['id'] ?? '')) ?: 'color-' . ($idx + 1),
+                'name' => $cName ?: ($c['nameEn'] ?? 'لون ' . ($idx + 1)),
+                'nameEn' => trim((string) ($c['nameEn'] ?? '')) ?: ($cName ?: 'Color ' . ($idx + 1)),
+                'hex' => $hex,
+                'image' => $cImage ?: $v->image,
+            ];
+        }
+
         $vehiclePayload = [
             'id' => $v->id,
             'slug' => $v->slug,
@@ -66,6 +89,7 @@ class LuaDataTransformer
             ],
             'features' => $v->features ?? [],
             'gallery' => $galleryAr,
+            'colors' => $colors,
             'showcase360' => $v->showcase360 ?: null,
             'seo' => $v->seo ?: null,
         ];

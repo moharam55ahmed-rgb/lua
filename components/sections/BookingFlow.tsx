@@ -282,6 +282,10 @@ export function BookingFlow() {
   const [returnTime, setReturnTime] = useState("10:00");
 
   const [vehicleSlug, setVehicleSlug] = useState(initialVehicle);
+  const initialColorParam = (params.get("color") || "").trim();
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(
+    initialColorParam || null
+  );
   const [selectedAddons, setSelectedAddons] = useState<string[]>(
     initialChauffeur ? ["chauffeur"] : []
   );
@@ -349,6 +353,21 @@ export function BookingFlow() {
     () => vehicles.find((v) => v.slug === vehicleSlug) ?? vehicles[0],
     [vehicles, vehicleSlug]
   );
+
+  const vehicleColors = vehicle?.colors ?? [];
+  const activeColor = useMemo(() => {
+    if (!vehicleColors.length) return null;
+    if (selectedColorId) {
+      const match = vehicleColors.find(
+        (c) =>
+          c.id === selectedColorId ||
+          c.name === selectedColorId ||
+          c.nameEn === selectedColorId
+      );
+      if (match) return match;
+    }
+    return vehicleColors[0];
+  }, [vehicleColors, selectedColorId]);
 
   const pickupLocText = isEn
     ? pickupCityObj.locationsEn[pickupLocationIdx] ?? pickupCityObj.locationsEn[0]
@@ -805,6 +824,7 @@ export function BookingFlow() {
         }));
 
       const noteParts = [
+        activeColor ? `اللون المفضّل: ${activeColor.name}` : "",
         `وقت الاستلام: ${pickupTime} | وقت التسليم: ${returnTime}`,
         !sameReturn ? `مدينة التسليم: ${returnCity} (${returnLocText})` : "",
         notes.trim(),
@@ -1392,7 +1412,10 @@ export function BookingFlow() {
                     <button
                       key={v.slug}
                       type="button"
-                      onClick={() => setVehicleSlug(v.slug)}
+                      onClick={() => {
+                        setVehicleSlug(v.slug);
+                        setSelectedColorId(v.colors?.[0]?.id ?? null);
+                      }}
                       aria-pressed={selected}
                       className={cn(
                         "relative text-start rounded-[12px] p-3 border transition-all cursor-pointer",
@@ -1429,6 +1452,49 @@ export function BookingFlow() {
                   );
                 })}
               </div>
+
+              {vehicleColors.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-[rgba(50,21,55,0.08)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <p className="text-sm font-bold text-[#321537]">
+                      {isEn ? "Preferred Vehicle Color" : "اختر لون السيارة المفضّل"}
+                    </p>
+                    {activeColor && (
+                      <span className="text-xs font-semibold text-[#823690]">
+                        {isEn
+                          ? activeColor.nameEn || activeColor.name
+                          : activeColor.name}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {vehicleColors.map((c) => {
+                      const active = activeColor?.id === c.id;
+                      const label = isEn ? c.nameEn || c.name : c.name;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setSelectedColorId(c.id)}
+                          aria-pressed={active}
+                          className={cn(
+                            "inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all cursor-pointer",
+                            active
+                              ? "border-[#321537] bg-[#f6eef8] text-[#321537] ring-2 ring-[#823690]/25"
+                              : "border-[rgba(50,21,55,0.14)] bg-white text-[#321537] hover:border-[#823690]"
+                          )}
+                        >
+                          <span
+                            className="w-4 h-4 rounded-full border border-black/20 shrink-0"
+                            style={{ backgroundColor: c.hex || "#111827" }}
+                          />
+                          <span>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 3. Optional Add-ons */}
@@ -2014,8 +2080,8 @@ export function BookingFlow() {
 
             <div className="flex items-center gap-3.5 p-3 rounded-[12px] bg-[#f7f6f8] mb-5">
               <Image
-                src={vehicle.image}
-                alt={vehicle.alt}
+                src={activeColor?.image || vehicle.image}
+                alt={activeColor ? `${vehicle.name} — ${activeColor.name}` : vehicle.alt}
                 width={120}
                 height={80}
                 className="w-24 h-16 object-contain p-1.5 drop-shadow-[0_6px_10px_rgba(30,10,34,0.2)] shrink-0"
@@ -2028,6 +2094,19 @@ export function BookingFlow() {
                   {getCategoryLabel(vehicle.category, locale)} •{" "}
                   {isEn ? vehiclesEn[vehicle.slug]?.body ?? vehicle.body : vehicle.body}
                 </p>
+                {activeColor && (
+                  <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#321537] mt-1">
+                    <span
+                      className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                      style={{ backgroundColor: activeColor.hex || "#111827" }}
+                    />
+                    <span>
+                      {isEn
+                        ? activeColor.nameEn || activeColor.name
+                        : activeColor.name}
+                    </span>
+                  </p>
+                )}
                 <p className="text-xs font-semibold text-[#823690] mt-0.5">
                   {formatCurrency(vehicle.pricePerDay, locale)} /{" "}
                   {isEn ? "day" : "يوم"}

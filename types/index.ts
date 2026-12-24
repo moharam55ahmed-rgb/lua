@@ -67,6 +67,14 @@ export interface VehicleSeoData {
   noIndex?: boolean;
 }
 
+export interface VehicleColorOption {
+  id: string;
+  name: string;
+  nameEn: string;
+  hex: string;
+  image: string;
+}
+
 export interface Vehicle {
   id?: number;
   slug: string;
@@ -89,6 +97,7 @@ export interface Vehicle {
   specs: VehicleSpecs;
   features: string[];
   gallery: GalleryImage[];
+  colors?: VehicleColorOption[];
   chauffeurAvailable: boolean;
   frames360?: string[];
   showcase360?: VehicleShowcase360;

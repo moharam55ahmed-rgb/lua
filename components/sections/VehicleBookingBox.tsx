@@ -13,7 +13,7 @@ import {
   Scale,
   ShieldCheck,
 } from "lucide-react";
-import type { Vehicle } from "@/types";
+import type { Vehicle, VehicleColorOption } from "@/types";
 import {
   addDaysISO,
   buildWhatsAppUrl,
@@ -31,6 +31,7 @@ import { DatePickerField } from "@/components/DatePickerField";
 
 interface VehicleBookingBoxProps {
   vehicle: Vehicle;
+  selectedColor?: VehicleColorOption | null;
 }
 
 const EXTRA_OPTIONS = [
@@ -74,7 +75,10 @@ const EXTRA_OPTIONS = [
 
 type OptionId = (typeof EXTRA_OPTIONS)[number]["id"];
 
-export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
+export function VehicleBookingBox({
+  vehicle,
+  selectedColor,
+}: VehicleBookingBoxProps) {
   const { locale, isEn } = useLanguage();
   const { isSelected, toggle } = useCompare();
   const { cities, site, bookingPricing } = useSiteData();
@@ -125,6 +129,10 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
     pickup
   )}&dropoff=${encodeURIComponent(dropoff)}${
     withChauffeur ? "&chauffeur=1" : ""
+  }${
+    selectedColor
+      ? `&color=${encodeURIComponent(selectedColor.id)}`
+      : ""
   }`;
 
   const waUrl = buildWhatsAppUrl(
@@ -132,6 +140,9 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
       ? [
           "Hello LUA Car Rental Team,",
           `I would like to book ${vehicle.name}`,
+          selectedColor
+            ? `• Preferred Color: ${selectedColor.nameEn || selectedColor.name}`
+            : "",
           `• City: ${city}`,
           `• Dates: ${pickup} to ${dropoff} (${days} days)`,
           withChauffeur ? "• Service: With Chauffeur" : "• Service: Self-Drive",
@@ -141,6 +152,7 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
       : [
           "مرحبًا فريق لوا لتأجير السيارات،",
           `أرغب في حجز سيارة ${vehicle.name}`,
+          selectedColor ? `• اللون المفضّل: ${selectedColor.name}` : "",
           `• المدينة: ${city}`,
           `• من: ${pickup} إلى: ${dropoff} (${days} أيام)`,
           withChauffeur ? "• الخدمة: مع سائق محترف" : "• الخدمة: قيادة ذاتية",
@@ -189,6 +201,22 @@ export function VehicleBookingBox({ vehicle }: VehicleBookingBoxProps) {
           </span>
         </button>
       </div>
+
+      {/* Selected Color Pill */}
+      {selectedColor && (
+        <div className="mb-4 px-3 py-2 rounded-xl bg-[#faf8fc] border border-[#321537]/10 flex items-center gap-2 text-xs font-semibold text-[#321537]">
+          <span
+            className="w-4 h-4 rounded-full border border-black/20 shrink-0"
+            style={{ backgroundColor: selectedColor.hex || "#111827" }}
+          />
+          <span className="text-[#6c5c71]">
+            {isEn ? "Selected Color:" : "اللون المختار:"}
+          </span>
+          <span className="font-bold">
+            {isEn ? selectedColor.nameEn || selectedColor.name : selectedColor.name}
+          </span>
+        </div>
+      )}
 
       {/* Mode Switch */}
       {vehicle.chauffeurAvailable && (

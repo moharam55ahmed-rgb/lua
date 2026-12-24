@@ -42,6 +42,18 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
   const en = vehiclesEn[vehicle.slug];
   const ratingBundle = getVehicleReviews(vehicle.slug);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const colorOptions = vehicle.colors ?? [];
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
+  const activeColor = selectedColorId
+    ? colorOptions.find((c) => c.id === selectedColorId) ?? null
+    : null;
+  const displayImage = activeColor?.image || vehicle.image;
+  const detailHref = activeColor
+    ? `/fleet/${vehicle.slug}?color=${encodeURIComponent(activeColor.id)}`
+    : `/fleet/${vehicle.slug}`;
+  const bookingHref = activeColor
+    ? `/booking?vehicle=${encodeURIComponent(vehicle.slug)}&color=${encodeURIComponent(activeColor.id)}`
+    : `/booking?vehicle=${encodeURIComponent(vehicle.slug)}`;
 
   return (
     <motion.article
@@ -127,10 +139,10 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           </button>
         </div>
 
-        <Link href={`/fleet/${vehicle.slug}`} className="block w-full h-full">
+        <Link href={detailHref} className="block w-full h-full">
           <Image
-            src={vehicle.image}
-            alt={vehicle.alt}
+            src={displayImage}
+            alt={activeColor ? `${vehicle.name} — ${activeColor.name}` : vehicle.alt}
             width={768}
             height={512}
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
@@ -170,7 +182,42 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           </div>
         </div>
 
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-2 mt-4 pt-3.5 border-t border-[rgba(50,21,55,0.08)] text-[13px] text-[#6c5c71]">
+        {colorOptions.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-2.5 border-t border-[rgba(50,21,55,0.06)]">
+            {colorOptions.map((c) => {
+              const isSelectedColor = activeColor?.id === c.id;
+              const label = isEn ? c.nameEn || c.name : c.name;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setSelectedColorId(c.id);
+                  }}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={isSelectedColor}
+                  className={cn(
+                    "w-5 h-5 rounded-full border transition-all cursor-pointer shrink-0",
+                    isSelectedColor
+                      ? "border-[#321537] ring-2 ring-[#823690]/50 scale-110"
+                      : "border-black/20 hover:scale-110"
+                  )}
+                  style={{ backgroundColor: c.hex || "#111827" }}
+                />
+              );
+            })}
+            {activeColor && (
+              <span className="text-[11px] font-semibold text-[#321537] ms-1 truncate">
+                {isEn ? activeColor.nameEn || activeColor.name : activeColor.name}
+              </span>
+            )}
+          </div>
+        )}
+
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3.5 pt-3.5 border-t border-[rgba(50,21,55,0.08)] text-[13px] text-[#6c5c71]">
           <li className="inline-flex items-center gap-1.5">
             <Users className="w-4 h-4 text-[#321537] shrink-0" aria-hidden="true" />
             <span>
@@ -201,7 +248,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
 
       <div className="grid grid-cols-2 border-t border-[rgba(50,21,55,0.1)] relative z-10">
         <Link
-          href={`/fleet/${vehicle.slug}`}
+          href={detailHref}
           className="flex items-center justify-center gap-1.5 min-h-[52px] text-sm font-semibold text-[#823690] hover:bg-[#823690]/5 transition-colors border-e border-[rgba(50,21,55,0.1)]"
         >
           <span>{isEn ? "Details" : "التفاصيل"}</span>
@@ -211,7 +258,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
           />
         </Link>
         <Link
-          href={`/booking?vehicle=${vehicle.slug}`}
+          href={bookingHref}
           className="flex items-center justify-center min-h-[52px] text-sm font-semibold bg-[#f9cc10] text-[#321537] hover:bg-[#ffd83d] transition-colors"
         >
           {isEn ? "Book Now" : "احجز الآن"}

@@ -10,6 +10,7 @@ import {
   Image as ImageIcon,
   Languages,
   Loader2,
+  Palette,
   Plus,
   Search,
   Settings2,
@@ -26,6 +27,7 @@ import type {
   Availability,
   FleetCategoryId,
   SketchfabSearchResult,
+  VehicleColorOption,
 } from "@/types";
 
 interface VehicleEditorModalProps {
@@ -79,6 +81,19 @@ function linesToArray(text: string): string[] {
     .map((l) => l.trim())
     .filter(Boolean);
 }
+
+const COLOR_PRESETS: Array<{ name: string; nameEn: string; hex: string }> = [
+  { name: "أسود ميتاليك", nameEn: "Metallic Black", hex: "#111827" },
+  { name: "أبيض لؤلؤي", nameEn: "Pearl White", hex: "#f8fafc" },
+  { name: "فضي", nameEn: "Silver", hex: "#cbd5e1" },
+  { name: "رمادي معدني", nameEn: "Metallic Grey", hex: "#64748b" },
+  { name: "كحلي", nameEn: "Navy Blue", hex: "#1e3a8a" },
+  { name: "أحمر عنابي", nameEn: "Burgundy Red", hex: "#991b1b" },
+  { name: "بيج / ذهبي", nameEn: "Beige / Gold", hex: "#c8a97e" },
+  { name: "أخضر داكن", nameEn: "Dark Green", hex: "#14532d" },
+  { name: "أزرق", nameEn: "Blue", hex: "#2563eb" },
+  { name: "بني", nameEn: "Brown", hex: "#5c3a21" },
+];
 
 export function VehicleEditorModal({
   open,
@@ -134,6 +149,7 @@ export function VehicleEditorModal({
   const [image, setImage] = useState("");
   const [interiorImage, setInteriorImage] = useState("");
   const [gallery, setGallery] = useState<GalleryDraft[]>([]);
+  const [colors, setColors] = useState<VehicleColorOption[]>([]);
 
   // Showcase Mode (Photos, Video, or 3D)
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -215,6 +231,15 @@ export function VehicleEditorModal({
           kind: g.kind || "studio",
         }))
       );
+      setColors(
+        (v.colors ?? []).map((c, idx) => ({
+          id: c.id || `color-${idx + 1}`,
+          name: c.name || "",
+          nameEn: c.nameEn || c.name || "",
+          hex: c.hex || "#111827",
+          image: c.image || "",
+        }))
+      );
 
       const savedUid = v.showcase360?.sketchfabUid || "";
       const savedVideo = v.showcase360?.videoUrl || "";
@@ -277,6 +302,7 @@ export function VehicleEditorModal({
       setImage("");
       setInteriorImage("");
       setGallery([]);
+      setColors([]);
       setDisplayMode("photos");
       setSketchfabUid("");
       setVideoUrl("");
@@ -430,15 +456,43 @@ export function VehicleEditorModal({
     const arDesc = linesToArray(descText);
     const arFeats = linesToArray(featuresText);
 
+    const cleanColors = colors
+      .filter((c) => c.name.trim() || c.nameEn.trim() || c.image.trim())
+      .map((c, idx) => ({
+        id: c.id?.trim() || `color-${Date.now()}-${idx + 1}`,
+        name: c.name.trim() || c.nameEn.trim() || `لون ${idx + 1}`,
+        nameEn: c.nameEn.trim() || "",
+        hex: /^#[0-9a-fA-F]{3,8}$/.test(c.hex.trim())
+          ? c.hex.trim()
+          : "#111827",
+        image: c.image.trim() || image.trim(),
+      }));
+
+    const missingColorEnIdx = cleanColors
+      .map((c, idx) => (!c.nameEn ? idx : -1))
+      .filter((idx) => idx >= 0);
+
     if (
       !nextBodyEn ||
       !nextTaglineEn ||
       nextDescEn.length === 0 ||
-      nextFeaturesEn.length === 0
+      nextFeaturesEn.length === 0 ||
+      missingColorEnIdx.length > 0
     ) {
       try {
         const tr = await adminApi.translateTexts(
-          [body, tagline, transmission, fuel, engine, power, drive, ...arDesc, ...arFeats],
+          [
+            body,
+            tagline,
+            transmission,
+            fuel,
+            engine,
+            power,
+            drive,
+            ...arDesc,
+            ...arFeats,
+            ...missingColorEnIdx.map((idx) => cleanColors[idx].name),
+          ],
           "ar",
           "en"
         );
@@ -459,12 +513,22 @@ export function VehicleEditorModal({
         i++;
         const trDesc = arDesc.map(() => tr[i++] || "");
         const trFeats = arFeats.map(() => tr[i++] || "");
+        missingColorEnIdx.forEach((idx) => {
+          cleanColors[idx].nameEn = tr[i++] || cleanColors[idx].name;
+        });
         if (nextDescEn.length === 0) nextDescEn = trDesc;
         if (nextFeaturesEn.length === 0) nextFeaturesEn = trFeats;
       } catch {
-        // fallback gracefully
+        missingColorEnIdx.forEach((idx) => {
+          cleanColors[idx].nameEn = cleanColors[idx].name;
+        });
       }
     }
+
+    const finalColors = cleanColors.map((c) => ({
+      ...c,
+      nameEn: c.nameEn || c.name,
+    }));
 
     const payload = {
       name: name.trim(),
@@ -507,6 +571,7 @@ export function VehicleEditorModal({
       features: arFeats,
       features_en: nextFeaturesEn,
       gallery: cleanGallery,
+      colors: finalColors,
       showcase360: {
         displayMode,
         ...(sketchfabUid.trim() ? { sketchfabUid: sketchfabUid.trim() } : {}),
@@ -551,7 +616,7 @@ export function VehicleEditorModal({
   const tabs: Array<{ id: EditorTab; label: string; icon: typeof Car }> = [
     { id: "basic", label: "الأساسية والأسعار", icon: Car },
     { id: "specs", label: "المواصفات والمميزات", icon: Settings2 },
-    { id: "gallery", label: "الصور والمعرض", icon: ImageIcon },
+    { id: "gallery", label: "الصور والألوان", icon: ImageIcon },
     { id: "3d", label: "العرض (صور / فيديو / 3D)", icon: Box },
     { id: "seo", label: "الظهور في جوجل (SEO)", icon: Globe },
   ];
@@ -1023,6 +1088,201 @@ export function VehicleEditorModal({
                   folder="cars"
                   hint="تظهر في زر المقصورة الداخلية"
                 />
+              </div>
+
+              {/* Vehicle Multi-Color Variants with Dedicated Photos */}
+              <div className="pt-4 border-t border-[#321537]/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#321537] flex items-center gap-1.5">
+                      <Palette className="w-4 h-4 text-[#823690]" />
+                      <span>ألوان السيارة وصورها ({colors.length})</span>
+                    </h3>
+                    <p className="text-xs text-[#6c5c71]">
+                      أضف أي عدد من الألوان للسيارة واربط كل لون بصورة السيارة الخاصة به (تظهر كدوائر ألوان تفاعلية للعميل).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setColors((prev) => [
+                        ...prev,
+                        {
+                          id: `color-${Date.now()}-${prev.length + 1}`,
+                          name: "",
+                          nameEn: "",
+                          hex: "#111827",
+                          image: image.trim() || "",
+                        },
+                      ])
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#823690] text-white text-xs font-bold hover:bg-[#6d2a79] cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4 text-[#f9cc10]" />
+                    <span>إضافة لون جديد</span>
+                  </button>
+                </div>
+
+                {/* Quick Color Preset Chips */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-[#6c5c71] me-1">
+                    إضافة سريعة:
+                  </span>
+                  {COLOR_PRESETS.map((preset) => (
+                    <button
+                      key={preset.hex}
+                      type="button"
+                      onClick={() =>
+                        setColors((prev) => [
+                          ...prev,
+                          {
+                            id: `color-${Date.now()}-${prev.length + 1}`,
+                            name: preset.name,
+                            nameEn: preset.nameEn,
+                            hex: preset.hex,
+                            image: "",
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#321537]/15 hover:border-[#823690] text-[11px] font-semibold text-[#321537] cursor-pointer transition-colors"
+                    >
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20 shrink-0"
+                        style={{ backgroundColor: preset.hex }}
+                      />
+                      <span>{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {colors.length === 0 ? (
+                  <p className="text-xs text-[#6c5c71] bg-[#faf8fc] border border-dashed border-[#321537]/20 rounded-xl p-3 text-center">
+                    لا توجد ألوان مضافة بعد — اضغط «إضافة لون جديد» أو اختر من الألوان السريعة بالأعلى.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {colors.map((c, idx) => (
+                      <div
+                        key={c.id || idx}
+                        className="p-4 rounded-2xl bg-[#faf8fc] border border-[#321537]/12 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="w-5 h-5 rounded-full border border-black/20 shrink-0 shadow-xs"
+                              style={{ backgroundColor: c.hex || "#111827" }}
+                            />
+                            <span className="text-xs font-bold text-[#321537]">
+                              لون رقم {idx + 1}
+                              {c.name ? ` — ${c.name}` : ""}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setColors((prev) => prev.filter((_, i) => i !== idx))
+                            }
+                            className="text-red-600 hover:text-red-700 inline-flex items-center gap-1 text-xs font-semibold cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>حذف</span>
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr_1fr] gap-3 items-end">
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#321537] mb-1">
+                              درجة اللون
+                            </label>
+                            <div className="flex items-center gap-2 rounded-lg border border-[#321537]/15 bg-white px-2 py-1.5">
+                              <input
+                                type="color"
+                                value={
+                                  /^#[0-9a-fA-F]{6}$/.test(c.hex)
+                                    ? c.hex
+                                    : "#111827"
+                                }
+                                onChange={(e) =>
+                                  setColors((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx
+                                        ? { ...item, hex: e.target.value }
+                                        : item
+                                    )
+                                  )
+                                }
+                                className="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0"
+                              />
+                              <span
+                                dir="ltr"
+                                className="text-[10px] font-mono text-[#6c5c71]"
+                              >
+                                {c.hex}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#321537] mb-1">
+                              اسم اللون (عربي) *
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="مثال: أبيض لؤلؤي"
+                              value={c.name}
+                              onChange={(e) =>
+                                setColors((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx
+                                      ? { ...item, name: e.target.value }
+                                      : item
+                                  )
+                                )
+                              }
+                              className="w-full rounded-lg border border-[#321537]/15 bg-white px-3 py-2 text-xs"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[11px] font-bold text-[#321537] mb-1">
+                              Color Name (EN)
+                            </label>
+                            <input
+                              type="text"
+                              dir="ltr"
+                              placeholder="e.g. Pearl White"
+                              value={c.nameEn}
+                              onChange={(e) =>
+                                setColors((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx
+                                      ? { ...item, nameEn: e.target.value }
+                                      : item
+                                  )
+                                )
+                              }
+                              className="w-full rounded-lg border border-[#321537]/15 bg-white px-3 py-2 text-xs"
+                            />
+                          </div>
+                        </div>
+
+                        <ImageUploadField
+                          label="صورة السيارة بهذا اللون (WebP أو رابط)"
+                          value={c.image}
+                          onChange={(url) =>
+                            setColors((prev) =>
+                              prev.map((item, i) =>
+                                i === idx ? { ...item, image: url } : item
+                              )
+                            )
+                          }
+                          folder="cars"
+                          compact
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="pt-4 border-t border-[#321537]/10 space-y-3">

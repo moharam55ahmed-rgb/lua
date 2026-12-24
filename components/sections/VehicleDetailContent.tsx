@@ -68,6 +68,20 @@ export function VehicleDetailContent({
   );
 
   const vehicle = liveVehicle ?? fetched.vehicle ?? initialVehicle;
+  const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !vehicle?.colors?.length) return;
+    const sp = new URLSearchParams(window.location.search);
+    const paramColor = (sp.get("color") || "").trim();
+    if (!paramColor) return;
+    const matched = vehicle.colors.find(
+      (c) => c.id === paramColor || c.name === paramColor || c.nameEn === paramColor
+    );
+    if (matched) {
+      setSelectedColorId(matched.id);
+    }
+  }, [vehicle?.slug, vehicle?.colors]);
 
   useEffect(() => {
     if (!vehicle) return;
@@ -174,6 +188,11 @@ export function VehicleDetailContent({
     ...img,
     caption: isEn && en?.captions[i] ? en.captions[i] : img.caption,
   }));
+
+  const colorOptions = vehicle.colors ?? [];
+  const selectedColor = selectedColorId
+    ? colorOptions.find((c) => c.id === selectedColorId) ?? null
+    : null;
 
   const vehicleJsonLd = buildVehicleJsonLd(
     vehicle,
@@ -323,6 +342,18 @@ export function VehicleDetailContent({
             frames360={vehicle.frames360}
             showcase360={vehicle.showcase360}
             features={features}
+            overridePhoto={
+              selectedColor?.image
+                ? {
+                    src: selectedColor.image,
+                    caption: isEn
+                      ? selectedColor.nameEn || selectedColor.name
+                      : selectedColor.name,
+                    alt: `${vehicle.name} — ${selectedColor.name}`,
+                  }
+                : null
+            }
+            overrideKey={selectedColor?.id ?? null}
           />
 
           {/* Main 2-Column Details + Sticky Cost Receipt */}
@@ -437,6 +468,51 @@ export function VehicleDetailContent({
                   </div>
                 ))}
               </div>
+
+              {/* Available Colors Selector */}
+              {colorOptions.length > 0 && (
+                <div className="pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 className="text-sm font-bold text-[#321537]">
+                      {isEn ? "Available Colors" : "الألوان المتوفرة"}
+                    </h3>
+                    {selectedColor && (
+                      <span className="text-xs font-semibold text-[#823690]">
+                        {isEn
+                          ? selectedColor.nameEn || selectedColor.name
+                          : selectedColor.name}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    {colorOptions.map((c) => {
+                      const active = selectedColor?.id === c.id;
+                      const label = isEn ? c.nameEn || c.name : c.name;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setSelectedColorId(c.id)}
+                          aria-pressed={active}
+                          className={cn(
+                            "inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-bold transition-all cursor-pointer",
+                            active
+                              ? "border-[#321537] bg-[#f6eef8] text-[#321537] ring-2 ring-[#823690]/25"
+                              : "border-[rgba(50,21,55,0.14)] bg-white text-[#321537] hover:border-[#823690]"
+                          )}
+                        >
+                          <span
+                            className="w-4 h-4 rounded-full border border-black/20 shrink-0"
+                            style={{ backgroundColor: c.hex || "#111827" }}
+                          />
+                          <span>{label}</span>
+                          {active && <Check className="w-3.5 h-3.5 text-[#823690]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Description */}
               {description.length > 0 && (
@@ -576,7 +652,7 @@ export function VehicleDetailContent({
             </div>
 
             {/* Right/End Sticky Cost Receipt Card */}
-            <VehicleBookingBox vehicle={vehicle} />
+            <VehicleBookingBox vehicle={vehicle} selectedColor={selectedColor} />
           </div>
         </div>
       </section>
