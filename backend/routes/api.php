@@ -61,6 +61,8 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->middleware('perm:dashboard');
+        Route::post('/dashboard/reset', [AdminDashboardController::class, 'reset'])
+            ->middleware('perm:dashboard');
         Route::get('/sketchfab/search', [AdminSketchfabController::class, 'search'])
             ->middleware('perm:vehicles');
         Route::post('/upload', [AdminUploadController::class, 'store']);

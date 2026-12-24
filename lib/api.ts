@@ -646,6 +646,28 @@ export const adminApi = {
     return (res.stats ?? res) as DashboardStats;
   },
 
+  async resetDashboard(payload: {
+    bookings_mode: "none" | "non_active" | "all";
+    clear_inquiries: boolean;
+    reset_coupon_usage: boolean;
+    confirm_phrase: string;
+  }): Promise<{
+    message: string;
+    summary: {
+      deletedBookings: number;
+      deletedInquiries: number;
+      resetCoupons: number;
+    };
+  }> {
+    const token = authTokenOrThrow();
+    return apiRequest("/admin/dashboard/reset", {
+      method: "POST",
+      token,
+      timeoutMs: 25000,
+      body: JSON.stringify(payload),
+    });
+  },
+
   async translateTexts(
     texts: string[],
     from: "ar" | "en" = "ar",

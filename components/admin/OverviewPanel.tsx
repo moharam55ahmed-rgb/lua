@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import {
+  AlertTriangle,
   Box,
   CalendarCheck,
   Car,
@@ -8,8 +10,11 @@ import {
   CreditCard,
   Inbox,
   Plus,
+  RotateCcw,
   Settings,
+  ShieldCheck,
   Star,
+  X,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/BrandIcons";
 import { buildWhatsAppUrl, formatCurrency } from "@/lib/utils";
@@ -36,6 +41,13 @@ export type AdminTabId =
   | "users"
   | "settings";
 
+interface ResetDashboardPayload {
+  bookings_mode: "none" | "non_active" | "all";
+  clear_inquiries: boolean;
+  reset_coupon_usage: boolean;
+  confirm_phrase: string;
+}
+
 interface OverviewPanelProps {
   stats: DashboardStats;
   recentBookings: BookingRecord[];
@@ -43,6 +55,15 @@ interface OverviewPanelProps {
   onNavigate: (tab: AdminTabId) => void;
   onAddVehicle: () => void;
   onQuickConfirmBooking: (booking: BookingRecord) => Promise<void>;
+  canResetDashboard?: boolean;
+  onResetDashboard?: (payload: ResetDashboardPayload) => Promise<{
+    message: string;
+    summary: {
+      deletedBookings: number;
+      deletedInquiries: number;
+      resetCoupons: number;
+    };
+  }>;
 }
 
 const BOOKING_STATUS_META: Record<
@@ -78,7 +99,61 @@ export function OverviewPanel({
   onNavigate,
   onAddVehicle,
   onQuickConfirmBooking,
+  canResetDashboard = false,
+  onResetDashboard,
 }: OverviewPanelProps) {
+  const [resetOpen, setResetOpen] = useState(false);
+  const [bookingsMode, setBookingsMode] = useState<"none" | "non_active" | "all">("non_active");
+  const [clearInquiries, setClearInquiries] = useState(false);
+  const [resetCouponUsage, setResetCouponUsage] = useState(false);
+  const [confirmPhrase, setConfirmPhrase] = useState("");
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  const hasSelectedResetOption =
+    bookingsMode !== "none" || clearInquiries || resetCouponUsage;
+  const trimmedPhrase = confirmPhrase.trim();
+  const isPhraseValid =
+    trimmedPhrase === "تصفير" || trimmedPhrase.toUpperCase() === "RESET";
+  const canSubmitReset = !resetting && hasSelectedResetOption && isPhraseValid;
+
+  const closeResetModal = () => {
+    if (resetting) return;
+    setResetOpen(false);
+    setBookingsMode("non_active");
+    setClearInquiries(false);
+    setResetCouponUsage(false);
+    setConfirmPhrase("");
+    setResetError(null);
+  };
+
+  const handleConfirmReset = async () => {
+    if (!onResetDashboard || !canSubmitReset) return;
+    setResetting(true);
+    setResetError(null);
+    try {
+      await onResetDashboard({
+        bookings_mode: bookingsMode,
+        clear_inquiries: clearInquiries,
+        reset_coupon_usage: resetCouponUsage,
+        confirm_phrase: trimmedPhrase,
+      });
+      setResetOpen(false);
+      setBookingsMode("non_active");
+      setClearInquiries(false);
+      setResetCouponUsage(false);
+      setConfirmPhrase("");
+      setResetError(null);
+    } catch (err) {
+      setResetError(
+        err instanceof Error
+          ? err.message
+          : "تعذر تنفيذ إعادة تعيين لوحة التحكم."
+      );
+    } finally {
+      setResetting(false);
+    }
+  };
   const cards = [
     {
       label: "السيارات بالأسطول",
@@ -155,14 +230,29 @@ export function OverviewPanel({
               أدر موقع لوا بالكامل من مكان واحد وببساطة
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onAddVehicle}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9cc10] text-[#321537] text-sm font-bold hover:bg-[#ffd83d] transition-colors cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>إضافة سيارة جديدة</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {canResetDashboard && onResetDashboard && (
+              <button
+                type="button"
+                onClick={() => {
+                  setResetError(null);
+                  setResetOpen(true);
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-300/35 text-red-100 text-sm font-bold hover:bg-red-500/25 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                <span>تصفير الداشبورد</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onAddVehicle}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#f9cc10] text-[#321537] text-sm font-bold hover:bg-[#ffd83d] transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>إضافة سيارة جديدة</span>
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -349,6 +439,183 @@ export function OverviewPanel({
           )}
         </div>
       </div>
+
+      {/* Super-Admin Dashboard Reset Modal */}
+      {resetOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="lua-reset-modal-title"
+          onClick={closeResetModal}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white border border-[#321537]/15 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-[#321537]/10 bg-[#faf8fc]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-50 text-red-600 grid place-items-center shrink-0">
+                  <AlertTriangle className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <h3
+                  id="lua-reset-modal-title"
+                  className="text-base font-extrabold text-[#321537]"
+                >
+                  إعادة تعيين / تصفير بيانات الداشبورد
+                </h3>
+              </div>
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={closeResetModal}
+                aria-label="إغلاق"
+                className="w-8 h-8 rounded-lg hover:bg-[#321537]/10 grid place-items-center text-[#6c5c71] cursor-pointer disabled:opacity-50"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs leading-relaxed text-emerald-900">
+                <ShieldCheck
+                  className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <p>
+                  آمن: لن يتم المساس بالسيارات (الأسطول)، الإعدادات، بوابات
+                  الدفع، التقييمات، الكوبونات، أو حسابات المستخدمين.
+                </p>
+              </div>
+
+              <div className="space-y-2.5">
+                <p className="text-sm font-bold text-[#321537]">
+                  الحجوزات والإيرادات
+                </p>
+                <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[#321537]/12 hover:bg-[#faf8fc] cursor-pointer text-sm text-[#231327]">
+                  <input
+                    type="radio"
+                    name="lua-reset-bookings-mode"
+                    checked={bookingsMode === "non_active"}
+                    onChange={() => setBookingsMode("non_active")}
+                    className="mt-1 accent-[#823690]"
+                  />
+                  <span>
+                    <strong className="block font-bold">
+                      مسح الحجوزات غير المكتملة والملغاة فقط
+                    </strong>
+                    <span className="text-xs text-[#6c5c71]">
+                      يحتفظ بالحجوزات المؤكدة والمكتملة وقيد المراجعة.
+                    </span>
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-2.5 p-3 rounded-xl border border-red-200/80 bg-red-50/40 hover:bg-red-50/70 cursor-pointer text-sm text-[#231327]">
+                  <input
+                    type="radio"
+                    name="lua-reset-bookings-mode"
+                    checked={bookingsMode === "all"}
+                    onChange={() => setBookingsMode("all")}
+                    className="mt-1 accent-red-600"
+                  />
+                  <span>
+                    <strong className="block font-bold text-red-800">
+                      مسح جميع الحجوزات ({stats.bookingsCount}) وتصفير الإيرادات
+                    </strong>
+                    <span className="text-xs text-red-700/80">
+                      سيتم حذف جميع سجلات الحجوزات نهائياً ولا يمكن التراجع.
+                    </span>
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-[#321537]/12 hover:bg-[#faf8fc] cursor-pointer text-sm text-[#231327]">
+                  <input
+                    type="radio"
+                    name="lua-reset-bookings-mode"
+                    checked={bookingsMode === "none"}
+                    onChange={() => setBookingsMode("none")}
+                    className="accent-[#823690]"
+                  />
+                  <span className="font-semibold">عدم مسح أي حجوزات</span>
+                </label>
+              </div>
+
+              <div className="space-y-2.5 pt-2 border-t border-[#321537]/10">
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-[#321537]/12 hover:bg-[#faf8fc] cursor-pointer text-sm text-[#231327]">
+                  <input
+                    type="checkbox"
+                    checked={clearInquiries}
+                    onChange={(e) => setClearInquiries(e.target.checked)}
+                    className="w-4 h-4 accent-[#823690]"
+                  />
+                  <span className="font-semibold">
+                    مسح جميع رسائل التواصل
+                  </span>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-[#321537]/12 hover:bg-[#faf8fc] cursor-pointer text-sm text-[#231327]">
+                  <input
+                    type="checkbox"
+                    checked={resetCouponUsage}
+                    onChange={(e) => setResetCouponUsage(e.target.checked)}
+                    className="w-4 h-4 accent-[#823690]"
+                  />
+                  <span className="font-semibold">
+                    تصفير عدّاد استخدام الكوبونات إلى 0 (بدون حذف الكوبونات)
+                  </span>
+                </label>
+              </div>
+
+              <div className="pt-2 border-t border-[#321537]/10">
+                <label
+                  htmlFor="lua-reset-confirm-phrase"
+                  className="block text-sm font-bold text-[#321537] mb-1.5"
+                >
+                  اكتب كلمة «تصفير» للتأكيد:
+                </label>
+                <input
+                  id="lua-reset-confirm-phrase"
+                  type="text"
+                  value={confirmPhrase}
+                  onChange={(e) => setConfirmPhrase(e.target.value)}
+                  placeholder="تصفير"
+                  disabled={resetting}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#321537]/20 text-sm text-[#231327] focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500"
+                />
+              </div>
+
+              {resetError && (
+                <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                  {resetError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  disabled={resetting}
+                  onClick={closeResetModal}
+                  className="px-4 py-2.5 rounded-xl border border-[#321537]/15 text-sm font-bold text-[#321537] hover:bg-[#f6f3f7] cursor-pointer disabled:opacity-50"
+                >
+                  إلغاء
+                </button>
+                <button
+                  type="button"
+                  disabled={!canSubmitReset}
+                  onClick={() => void handleConfirmReset()}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                >
+                  <RotateCcw
+                    className={`w-4 h-4 ${resetting ? "animate-spin" : ""}`}
+                    aria-hidden="true"
+                  />
+                  <span>{resetting ? "جاري التصفير..." : "تأكيد التصفير"}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

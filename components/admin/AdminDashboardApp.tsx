@@ -612,6 +612,29 @@ export function AdminDashboardApp() {
               onNavigate={setActiveTab}
               onAddVehicle={openAddVehicleModal}
               onQuickConfirmBooking={handleQuickConfirmBooking}
+              canResetDashboard={
+                user.role === "super_admin" || user.role === "admin"
+              }
+              onResetDashboard={async (payload) => {
+                const res = await adminApi.resetDashboard(payload);
+                await loadAll();
+                const parts: string[] = [];
+                if (res.summary.deletedBookings > 0) {
+                  parts.push(`${res.summary.deletedBookings} حجز`);
+                }
+                if (res.summary.deletedInquiries > 0) {
+                  parts.push(`${res.summary.deletedInquiries} رسالة`);
+                }
+                if (res.summary.resetCoupons > 0) {
+                  parts.push(`عدّاد ${res.summary.resetCoupons} كوبون`);
+                }
+                notify(
+                  parts.length > 0
+                    ? `تم التصفير بنجاح: ${parts.join(" • ")}`
+                    : res.message
+                );
+                return res;
+              }}
             />
           )}
 
